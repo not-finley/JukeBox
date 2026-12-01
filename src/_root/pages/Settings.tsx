@@ -1,11 +1,19 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useUserContext, } from "@/lib/AuthContext";
-import { ChevronLeft, User, Lock, LogOut, Moon, X, HelpCircle} from "lucide-react";
+import { ChevronLeft, User, Lock, LogOut, Moon, X, HelpCircle, Trash2 } from "lucide-react";
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabaseClient";
-import { updateUsername } from "@/lib/supabase/api";
+import { updateUsername, deleteUserAccount } from "@/lib/supabase/api";
+import {
+    AlertDialog,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import SupportModal from "@/components/shared/SupportModal";
 
 const SettingsPage = () => {
@@ -17,6 +25,11 @@ const SettingsPage = () => {
     const [isUpdating, setIsUpdating] = useState(false);
     const [loading, setLoading] = useState(false);
     const { toast } = useToast();
+    const navigate = useNavigate();
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [deleteConfirmText, setDeleteConfirmText] = useState("");
+    const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+    const canDelete = deleteConfirmText === user.username && !isDeletingAccount;
     const redirectUrl = "https://jukeboxd.ca/reset-password";
 
     const handleUsernameUpdate = async () => {
@@ -52,6 +65,22 @@ const SettingsPage = () => {
         } finally {
             setIsUpdating(false);
         }
+    };
+
+    const handleDeleteAccount = async () => {
+        if (!canDelete) return;
+        setIsDeletingAccount(true);
+        const result = await deleteUserAccount();
+        setIsDeletingAccount(false);
+
+        if (!result.ok) {
+            toast({ title: "Could not delete account", description: result.error });
+            return;
+        }
+
+        setDeleteDialogOpen(false);
+        toast({ title: "Account deleted", description: "Your account and data have been removed." });
+        navigate("/auth-select");
     };
 
     async function handleReset() {
@@ -143,10 +172,14 @@ const SettingsPage = () => {
                             <LogOut size={18} />
                             Logout
                         </button>
-                        {/* <button className="w-full flex items-center gap-3 p-4 text-red-500 hover:bg-red-500/10 transition-colors rounded-2xl font-bold">
-                            <Trash size={18} />
-                            Delete your account
-                        </button> */}
+                        <button
+                            type="button"
+                            onClick={() => { setDeleteConfirmText(""); setDeleteDialogOpen(true); }}
+                            className="w-full flex items-center gap-3 p-4 text-red-500 hover:bg-red-500/10 transition-colors rounded-2xl font-bold"
+                        >
+                            <Trash2 size={18} />
+                            Delete account
+                        </button>
                     </div>
                 </div>
             </div>
@@ -189,6 +222,48 @@ const SettingsPage = () => {
                     </div>
                 </div>
             )}
+
+            <AlertDialog open={deleteDialogOpen} onOpenChange={(open) => { if (!isDeletingAccount) setDeleteDialogOpen(open); }}>
+                <AlertDialogContent className="bg-gray-900 border border-gray-800 text-gray-100">
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-xl font-bold text-white">Delete your account?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-gray-400">
+                            This permanently deletes your profile, reviews, comments, ratings, listens, follows, notifications and
+                            playlists you created alone. Playlists shared with other creators are kept. This cannot be undone.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <label className="block text-sm text-gray-400" htmlFor="delete-confirm">
+                        Type <b className="text-white">{user.username}</b> to confirm
+                    </label>
+                    <input
+                        id="delete-confirm"
+                        type="text"
+                        autoComplete="off"
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        disabled={isDeletingAccount}
+                        className="w-full bg-black border border-gray-800 rounded-lg p-3 text-white focus:border-red-500 outline-none"
+                    />
+                    <AlertDialogFooter>
+                        <button
+                            type="button"
+                            onClick={() => setDeleteDialogOpen(false)}
+                            disabled={isDeletingAccount}
+                            className="px-4 py-2 rounded-lg font-bold text-gray-300 hover:bg-gray-800 disabled:opacity-50"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => void handleDeleteAccount()}
+                            disabled={!canDelete}
+                            className="px-4 py-2 rounded-lg font-bold bg-red-600 text-white hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                            {isDeletingAccount ? "Deleting…" : "Delete account"}
+                        </button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             <SupportModal 
                 isOpen={isSupportOpen} 
