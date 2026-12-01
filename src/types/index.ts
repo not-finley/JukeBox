@@ -285,19 +285,23 @@ export type Activity = {
   groupedActivities: Activity [];
 };
 
-export type SongActivity = {
+export interface SongActivity {
   songId: string;
   title: string;
   albumCoverUrl: string;
   playCount: number;
-};
+  recentPlays?: number;
+  avgRating?: number | null;
+}
 
-export type AlbumActivity = {
+export interface AlbumActivity {
   albumId: string;
   title: string;
   albumCoverUrl: string;
   playCount: number;
-};
+  recentPlays?: number;
+  avgRating?: number | null;
+}
 
 export type ReviewActivity = {
   reviewId: string;
@@ -312,10 +316,26 @@ export type ReviewActivity = {
   likeCount: number;
 };
 
+export interface LiveActivityItem {
+  id: string;
+  userId: string;
+  username: string;
+  actionType: "rating" | "listen";
+  rating: number | null;
+  targetType: "song" | "album";
+  targetId: string;
+  targetTitle: string;
+  albumCoverUrl: string;
+  createdAt: string;
+}
+
+
+
 export type TrendingResponse = {
   topSongs: SongActivity[];
   topAlbums: AlbumActivity[];
   recentReviews: ReviewActivity[];
+  liveActivity: LiveActivityItem[];
 };
 
 export interface Listened {
