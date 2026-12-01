@@ -23,4 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
-.env*.local
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.key
+
+# TypeScript build artifacts
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts
