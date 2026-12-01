@@ -137,18 +137,27 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
           {/* Like Button Section */}
           <div className="self-end sm:self-center flex items-center shrink-0 mt-2 sm:mt-0">
             <button
+              type="button"
               onClick={handleLikeClick}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/40 border border-white/5 hover:border-white/10 transition-all group/btn active:scale-95"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all group/btn active:scale-95 ${
+                liked
+                  ? "bg-emerald-500/10 border-emerald-500/25"
+                  : "bg-black/40 border-white/5 hover:border-white/15"
+              }`}
             >
               <Heart
-                size={18}
+                size={16}
                 className={`transition-all duration-300 ${
                   liked
-                    ? "text-red-500 fill-red-500 scale-110"
-                    : "text-gray-400 group-hover/btn:text-red-400"
+                    ? "text-emerald-400 fill-emerald-400 scale-110"
+                    : "text-gray-400 group-hover/btn:text-emerald-400"
                 }`}
               />
-              <span className={`text-xs font-bold ${liked ? "text-red-400" : "text-gray-400"}`}>
+              <span
+                className={`text-xs font-bold ${
+                  liked ? "text-emerald-400" : "text-gray-400"
+                }`}
+              >
                 {likeCount}
               </span>
             </button>

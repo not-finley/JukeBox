@@ -4,6 +4,7 @@ import { getTrendingData, timeAgo } from "@/lib/supabase/api";
 import { LiveActivityItem, ReviewActivity, TrendingResponse } from "@/types";
 import { TrendingHubSkeleton } from "@/components/shared/PageSkeletons";
 import StarIcon from "@/components/shared/StarIcon";
+import { Heart } from "lucide-react";
 
 const TrendingPage = () => {
   const navigate = useNavigate();
@@ -44,28 +45,34 @@ const TrendingPage = () => {
   }
 
   return (
-    <div className="common-container w-full px-4 sm:px-8 lg:px-16 py-6 pb-20">
-      <div className="max-w-7xl w-full mx-auto space-y-10">
-        {/* Header */}
+    <div className="common-container w-full px-4 sm:px-8 lg:px-16 py-6 pb-28">
+      <div className="max-w-7xl w-full mx-auto space-y-8">
+        {/* Header — aligned with Library.tsx */}
         <div>
-          <h1 className="text-3xl font-bold text-white mb-2">Trending</h1>
-          <p className="text-gray-400">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">
+            Trending
+          </h1>
+          <p className="text-gray-400 text-xs sm:text-sm">
             Recent listens, ratings, and reviews across Jukeboxd.
           </p>
         </div>
 
-        {/* Recent Listens & Ratings */}
+        {/* Recent Activity Strip */}
         {trending?.liveActivity && trending.liveActivity.length > 0 && (
           <section>
-            <h2 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">
-              Recent Activity
-            </h2>
+            <div className="flex items-center gap-3 mb-3">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-emerald-500 whitespace-nowrap">
+                Recent Activity
+              </h2>
+              <div className="h-[1px] w-full bg-gray-800" />
+            </div>
+
             <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
               {trending.liveActivity.map((item: LiveActivityItem) => (
                 <div
                   key={item.id}
                   onClick={() => navigate(`/${item.targetType}/${item.targetId}`)}
-                  className="cursor-pointer flex items-center gap-3 min-w-[235px] max-w-[260px] p-2.5 rounded-xl bg-gray-900/40 border border-gray-800 hover:border-emerald-500/50 transition-all shrink-0 group"
+                  className="cursor-pointer flex items-center gap-3 min-w-[240px] max-w-[265px] p-2.5 rounded-xl bg-gray-900/40 border border-gray-800 hover:border-emerald-500/50 transition-all shrink-0 group"
                 >
                   <img
                     src={item.albumCoverUrl || "/assets/icons/default-album.svg"}
@@ -73,18 +80,20 @@ const TrendingPage = () => {
                     className="w-11 h-11 rounded-lg object-cover shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs text-gray-400 truncate">
+                    <div className="flex items-center gap-1 text-xs text-gray-400">
                       <Link
                         to={`/profile/${item.userId}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="text-gray-200 font-semibold hover:text-emerald-400 hover:underline transition-colors"
+                        className="text-gray-200 font-semibold hover:text-emerald-400 truncate"
                       >
                         {item.username}
-                      </Link>{" "}
-                      {item.actionType === "rating" && item.rating != null
-                        ? `rated ${Number(item.rating).toFixed(1)}★`
-                        : "listened"}
-                    </p>
+                      </Link>
+                      <span className="shrink-0">
+                        {item.actionType === "rating" && item.rating != null
+                          ? `rated ${Number(item.rating).toFixed(1)}★`
+                          : "listened"}
+                      </span>
+                    </div>
                     <p className="text-sm font-medium text-white group-hover:text-emerald-400 truncate transition-colors">
                       {item.targetTitle}
                     </p>
@@ -98,43 +107,46 @@ const TrendingPage = () => {
           </section>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          {/* LEFT / CENTER: Top Songs & Buzzing Albums */}
-          <div className="lg:col-span-2 flex flex-col gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* LEFT / CENTER: Top Songs & Top Albums */}
+          <div className="lg:col-span-2 flex flex-col gap-10">
             {/* Top Songs */}
             <section>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-white flex items-center gap-2">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg sm:text-xl font-semibold text-white">
                   Top Songs
                 </h2>
                 <Link
                   to="/trending/songs"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors flex items-center gap-1"
+                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
                 >
-                  See All <span>&rarr;</span>
+                  See All &rarr;
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {trending?.topSongs.map((song, index) => (
                   <Link
                     to={`/song/${song.songId}`}
                     key={song.songId}
-                    className="flex items-center gap-4 p-3 rounded-xl bg-gray-900/40 border border-gray-800 hover:border-emerald-500/50 transition-all group"
+                    className="flex items-center gap-3.5 p-3 rounded-xl bg-gray-900/40 border border-gray-800 hover:border-emerald-500/50 transition-all group"
                   >
-                    <div className="relative shrink-0">
-                      <img
-                        src={song.albumCoverUrl || "/assets/icons/default-album.svg"}
-                        className="w-16 h-16 rounded-lg object-cover"
-                        alt={song.title}
-                      />
-                      <div className="absolute -top-2 -left-2 w-6 h-6 bg-emerald-600 rounded-full flex items-center justify-center text-[10px] font-bold text-white border-2 border-black">
-                        {index + 1}
-                      </div>
-                    </div>
+                    <span
+                      className={`w-5 text-center text-xs font-bold shrink-0 ${
+                        index < 3 ? "text-emerald-400" : "text-gray-500"
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+
+                    <img
+                      src={song.albumCoverUrl || "/assets/icons/default-album.svg"}
+                      className="w-14 h-14 rounded-lg object-cover shrink-0"
+                      alt={song.title}
+                    />
 
                     <div className="flex-1 min-w-0">
-                      <p className="text-white font-medium truncate group-hover:text-emerald-400 transition-colors">
+                      <p className="text-white text-sm font-medium truncate group-hover:text-emerald-400 transition-colors">
                         {song.title}
                       </p>
                       <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
@@ -144,7 +156,7 @@ const TrendingPage = () => {
                             : `${song.playCount} ${song.playCount === 1 ? "play" : "plays"}`}
                         </span>
                         {song.avgRating ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+                          <span className="inline-flex items-center gap-1 font-semibold">
                             <StarIcon fillLevel={1} sizeClass="w-3.5 h-3.5" />
                             {Number(song.avgRating).toFixed(1)}
                           </span>
@@ -156,31 +168,31 @@ const TrendingPage = () => {
               </div>
             </section>
 
-            {/* Buzzing Albums */}
+            {/* Top Albums */}
             <section>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg sm:text-xl font-semibold text-white">
                   Top Albums
                 </h2>
                 <Link
                   to="/trending/albums"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors flex items-center gap-1"
+                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
                 >
-                  See All <span>&rarr;</span>
+                  See All &rarr;
                 </Link>
               </div>
 
-              <div className="flex gap-4 overflow-x-auto pb-4 no-scrollbar">
+              <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
                 {trending?.topAlbums.map((album) => (
                   <Link
                     to={`/album/${album.albumId}`}
                     key={album.albumId}
-                    className="min-w-[160px] flex flex-col gap-3 group"
+                    className="min-w-[155px] max-w-[155px] flex flex-col gap-2.5 group"
                   >
                     <img
                       src={album.albumCoverUrl || "/assets/icons/default-album.svg"}
                       alt={album.title}
-                      className="w-40 h-40 rounded-2xl object-cover shadow-lg group-hover:scale-[1.02] transition-transform"
+                      className="w-full aspect-square rounded-2xl object-cover shadow-lg group-hover:scale-[1.02] transition-transform"
                     />
                     <div className="min-w-0">
                       <p className="text-white text-sm font-semibold truncate group-hover:text-emerald-400 transition-colors">
@@ -200,34 +212,34 @@ const TrendingPage = () => {
             </section>
           </div>
 
-          {/* RIGHT COLUMN: Latest Buzz */}
+          {/* RIGHT COLUMN: Latest Talk */}
           <aside className="lg:col-span-1">
-            <div className="p-6 rounded-2xl border border-gray-800 bg-gray-900/40 h-full md:h-[900px] flex flex-col sticky top-6">
-              <div className="flex items-center justify-between mb-6 shrink-0">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                   Latest Talk
+            <div className="p-5 rounded-2xl border border-gray-800 bg-gray-900/40 flex flex-col max-h-[820px] sticky top-6">
+              <div className="flex items-center justify-between mb-4 shrink-0">
+                <h2 className="text-lg sm:text-xl font-semibold text-white">
+                  Latest Talk
                 </h2>
                 <Link
                   to="/trending/reviews"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors flex items-center gap-1"
+                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
                 >
-                  See All <span>&rarr;</span>
+                  See All &rarr;
                 </Link>
               </div>
 
-              <div className="flex flex-col gap-4 overflow-y-auto pr-2">
+              <div className="flex flex-col gap-3 overflow-y-auto pr-1">
                 {balancedReviews.map((review) => (
                   <div
                     key={review.reviewId}
                     onClick={() => navigate(`/review/${review.reviewId}`)}
-                    className="cursor-pointer flex flex-col gap-3 p-4 rounded-xl bg-gray-800/30 border border-gray-700/50 hover:border-emerald-500/40 transition-colors"
+                    className="cursor-pointer flex flex-col gap-2.5 p-3.5 rounded-xl bg-black/30 border border-gray-800 hover:border-emerald-500/40 transition-colors"
                   >
-                    <div className="flex justify-between items-start gap-2">
+                    <div className="flex justify-between items-center gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <Link
                           to={`/profile/${review.userId}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="font-bold text-sm text-white hover:text-emerald-400 truncate"
+                          className="font-semibold text-xs text-gray-200 hover:text-emerald-400 truncate"
                         >
                           {review.username}
                         </Link>
@@ -236,15 +248,22 @@ const TrendingPage = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1 bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/20 shrink-0">
-                        <span className="text-pink-500 text-xs">❤️</span>
-                        <span className="text-pink-500 text-xs font-bold">
+                      <div className="flex items-center gap-1 text-gray-400 text-xs shrink-0">
+                        <Heart
+                          size={12}
+                          className={
+                            review.likeCount > 0
+                              ? "text-emerald-400 fill-emerald-400"
+                              : "text-gray-500"
+                          }
+                        />
+                        <span className="text-[11px] font-medium">
                           {review.likeCount}
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-gray-300 text-sm italic line-clamp-3">
+                    <p className="text-gray-300 text-xs leading-relaxed line-clamp-3">
                       "{review.reviewText}"
                     </p>
 
@@ -255,14 +274,14 @@ const TrendingPage = () => {
                           : `/album/${review.targetId}`
                       }
                       onClick={(e) => e.stopPropagation()}
-                      className="flex items-center gap-3 mt-1 p-2 rounded-lg bg-black/20 hover:bg-black/40 transition"
+                      className="flex items-center gap-2.5 p-2 rounded-lg bg-gray-900/60 hover:bg-gray-800/60 border border-white/5 transition"
                     >
                       <img
                         src={review.albumCoverUrl || "/assets/icons/default-album.svg"}
                         alt={review.targetName}
-                        className="w-10 h-10 rounded shadow-md shrink-0 object-cover"
+                        className="w-9 h-9 rounded-md shrink-0 object-cover"
                       />
-                      <span className="text-xs font-semibold text-emerald-400 truncate">
+                      <span className="text-xs font-medium text-emerald-400 truncate">
                         {review.targetName}
                       </span>
                     </Link>

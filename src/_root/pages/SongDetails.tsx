@@ -181,12 +181,12 @@ const SongDetailsSection = () => {
   }
 
   return (
-    <div className="common-container pb-20">
+    <div className="common-container pb-36">
       {song && (
         <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-8">
           {/* Left Section: Cover + User Actions */}
-          <div className="lg:w-2/5 flex flex-col items-center lg:items-start">
-            <div className="relative w-full max-w-[320px] lg:max-w-none group overflow-hidden rounded-2xl shadow-2xl mb-6 border border-white/5">
+          <div className="w-full lg:w-2/5 flex flex-col items-stretch lg:items-start">
+            <div className="relative w-full max-w-md mx-auto lg:mx-0 lg:max-w-none group overflow-hidden rounded-2xl shadow-2xl mb-6 border border-white/5">
               <img
                 src={song?.album_cover_url}
                 alt={song?.title}
@@ -227,7 +227,7 @@ const SongDetailsSection = () => {
             </div>
 
             {/* User Actions Card (Synced with Album layout) */}
-            <div className="w-full max-w-[320px] lg:max-w-none rounded-2xl bg-gray-900/40 border border-white/5 p-4 shadow-xl">
+            <div className="w-full max-w-md mx-auto lg:mx-0 lg:max-w-none rounded-2xl bg-gray-900/40 border border-white/5 p-4 shadow-xl">
               <div className="flex gap-3 mb-3">
                 <Button 
                   onClick={listenedClick}
@@ -282,7 +282,7 @@ const SongDetailsSection = () => {
           </div>
 
           {/* Right Section: Details */}
-          <div className="lg:w-3/5 flex flex-col">
+          <div className="w-full lg:w-3/5 flex flex-col">
             <h3 className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-1">Song</h3>
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-2">
               {song?.title}
