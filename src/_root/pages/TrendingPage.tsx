@@ -1,10 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getTrendingData, timeAgo } from "@/lib/supabase/api";
-import { LiveActivityItem, ReviewActivity, TrendingResponse } from "@/types";
+import { AlbumActivity, LiveActivityItem, ReviewActivity, SongActivity, TrendingResponse } from "@/types";
 import { TrendingHubSkeleton } from "@/components/shared/PageSkeletons";
 import StarIcon from "@/components/shared/StarIcon";
 import { Heart } from "lucide-react";
+import EmptyState from "@/components/shared/EmptyState";
+import { isEarlyDays, listenersLabel, playsLabel } from "@/lib/activityLabel";
+
+const SongMeta = ({ song }: { song: SongActivity }) => {
+  const plays = playsLabel(song.playCount, song.recentPlays);
+  return (
+    <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
+      {plays ? <span>{plays}</span> : !song.avgRating && <span>Be one of the first to rate</span>}
+      {song.avgRating ? (
+        <span className="inline-flex items-center gap-1 font-semibold">
+          <StarIcon fillLevel={1} sizeClass="w-3.5 h-3.5" />
+          {Number(song.avgRating).toFixed(1)}
+        </span>
+      ) : null}
+    </div>
+  );
+};
+
+const AlbumMeta = ({ album }: { album: AlbumActivity }) => {
+  const parts = [listenersLabel(album.playCount), album.avgRating ? `${Number(album.avgRating).toFixed(1)}★` : null].filter(Boolean);
+  return <p className="text-gray-500 text-xs">{parts.join(" · ") || "Be one of the first to rate"}</p>;
+};
 
 const TrendingPage = () => {
   const navigate = useNavigate();
@@ -44,6 +66,11 @@ const TrendingPage = () => {
     return <TrendingHubSkeleton />;
   }
 
+  const earlyDays = isEarlyDays([
+    ...(trending?.topSongs ?? []).map((s) => s.playCount),
+    ...(trending?.topAlbums ?? []).map((a) => a.playCount),
+  ]);
+
   return (
     <div className="common-container w-full px-4 sm:px-8 lg:px-16 py-6 pb-28">
       <div className="max-w-7xl w-full mx-auto space-y-8">
@@ -53,7 +80,9 @@ const TrendingPage = () => {
             Trending
           </h1>
           <p className="text-gray-400 text-xs sm:text-sm">
-            Recent listens, ratings, and reviews across Jukeboxd.
+            {earlyDays
+              ? "Jukeboxd is just getting started. Log, rate or review something and it shows up here."
+              : "Recent listens, ratings, and reviews across Jukeboxd."}
           </p>
         </div>
 
@@ -116,13 +145,21 @@ const TrendingPage = () => {
                 <h2 className="text-lg sm:text-xl font-semibold text-white">
                   Top Songs
                 </h2>
-                <Link
-                  to="/trending/songs"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
-                >
-                  See All &rarr;
-                </Link>
+                {(trending?.topSongs.length ?? 0) > 0 && (
+                  <Link
+                    to="/trending/songs"
+                    className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
+                  >
+                    See All &rarr;
+                  </Link>
+                )}
               </div>
+
+              {trending?.topSongs.length === 0 && (
+                <EmptyState title="No songs yet" description="The first listen puts a song here.">
+                  <Link to="/search" className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all active:scale-95">Find a song</Link>
+                </EmptyState>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {trending?.topSongs.map((song, index) => (
@@ -149,19 +186,7 @@ const TrendingPage = () => {
                       <p className="text-white text-sm font-medium truncate group-hover:text-emerald-400 transition-colors">
                         {song.title}
                       </p>
-                      <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
-                        <span>
-                          {song.recentPlays && song.recentPlays > 0
-                            ? `${song.recentPlays} recent · ${song.playCount} plays`
-                            : `${song.playCount} ${song.playCount === 1 ? "play" : "plays"}`}
-                        </span>
-                        {song.avgRating ? (
-                          <span className="inline-flex items-center gap-1 font-semibold">
-                            <StarIcon fillLevel={1} sizeClass="w-3.5 h-3.5" />
-                            {Number(song.avgRating).toFixed(1)}
-                          </span>
-                        ) : null}
-                      </div>
+                      <SongMeta song={song} />
                     </div>
                   </Link>
                 ))}
@@ -174,13 +199,21 @@ const TrendingPage = () => {
                 <h2 className="text-lg sm:text-xl font-semibold text-white">
                   Top Albums
                 </h2>
-                <Link
-                  to="/trending/albums"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
-                >
-                  See All &rarr;
-                </Link>
+                {(trending?.topAlbums.length ?? 0) > 0 && (
+                  <Link
+                    to="/trending/albums"
+                    className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
+                  >
+                    See All &rarr;
+                  </Link>
+                )}
               </div>
+
+              {trending?.topAlbums.length === 0 && (
+                <EmptyState title="No albums yet" description="The first listen puts an album here.">
+                  <Link to="/search" className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all active:scale-95">Find an album</Link>
+                </EmptyState>
+              )}
 
               <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
                 {trending?.topAlbums.map((album) => (
@@ -198,13 +231,7 @@ const TrendingPage = () => {
                       <p className="text-white text-sm font-semibold truncate group-hover:text-emerald-400 transition-colors">
                         {album.title}
                       </p>
-                      <p className="text-gray-500 text-xs">
-                        {album.playCount}{" "}
-                        {album.playCount === 1 ? "listener" : "listeners"}
-                        {album.avgRating
-                          ? ` · ${Number(album.avgRating).toFixed(1)}★`
-                          : ""}
-                      </p>
+                      <AlbumMeta album={album} />
                     </div>
                   </Link>
                 ))}
@@ -219,13 +246,21 @@ const TrendingPage = () => {
                 <h2 className="text-lg sm:text-xl font-semibold text-white">
                   Latest Talk
                 </h2>
-                <Link
-                  to="/trending/reviews"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
-                >
-                  See All &rarr;
-                </Link>
+                {balancedReviews.length > 0 && (
+                  <Link
+                    to="/trending/reviews"
+                    className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
+                  >
+                    See All &rarr;
+                  </Link>
+                )}
               </div>
+
+              {balancedReviews.length === 0 && (
+                <EmptyState title="No reviews yet" description="Be the first to review something.">
+                  <Link to="/search" className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all active:scale-95">Find something to review</Link>
+                </EmptyState>
+              )}
 
               <div className="flex flex-col gap-3 overflow-y-auto pr-1">
                 {balancedReviews.map((review) => (
