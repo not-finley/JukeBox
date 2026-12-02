@@ -45,8 +45,14 @@ const PlaylistModal = ({ isOpen, onClose, itemId, type }: PlaylistModalProps) =>
     const handleAdd = async (playlistId: string, type: 'song' | 'album', currentCount: number) => {
         try {
             console.log("adding to playlist:", playlistId)
-            await addItemToPlaylist(playlistId, itemId, type, currentCount);
-            
+            const result = await addItemToPlaylist(playlistId, itemId, type, currentCount);
+
+            if (result.message === 'Already in playlist') {
+                toast({ title: "Already in this playlist" });
+                onClose();
+                return;
+            }
+
             toast({ 
                 title: "Added to playlist!",
                 description: type.charAt(0).toUpperCase() + type.slice(1) + " added to the end of the list." 

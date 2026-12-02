@@ -273,11 +273,12 @@ export async function batchAddItemsToPlaylist(items: {
 // Update the remove function to handle the generic item ID
 export async function removeItemFromPlaylist(playlistId: string, itemId: string) {
     try {
-        // Find by the row ID (playlist_items.id) rather than song_id
+        // The primary key is (id, playlist_id): `id` alone matches the same song in every playlist.
         const { data: itemData, error: fetchError } = await supabase
             .from('playlist_items')
             .select('"order"')
             .eq('id', itemId)
+            .eq('playlist_id', playlistId)
             .single();
 
         if (fetchError) throw fetchError;
@@ -285,14 +286,16 @@ export async function removeItemFromPlaylist(playlistId: string, itemId: string)
         const { error: deleteError } = await supabase
             .from('playlist_items')
             .delete()
-            .eq('id', itemId);
+            .eq('id', itemId)
+            .eq('playlist_id', playlistId);
 
         if (deleteError) throw deleteError;
 
-        await supabase.rpc('reorder_items_on_delete', {
+        const { error: reorderError } = await supabase.rpc('reorder_items_on_delete', {
             p_playlist_id: playlistId,
             p_deleted_order: itemData.order
         });
+        if (reorderError) console.error("Failed to close the gap in playlist order:", reorderError);
 
         return true;
     } catch (err) {

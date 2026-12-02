@@ -313,8 +313,9 @@ const PlaylistPage = () => {
     const handleRemoveSong = async (itemId: string) => {
         if (!id) return;
         try {
-            await removeItemFromPlaylist(id, itemId);
-            
+            const removed = await removeItemFromPlaylist(id, itemId);
+            if (!removed) throw new Error("Remove failed");
+
             // Update local state to remove the song immediately
             setPlaylist((prev: any) => ({
                 ...prev,
