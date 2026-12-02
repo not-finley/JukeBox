@@ -8,9 +8,8 @@ import { Listened, RatingGeneral, Review } from "@/types/index";
 import { Plus, Music, X } from "lucide-react";
 import StarIcon from '@/components/shared/StarIcon';
 import { cn } from "@/lib/utils";
+import { groupLibraryItems, type LibrarySort, type LibraryTab } from "@/lib/libraryGroups";
 
-type LibraryTab = "reviews" | "ratings" | "listens" | "playlists";
-type LibrarySort = "newest" | "oldest" | "rating";
 
 function filterBySearchQuery(data: any[], query: string) {
   const q = query.trim().toLowerCase();
@@ -18,69 +17,6 @@ function filterBySearchQuery(data: any[], query: string) {
   return data.filter((item) =>
     (item.name || item.title || "").toLowerCase().includes(q)
   );
-}
-
-function groupLibraryItems(
-  items: any[],
-  sortBy: LibrarySort,
-  activeSection: LibraryTab
-): Record<string, any[]> {
-  if (items.length === 0) return {};
-
-  const groups: Record<string, any[]> = {};
-
-  if (sortBy === "rating" && activeSection === "ratings") {
-    [5, 4, 3, 2, 1].forEach((star) => {
-      const match = items.filter((item) => Math.floor(item.rating) === star);
-      if (match.length > 0) groups[`${star} Stars`] = match;
-    });
-    return groups;
-  }
-
-  if (sortBy === "newest" || sortBy === "oldest") {
-    const now = new Date();
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const oneDayMs = 24 * 60 * 60 * 1000;
-
-    items.forEach((item) => {
-      const rawDateStr = item.createdAt || item.rating_date || item.listen_date;
-      const itemDate = rawDateStr ? new Date(rawDateStr) : new Date();
-      
-      const itemMidnight = new Date(
-        itemDate.getFullYear(),
-        itemDate.getMonth(),
-        itemDate.getDate()
-      ).getTime();
-
-      let diffInDays = Math.floor((todayMidnight - itemMidnight) / oneDayMs);
-
-      // Clamp negative day differences (caused by timezone shifts or slight clock futures) to 0 ("Today")
-      if (diffInDays < 0) {
-        diffInDays = 0;
-      }
-
-      let label = "";
-      
-      if (diffInDays === 0) {
-        label = "Today";
-      } else if (diffInDays === 1) {
-        label = "Yesterday";
-      } else if (diffInDays > 1 && diffInDays <= 7) {
-        label = "This Week";
-      } else if (diffInDays > 7 && diffInDays <= 30) {
-        label = "This Month";
-      } else {
-        label = itemDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase();
-      }
-
-      if (!groups[label]) groups[label] = [];
-      groups[label].push(item);
-    });
-
-    return groups;
-  }
-
-  return { "": items };
 }
 
 type LibrarySectionProps = {

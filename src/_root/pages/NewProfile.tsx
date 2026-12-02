@@ -1,3 +1,4 @@
+import { parseTimestamp } from "@/lib/supabase/api/utils/format";
 import { useState, useEffect } from "react";
 import { useUserContext } from "@/lib/AuthContext";
 import { Link, useParams } from "react-router-dom";
@@ -418,7 +419,7 @@ const ProfileComponent = ({
                             <p className="text-md font-bold text-white italic mt-2">{review.title}</p>
                             <p className="text-gray-300 text-sm line-clamp-2">{review.text}</p>
                             <p className="text-xs text-gray-500 mt-1">
-                                {new Date(review.createdAt).toLocaleDateString(undefined, {
+                                {parseTimestamp(review.createdAt).toLocaleDateString(undefined, {
                                 year: "numeric",
                                 month: "short",
                                 day: "numeric",
@@ -470,7 +471,7 @@ const ProfileComponent = ({
                                     </span>
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1">
-                                    {new Date(rating.rating_date).toLocaleDateString(undefined, {
+                                    {parseTimestamp(rating.rating_date).toLocaleDateString(undefined, {
                                     year: "numeric",
                                     month: "short",
                                     day: "numeric",
