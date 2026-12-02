@@ -50,6 +50,30 @@ describe("profile Listens tab", () => {
         expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
     });
 
+    it("shows when each thing was listened to", async () => {
+        api.getListenedWithLimit.mockResolvedValue([
+            { type: "song", id: "s1", name: "Motion Sickness", album_cover_url: null, listen_date: "2026-12-02T12:00:00Z" },
+        ]);
+        renderIn(ListensTab, { ...base, editing: false, topFive: [], onTogglePick: vi.fn() });
+        await screen.findByText("Motion Sickness");
+        expect(screen.getByText(/Song • Dec 2, 2026/)).toBeTruthy();
+    });
+
+    it("keeps the list on screen while switching filters", async () => {
+        let release: (rows: unknown[]) => void = () => {};
+        api.getListenedWithLimit.mockResolvedValueOnce(albums(2)).mockImplementationOnce(() => new Promise((resolve) => (release = resolve)));
+        renderIn(ListensTab, { ...base, editing: false, topFive: [], onTogglePick: vi.fn() });
+        await screen.findByText("Album 0");
+
+        fireEvent.click(screen.getByRole("button", { name: "Songs" }));
+        await waitFor(() => expect(api.getListenedWithLimit).toHaveBeenCalledTimes(2));
+        expect(screen.getByText("Album 0")).toBeTruthy(); // still there, not a blank skeleton
+
+        release([{ type: "song", id: "s1", name: "A Song", album_cover_url: null, listen_date: "2026-12-01T00:00:00Z" }]);
+        await screen.findByText("A Song");
+        expect(screen.queryByText("Album 0")).toBeNull();
+    });
+
     it("has no Show more when everything fit on the first page", async () => {
         api.getListenedWithLimit.mockResolvedValue(albums(3));
         renderIn(ListensTab, { ...base, editing: false, topFive: [], onTogglePick: vi.fn() });

@@ -49,4 +49,47 @@ describe("usePagedList", () => {
         await act(async () => releaseOld([1, 2, 3]));
         expect(result.current.items).toEqual([9]);
     });
+
+    it("keeps the previous list on screen, marked refreshing, while the next key loads", async () => {
+        let releaseNew: (value: number[]) => void = () => {};
+        const impl = (key: string) => (key === "a" ? Promise.resolve([1, 2]) : new Promise<number[]>((resolve) => (releaseNew = resolve)));
+        const { result, rerender } = renderHook(({ k }) => usePagedList(() => impl(k), k, 3), { initialProps: { k: "a" } });
+        await waitFor(() => expect(result.current.items).toEqual([1, 2]));
+
+        rerender({ k: "b" });
+        await waitFor(() => expect(result.current.refreshing).toBe(true));
+        expect(result.current.items).toEqual([1, 2]);
+        expect(result.current.loading).toBe(false);
+
+        await act(async () => releaseNew([7]));
+        expect(result.current.items).toEqual([7]);
+        expect(result.current.refreshing).toBe(false);
+    });
+
+    it("shows a key that was already loaded instantly, without asking again", async () => {
+        const fetchPage = vi.fn(async (_offset: number, _limit: number) => [1]);
+        const { result, rerender } = renderHook(({ k }) => usePagedList((o, l) => fetchPage(o, l), k, 3), { initialProps: { k: "a" } });
+        await waitFor(() => expect(result.current.items).toEqual([1]));
+        rerender({ k: "b" });
+        await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(result.current.refreshing).toBe(false));
+
+        rerender({ k: "a" });
+        await waitFor(() => expect(result.current.items).toEqual([1]));
+        expect(fetchPage).toHaveBeenCalledTimes(2);
+        expect(result.current.refreshing).toBe(false);
+    });
+
+    it("remembers pages loaded with Show more when you come back to a key", async () => {
+        const fetchPage = vi.fn(async (offset: number, limit: number) => (offset === 0 ? rows(0, limit) : rows(offset, 1)));
+        const { result, rerender } = renderHook(({ k }) => usePagedList(fetchPage, k, 3), { initialProps: { k: "a" } });
+        await waitFor(() => expect(result.current.hasMore).toBe(true));
+        await act(async () => {
+            await result.current.loadMore();
+        });
+        rerender({ k: "b" });
+        await waitFor(() => expect(result.current.refreshing).toBe(false));
+        rerender({ k: "a" });
+        await waitFor(() => expect(result.current.items).toEqual([0, 1, 2, 3]));
+    });
 });

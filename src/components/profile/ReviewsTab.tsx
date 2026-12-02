@@ -18,7 +18,7 @@ interface ReviewsTabProps {
 const ReviewsTab = ({ userId, username, isCurrentUser }: ReviewsTabProps) => {
     const [filter, setFilter] = useState<TypeFilter>("all");
 
-    const { items, loading, loadingMore, hasMore, loadMore } = usePagedList<Review>(
+    const { items, loading, refreshing, loadingMore, hasMore, loadMore } = usePagedList<Review>(
         (offset, limit) => getReviewedWithLimit(userId, limit, offset, "newest", filter),
         `${userId}|${filter}`
     );
@@ -32,7 +32,7 @@ const ReviewsTab = ({ userId, username, isCurrentUser }: ReviewsTabProps) => {
             ) : items.length === 0 ? (
                 <EmptyTab message={`${whoPhrase(isCurrentUser, username)} written ${filter === "all" ? "any reviews" : filter === "album" ? "any album reviews" : "any song reviews"} yet.`} />
             ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div aria-busy={refreshing} className={`grid grid-cols-1 lg:grid-cols-2 gap-4 transition-opacity duration-150 ${refreshing ? "opacity-50 pointer-events-none" : ""}`}>
                     {items.map((review) => (
                         // The whole card opens the review; the title link sits above it so the album or song stays one tap away.
                         <article

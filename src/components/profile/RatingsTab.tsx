@@ -21,7 +21,7 @@ const RatingsTab = ({ userId, username, isCurrentUser }: RatingsTabProps) => {
     const [filter, setFilter] = useState<TypeFilter>("all");
     const [sort, setSort] = useState<Sort>("newest");
 
-    const { items, loading, loadingMore, hasMore, loadMore } = usePagedList<RatingGeneral>(
+    const { items, loading, refreshing, loadingMore, hasMore, loadMore } = usePagedList<RatingGeneral>(
         (offset, limit) => getRatedWithLimit(userId, limit, offset, sort, filter),
         `${userId}|${filter}|${sort}`
     );
@@ -49,7 +49,7 @@ const RatingsTab = ({ userId, username, isCurrentUser }: RatingsTabProps) => {
             ) : items.length === 0 ? (
                 <EmptyTab message={`${whoPhrase(isCurrentUser, username)} rated ${filter === "all" ? "anything" : filter === "album" ? "any albums" : "any songs"} yet.`} />
             ) : (
-                <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                <div aria-busy={refreshing} className={`grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 transition-opacity duration-150 ${refreshing ? "opacity-50 pointer-events-none" : ""}`}>
                     {items.map((rating) => (
                         <Link key={`${rating.type}-${rating.id}`} to={itemPath(rating.type, rating.id)} className="group flex flex-col gap-1.5">
                             <div className="relative aspect-square rounded-lg overflow-hidden border border-gray-800">

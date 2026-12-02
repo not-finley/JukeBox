@@ -3,10 +3,11 @@ import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 import { ProfileTabContentSkeleton } from "@/components/shared/PageSkeletons";
 import { getListenedWithLimit } from "@/lib/supabase/api";
+import { parseTimestamp } from "@/lib/supabase/api/utils/format";
 import { usePagedList } from "@/hooks/usePagedList";
 import type { Listened } from "@/types";
 import { EmptyTab, FilterChips, LoadMore } from "./shared";
-import { type TypeFilter, itemPath, whoPhrase } from "./helpers";
+import { type TypeFilter, formatDate, itemPath, whoPhrase } from "./helpers";
 
 interface ListensTabProps {
     userId: string;
@@ -22,7 +23,7 @@ const ListensTab = ({ userId, username, isCurrentUser, editing, topFive, onToggl
     const [filter, setFilter] = useState<TypeFilter>("all");
     const effectiveFilter: TypeFilter = editing ? "album" : filter;
 
-    const { items, loading, loadingMore, hasMore, loadMore } = usePagedList<Listened>(
+    const { items, loading, refreshing, loadingMore, hasMore, loadMore } = usePagedList<Listened>(
         (offset, limit) => getListenedWithLimit(userId, limit, offset, "newest", effectiveFilter),
         `${userId}|${effectiveFilter}`
     );
@@ -36,7 +37,7 @@ const ListensTab = ({ userId, username, isCurrentUser, editing, topFive, onToggl
             {items.length === 0 ? (
                 <EmptyTab message={`${whoPhrase(isCurrentUser, username)} listened to ${filter === "all" ? "anything" : filter === "album" ? "any albums" : "any songs"} yet.`} />
             ) : (
-                <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                <div aria-busy={refreshing} className={`grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 transition-opacity duration-150 ${refreshing ? "opacity-50 pointer-events-none" : ""}`}>
                     {items.map((item) => {
                         const selected = topFive.some((pick) => pick.id === item.id);
                         const cover = (
@@ -59,9 +60,12 @@ const ListensTab = ({ userId, username, isCurrentUser, editing, topFive, onToggl
                             </div>
                         );
                         const label = (
-                            <p className="mt-1.5 text-[10px] md:text-xs font-bold text-gray-100 truncate">
-                                {item.name} <span className="text-gray-500 font-medium">• {item.type === "song" ? "Song" : "Album"}</span>
-                            </p>
+                            <>
+                                <p className="mt-1.5 text-[10px] md:text-xs font-bold text-gray-100 truncate">{item.name}</p>
+                                <p className="text-[10px] text-gray-500 truncate">
+                                    {item.type === "song" ? "Song" : "Album"} • {formatDate(parseTimestamp(item.listen_date))}
+                                </p>
+                            </>
                         );
                         const key = `${item.type}-${item.id}-${item.listen_date}`;
 
