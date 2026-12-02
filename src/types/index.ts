@@ -261,6 +261,7 @@ export type Review = {
   album_cover_url: string | null;
   createdAt: string;
   likes: number;
+  rating?: number | null;
   type: "song" | "album";
   creator?: IUser;
   comments?: Comment[];
