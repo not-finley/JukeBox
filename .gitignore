@@ -34,3 +34,7 @@ dist-ssr
 *.tsbuildinfo
 vite.config.js
 vite.config.d.ts
+
+# Supabase CLI local state
+supabase/.temp
+supabase/.branches
