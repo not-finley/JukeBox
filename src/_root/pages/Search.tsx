@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { searchUsers } from "@/lib/supabase/api";
 import { getSpotifyToken, searchSpotifyByType, spotifySuggestions } from "@/lib/integrations/spotify";
+import { clearLastSearch, loadLastSearch, saveLastSearch } from "@/lib/searchCache";
 import { X, Disc, Mic, Music, Users, Compass } from "lucide-react";
 
 // Letterboxd-style category options
@@ -21,16 +22,11 @@ const Search = () => {
   const navigate = useNavigate();
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  const [activeCategory, setActiveCategory] = useState<CategoryType>(() => {
-    return (localStorage.getItem("last_search_category") as CategoryType) || "track";
-  });
-
-  const [results, setResults] = useState<any[]>(() => {
-    const saved = localStorage.getItem("last_search_results");
-    return saved ? JSON.parse(saved) : [];
-  });
-
-  const [searchQuery, setSearchQuery] = useState(() => localStorage.getItem("last_search_query") || "");
+  // The last search is remembered for 15 minutes (see searchCache.ts). Read once, so the three values agree.
+  const [lastSearch] = useState(() => loadLastSearch());
+  const [activeCategory, setActiveCategory] = useState<CategoryType>(lastSearch?.category ?? "track");
+  const [results, setResults] = useState<any[]>(lastSearch?.results ?? []);
+  const [searchQuery, setSearchQuery] = useState(lastSearch?.query ?? "");
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     const saved = localStorage.getItem("recent_searches");
     return saved ? JSON.parse(saved) : [];
@@ -57,13 +53,6 @@ const Search = () => {
     };
   }, []);
 
-  // PERSISTENCE
-  useEffect(() => {
-    localStorage.setItem("last_search_results", JSON.stringify(results));
-    localStorage.setItem("last_search_query", searchQuery);
-    localStorage.setItem("last_search_category", activeCategory);
-  }, [results, searchQuery, activeCategory]);
-
   const saveRecentSearch = (query: string) => {
     if (!query.trim()) return;
     const filtered = [query, ...recentSearches.filter((q) => q !== query)].slice(0, 5);
@@ -87,10 +76,12 @@ const Search = () => {
           type: "user", id: u.id, name: u.username, image_url: u.avatar_url,
         }));
         setResults(mappedUsers);
+        saveLastSearch({ query, category, results: mappedUsers });
       } else {
         const spotifyToken = await getSpotifyToken();
         const spotifyResults = await searchSpotifyByType(query, category, spotifyToken);
         setResults(spotifyResults);
+        saveLastSearch({ query, category, results: spotifyResults });
       }
     } catch (error) {
       console.error("Search failed", error);
@@ -155,6 +146,7 @@ const Search = () => {
     setSuggestions([]);
     setResults([]);
     setShowSuggestions(false);
+    clearLastSearch();
   };
 
   const renderCard = (item: any) => {
