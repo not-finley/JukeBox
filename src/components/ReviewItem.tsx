@@ -1,3 +1,4 @@
+import { parseTimestamp } from "@/lib/supabase/api/utils/format";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import defaultAvatar from "/assets/icons/profile-placeholder.svg";
@@ -58,7 +59,7 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
 
   // Optional: format date nicely if review.createdAt exists
   const formattedDate = review.createdAt
-    ? new Date(review.createdAt).toLocaleDateString(undefined, {
+    ? parseTimestamp(review.createdAt).toLocaleDateString(undefined, {
         month: "short",
         day: "numeric",
         year: "numeric",

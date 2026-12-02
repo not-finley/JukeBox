@@ -1,22 +1,23 @@
+// Postgres "timestamp without time zone" values arrive with no Z or offset, e.g. "2026-12-02T15:00:00".
+// JavaScript reads those as the viewer's local time, which shifts them by the viewer's UTC offset
+// (a 5-minute-old event looks like "just now" in Toronto and "9h ago" in Tokyo). This app stores UTC.
+const NAIVE_TIMESTAMP = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+
+// Numbers and Dates (some types in this app say number) are already absolute, so they pass straight through.
+export function parseTimestamp(value: string | number | Date): Date {
+    if (typeof value !== "string") return new Date(value);
+    const text = value.trim();
+    return new Date(NAIVE_TIMESTAMP.test(text) ? `${text.replace(" ", "T")}Z` : text);
+}
+
 export const timeAgo = (dateString: string) => {
     if (!dateString) return "";
 
-    // The Date constructor handles both "Z" and "+00:00" automatically 
-    // as long as the string isn't malformed.
-    const date = new Date(dateString);
+    const date = parseTimestamp(dateString);
     const then = date.getTime();
-    const now = Date.now();
+    if (isNaN(then)) return "";
 
-    // Check if the date is valid
-    if (isNaN(then)) {
-        // Fallback: If for some reason the DB string is missing a timezone 
-        // marker entirely, then we treat it as UTC.
-        const fallbackDate = new Date(`${dateString}Z`);
-        if (isNaN(fallbackDate.getTime())) return "";
-        return calculate(fallbackDate.getTime(), now, fallbackDate);
-    }
-
-    return calculate(then, now, date);
+    return calculate(then, Date.now(), date);
 };
 
 // Helper to keep logic clean
