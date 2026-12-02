@@ -115,7 +115,7 @@ const Welcome = () => {
     const toggleFollow = async (person: SuggestedPerson) => {
         if (!user.accountId) return;
         const isFollowing = following.has(person.userId);
-        const ok = isFollowing ? await removeFollow(person.userId, user.accountId) : !!(await addFollow(person.userId, user.accountId));
+        const ok = isFollowing ? await removeFollow(person.userId, user.accountId) : await addFollow(person.userId, user.accountId);
 
         if (!ok) {
             toast({ title: "Couldn't update follow", description: "Please try again.", variant: "destructive" });
