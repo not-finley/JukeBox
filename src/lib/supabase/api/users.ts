@@ -94,26 +94,43 @@ export async function getCurrentUser() {
     return session?.user || null;
 }
 
+// Throws on failure so the form can show the real reason (email taken, weak password, rate limit).
 export async function createUserAccount(user: INewUser) {
-    try {
-        const { data: authData, error: authError } = await supabase.auth.signUp({
-            email: user.email,
-            password: user.password,
-            options: {
-                data: {
-                    name: user.name,
-                    username: user.username,
-                },
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: user.email,
+        password: user.password,
+        options: {
+            data: {
+                name: user.name,
+                username: user.username,
             },
-        });
+        },
+    });
 
-        if (authError) throw authError;
-        if (!authData.user) throw new Error("Failed to create user");
+    if (authError) throw authError;
+    if (!authData.user) throw new Error("Failed to create user");
+    // With email confirmation on, signing up an existing email returns a user with no identities instead of an error.
+    if (authData.user.identities?.length === 0) throw new Error("An account with this email already exists.");
 
-        return authData.user;
+    return authData.user;
+}
+
+// ILIKE treats % and _ as wildcards, and underscores are valid in usernames.
+export const escapeLikePattern = (value: string) => value.replace(/[\\%_]/g, "\\$&");
+
+// Never throws: if the check cannot run, signing up is still allowed and the server enforces uniqueness.
+export async function isUsernameTaken(username: string): Promise<boolean> {
+    try {
+        const { data, error } = await supabase
+            .from("users")
+            .select("user_id")
+            .ilike("username", escapeLikePattern(username))
+            .limit(1);
+        if (error) throw error;
+        return (data?.length ?? 0) > 0;
     } catch (error) {
-        console.error("createUserAccount error:", error);
-        return null;
+        console.error("Username check failed:", error);
+        return false;
     }
 }
 
