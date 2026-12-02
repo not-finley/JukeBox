@@ -5,6 +5,7 @@ import defaultAvatar from "/assets/icons/profile-placeholder.svg";
 import { LogOut } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 
+import Logo from "@/components/shared/Logo";
 const InfoHeader = () => {
     const { user, isAuthenticated } = useUserContext();
     const { mutate: signOut } = useSignOutAccount();
@@ -15,12 +16,7 @@ const InfoHeader = () => {
                 
                 {/* Logo */}
                 <Link to="/" className="flex gap-3 items-center hover:opacity-80 transition">
-                    <img
-                        src="/assets/images/JBlogoSimple.svg"
-                        alt="Jukeboxd logo"
-                        width={150}
-                        className="h-auto"
-                    />
+                    <Logo width={150} className="h-auto" />
                 </Link>
 
                 {/* Navigation */}
@@ -30,14 +26,14 @@ const InfoHeader = () => {
                     <div className="hidden md:flex items-center gap-6">
                         <Link
                             to="/about"
-                            className="text-sm text-light-3 hover:text-emerald-400 transition-colors"
+                            className="text-sm text-light-3 hover:text-accent-400 transition-colors"
                         >
                             About
                         </Link>
 
                         <Link
                             to="/privacy"
-                            className="text-sm text-light-3 hover:text-emerald-400 transition-colors"
+                            className="text-sm text-light-3 hover:text-accent-400 transition-colors"
                         >
                             Privacy
                         </Link>
@@ -52,7 +48,7 @@ const InfoHeader = () => {
                                 className="hidden sm:flex h-9 w-9 p-0 hover:bg-red-500/10 rounded-full transition group" 
                                 onClick={() => signOut()}
                             >
-                                <LogOut size={18} className="text-gray-400 group-hover:text-red-500" />
+                                <LogOut size={18} className="text-gray-400 group-hover:text-danger-500" />
                             </Button>
 
                             {/* User Profile */}

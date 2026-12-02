@@ -40,7 +40,7 @@ const ReviewItemLibrary = ({ review }: ReviewItemProps) => {
                 <div
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-xl border ${
                         likeCount > 0
-                            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
+                            ? "bg-emerald-500/10 border-emerald-500/25 text-accent-400"
                             : "bg-black/40 border-white/5 text-gray-400"
                     }`}
                 >
@@ -48,7 +48,7 @@ const ReviewItemLibrary = ({ review }: ReviewItemProps) => {
                         size={15}
                         className={
                             likeCount > 0
-                                ? "text-emerald-400 fill-emerald-400"
+                                ? "text-accent-400 fill-emerald-400"
                                 : "text-gray-400"
                         }
                     />
@@ -68,7 +68,7 @@ const ReviewItemLibrary = ({ review }: ReviewItemProps) => {
                     <button
                         type="button"
                         onClick={toggleExpanded}
-                        className="mt-2 text-emerald-400 text-xs hover:text-emerald-300 font-semibold"
+                        className="mt-2 text-accent-400 text-xs hover:text-accent-300 font-semibold"
                     >
                         {expanded ? "Show less" : "Read more"}
                     </button>
@@ -86,7 +86,7 @@ const ReviewItemLibrary = ({ review }: ReviewItemProps) => {
                     className="h-12 w-12 rounded-lg object-cover shadow-sm"
                 />
                 <div className="flex flex-col min-w-0">
-                    <p className="text-emerald-400 text-xs font-bold truncate">
+                    <p className="text-accent-400 text-xs font-bold truncate">
                         {review.name}
                     </p>
                     <p className="text-gray-500 text-[10px] uppercase font-medium">

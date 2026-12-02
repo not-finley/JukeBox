@@ -1,11 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 import defaultTheme from 'tailwindcss/defaultTheme.js';
 import tailwindAnimate from 'tailwindcss-animate';
+import { tailwindColors, variablesFor } from './tailwind.palette.js';
 
 
 
 export default {
-  darkMode: ['class'],
+  // The app uses data-theme="light" on <html>; `dark:` applies whenever it is not light.
+  darkMode: ['variant', 'html:not([data-theme="light"]) &'],
   content: [
     './index.html',
     './src/**/*.{ts,tsx,js,jsx,html}',
@@ -27,14 +29,9 @@ export default {
         'secondary-500': '#FFB620',
         'off-white': '#D0DFFF',
         'red': '#FF5A5A',
-        'dark-1': '#000000',
-        'dark-2': '#09090A',
-        'dark-3': '#101012',
-        'dark-4': '#1F1F22',
-        'light-1': '#FFFFFF',
-        'light-2': '#EFEFEF',
-        'light-3': '#7878A3',
-        'light-4': '#5C5C7B',
+        // gray, zinc, white, black, page, dark-*, light-*, accent-*, danger-*, success-*, warn-*, on-accent, on-dark:
+        // all read CSS variables, so a theme is just a different set of variables (see tailwind.palette.js).
+        ...tailwindColors(),
       },
       screens: {
         xs: '480px',
@@ -68,5 +65,18 @@ export default {
       },
     },
   },
-  plugins: [tailwindAnimate],
+  plugins: [
+    tailwindAnimate,
+    {
+      // A plain plugin object (what the plugin() helper returns) so no extra import is needed.
+      handler: ({ addBase }) => {
+        addBase({
+          ':root': variablesFor('dark'),
+          'html[data-theme="light"]': variablesFor('light'),
+          // Regions that sit on photos (album banners) stay dark in either theme.
+          '.theme-dark': variablesFor('dark'),
+        });
+      },
+    },
+  ],
 };

@@ -21,6 +21,7 @@ import OAuthButtons from "@/components/shared/OAuthButtons";
 import { friendlyAuthError } from "@/lib/auth/errors";
 
 
+import Logo from "@/components/shared/Logo";
 const SigninForm = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -61,7 +62,7 @@ const SigninForm = () => {
   return (
     <Form {...form}>
       <div className="sm:w-420 flex-center flex-col">
-        <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
+        <Logo className="h-10 w-auto" />
 
         <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">Log in to your account</h2>
         <p className="text-light-3 small-medium md:base-regular">
@@ -118,7 +119,7 @@ const SigninForm = () => {
                 </div>
                 <FormMessage />
                 <div className="text-right">
-                  <Link to="/forgot-password" className="text-xs text-emerald-400 underline hover:text-emerald-300">
+                  <Link to="/forgot-password" className="text-xs text-accent-400 underline hover:text-accent-300">
                     Forgot password?
                   </Link>
                 </div>
@@ -138,7 +139,7 @@ const SigninForm = () => {
             Don't have an account? 
             <Link
               to="/sign-up"
-              className="text-emerald-500 text-small-semibold ml-1 underline hover:text-emerald-400"
+              className="text-accent-500 text-small-semibold ml-1 underline hover:text-accent-400"
             >
               Sign up
             </Link>

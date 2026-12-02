@@ -81,12 +81,12 @@ const CreatePlaylist = () => {
                         {preview ? (
                             <>
                                 <img src={preview} className="w-full h-full object-cover" />
-                                <button onClick={() => setPreview("")} className="absolute top-2 right-2 p-1 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition">
+                                <button onClick={() => setPreview("")} className="theme-dark absolute top-2 right-2 p-1 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition">
                                     <X size={16} />
                                 </button>
                             </>
                         ) : (
-                            <label className="flex flex-col items-center cursor-pointer hover:text-emerald-500 transition">
+                            <label className="flex flex-col items-center cursor-pointer hover:text-accent-500 transition">
                                 <ImagePlus size={40} strokeWidth={1} />
                                 <span className="text-xs mt-2 uppercase font-black tracking-widest">Add Cover</span>
                                 <input type="file" className="hidden" onChange={handleFileChange} accept="image/*" />
@@ -120,7 +120,7 @@ const CreatePlaylist = () => {
                             <Button 
                                 onClick={handleCreate} 
                                 disabled={!name}
-                                className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-bold"
+                                className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-on-accent font-bold"
                             >
                                 Create
                             </Button>

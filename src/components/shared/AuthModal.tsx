@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import OAuthButtons from "@/components/shared/OAuthButtons";
 
+import Logo from "@/components/shared/Logo";
 const AuthModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
     const location = useLocation();
 
@@ -11,7 +12,7 @@ const AuthModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }
     return (
         <div className="fixed inset-0 z-[999] flex-center bg-black/80 backdrop-blur-sm p-4">
             <div className="bg-dark-2 border border-gray-800 p-8 rounded-2xl max-w-sm w-full text-center flex flex-col gap-6">
-                <img src="/assets/images/JBlogoSimple.svg" alt="logo" className="mx-auto" />
+                <Logo className="mx-auto" />
                 <div>
                     <h2 className="h3-bold">Join the community</h2>
                     <p className="text-light-3 mt-2">You need an account to follow users and write reviews.</p>

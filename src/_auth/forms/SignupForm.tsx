@@ -22,6 +22,7 @@ import { createUserAccount, isUsernameTaken } from "@/lib/supabase/api";
 import { friendlyAuthError } from "@/lib/auth/errors";
 import OAuthButtons from "@/components/shared/OAuthButtons";
 
+import Logo from "@/components/shared/Logo";
 const FIELDS = {
   name: { label: "Name", type: "text", autoComplete: "name" },
   username: { label: "Username", type: "text", autoComplete: "username" },
@@ -85,7 +86,7 @@ const SignupForm = () => {
   return (
     <Form {...form}>
       <div className="w-full max-w-md mx-auto flex flex-col items-center">
-        <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
+        <Logo className="h-10 w-auto" />
 
         <h2 className="h3-bold md:h2-bold pt-3 sm:pt-6 text-center">Create a new account</h2>
         <p className="text-light-3 small-medium md:base-regular text-center">
@@ -163,7 +164,7 @@ const SignupForm = () => {
             Already have an account?
             <Link
               to="/sign-in"
-              className="text-emerald-500 text-small-semibold ml-1 underline hover:text-emerald-400"
+              className="text-accent-500 text-small-semibold ml-1 underline hover:text-accent-400"
             >
               Sign in
             </Link>

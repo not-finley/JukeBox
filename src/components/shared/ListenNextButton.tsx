@@ -64,7 +64,7 @@ const ListenNextButton = ({ itemId, type, refreshKey = 0, onRequireAuth }: Liste
             aria-pressed={inList}
             className={`flex items-center gap-2 font-bold h-10 px-4 rounded-xl transition-all active:scale-95 border ${
                 inList
-                    ? "bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/40"
+                    ? "bg-emerald-500/20 hover:bg-emerald-500/30 text-accent-300 border-emerald-500/40"
                     : "bg-white/10 hover:bg-white/20 text-white border-white/10"
             }`}
         >

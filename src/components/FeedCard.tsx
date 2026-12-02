@@ -91,7 +91,7 @@ export const FeedCard = ({
             // Layout WITH review text (stacked content)
             <div className="flex flex-col">
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2 mb-1">
-                <span className="font-bold text-white group-hover:text-emerald-400 max-w-full text-md sm:text-base truncate transition-colors">
+                <span className="font-bold text-white group-hover:text-accent-400 max-w-full text-md sm:text-base truncate transition-colors">
                   {activity.targetName}
                 </span>
 
@@ -113,7 +113,7 @@ export const FeedCard = ({
           ) : (
             // Layout WITHOUT review text (vertically centered use of space)
             <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-              <span className="font-bold text-white group-hover:text-emerald-400 max-w-full text-md sm:text-base truncate transition-colors">
+              <span className="font-bold text-white group-hover:text-accent-400 max-w-full text-md sm:text-base truncate transition-colors">
                 {activity.targetName}
               </span>
 
@@ -140,7 +140,7 @@ export const FeedCard = ({
               e.stopPropagation();
               onToggleExpand();
             }}
-            className="flex items-center justify-between w-full text-xs text-emerald-400 hover:text-emerald-300 font-medium py-1"
+            className="flex items-center justify-between w-full text-xs text-accent-400 hover:text-accent-300 font-medium py-1"
           >
             <span>{groupedActivities.length} tracks rated</span>
             <span>{isExpanded ? "Hide" : "Show"}</span>

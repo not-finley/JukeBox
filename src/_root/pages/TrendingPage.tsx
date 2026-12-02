@@ -61,7 +61,7 @@ const TrendingPage = () => {
         {trending?.liveActivity && trending.liveActivity.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-3">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-emerald-500 whitespace-nowrap">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-accent-500 whitespace-nowrap">
                 Recent Activity
               </h2>
               <div className="h-[1px] w-full bg-gray-800" />
@@ -84,7 +84,7 @@ const TrendingPage = () => {
                       <Link
                         to={`/profile/${item.userId}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="text-gray-200 font-semibold hover:text-emerald-400 truncate"
+                        className="text-gray-200 font-semibold hover:text-accent-400 truncate"
                       >
                         {item.username}
                       </Link>
@@ -94,7 +94,7 @@ const TrendingPage = () => {
                           : "listened"}
                       </span>
                     </div>
-                    <p className="text-sm font-medium text-white group-hover:text-emerald-400 truncate transition-colors">
+                    <p className="text-sm font-medium text-white group-hover:text-accent-400 truncate transition-colors">
                       {item.targetTitle}
                     </p>
                     <p className="text-[11px] text-gray-500">
@@ -118,7 +118,7 @@ const TrendingPage = () => {
                 </h2>
                 <Link
                   to="/trending/songs"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
+                  className="text-xs font-bold text-gray-500 hover:text-accent-400 uppercase tracking-widest transition-colors"
                 >
                   See All &rarr;
                 </Link>
@@ -133,7 +133,7 @@ const TrendingPage = () => {
                   >
                     <span
                       className={`w-5 text-center text-xs font-bold shrink-0 ${
-                        index < 3 ? "text-emerald-400" : "text-gray-500"
+                        index < 3 ? "text-accent-400" : "text-gray-500"
                       }`}
                     >
                       {index + 1}
@@ -146,7 +146,7 @@ const TrendingPage = () => {
                     />
 
                     <div className="flex-1 min-w-0">
-                      <p className="text-white text-sm font-medium truncate group-hover:text-emerald-400 transition-colors">
+                      <p className="text-white text-sm font-medium truncate group-hover:text-accent-400 transition-colors">
                         {song.title}
                       </p>
                       <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
@@ -176,7 +176,7 @@ const TrendingPage = () => {
                 </h2>
                 <Link
                   to="/trending/albums"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
+                  className="text-xs font-bold text-gray-500 hover:text-accent-400 uppercase tracking-widest transition-colors"
                 >
                   See All &rarr;
                 </Link>
@@ -195,7 +195,7 @@ const TrendingPage = () => {
                       className="w-full aspect-square rounded-2xl object-cover shadow-lg group-hover:scale-[1.02] transition-transform"
                     />
                     <div className="min-w-0">
-                      <p className="text-white text-sm font-semibold truncate group-hover:text-emerald-400 transition-colors">
+                      <p className="text-white text-sm font-semibold truncate group-hover:text-accent-400 transition-colors">
                         {album.title}
                       </p>
                       <p className="text-gray-500 text-xs">
@@ -221,7 +221,7 @@ const TrendingPage = () => {
                 </h2>
                 <Link
                   to="/trending/reviews"
-                  className="text-xs font-bold text-gray-500 hover:text-emerald-400 uppercase tracking-widest transition-colors"
+                  className="text-xs font-bold text-gray-500 hover:text-accent-400 uppercase tracking-widest transition-colors"
                 >
                   See All &rarr;
                 </Link>
@@ -239,7 +239,7 @@ const TrendingPage = () => {
                         <Link
                           to={`/profile/${review.userId}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="font-semibold text-xs text-gray-200 hover:text-emerald-400 truncate"
+                          className="font-semibold text-xs text-gray-200 hover:text-accent-400 truncate"
                         >
                           {review.username}
                         </Link>
@@ -253,7 +253,7 @@ const TrendingPage = () => {
                           size={12}
                           className={
                             review.likeCount > 0
-                              ? "text-emerald-400 fill-emerald-400"
+                              ? "text-accent-400 fill-emerald-400"
                               : "text-gray-500"
                           }
                         />
@@ -281,7 +281,7 @@ const TrendingPage = () => {
                         alt={review.targetName}
                         className="w-9 h-9 rounded-md shrink-0 object-cover"
                       />
-                      <span className="text-xs font-medium text-emerald-400 truncate">
+                      <span className="text-xs font-medium text-accent-400 truncate">
                         {review.targetName}
                       </span>
                     </Link>

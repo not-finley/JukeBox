@@ -243,7 +243,7 @@ const Album = () => {
                 (
                     <div className='w-full max-w-6xl'>
                         {/* MOBILE-FRIENDLY HEADER BANNER */}
-                        <div className="relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-900 to-black p-4 sm:p-6 md:p-8 border border-white/5">
+                        <div className="theme-dark relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-900 to-black p-4 sm:p-6 md:p-8 border border-white/5">
                             <div className="absolute inset-0 overflow-hidden opacity-30">
                                 <img
                                     src={album.album_cover_url}
@@ -260,7 +260,7 @@ const Album = () => {
                                     className="w-36 h-36 sm:w-44 sm:h-44 object-cover rounded-xl shadow-2xl border border-white/10 shrink-0"
                                 />
                                 <div className="flex flex-col text-center sm:text-left flex-1 min-w-0">
-                                    <h3 className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-1">Album</h3>
+                                    <h3 className="text-accent-400 text-xs font-bold uppercase tracking-widest mb-1">Album</h3>
                                     <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white truncate tracking-tight">
                                         {album.title}
                                     </h1>
@@ -268,7 +268,7 @@ const Album = () => {
                                         <p className="text-sm sm:text-base text-gray-300 mt-1">
                                             {album?.release_date?.slice(0, 4)} | By{" "}
                                             {album?.artists.map((a, i) => (
-                                                <Link to={`/artist/${a.artist_id}`} key={a.id} className="hover:text-emerald-400 font-medium">
+                                                <Link to={`/artist/${a.artist_id}`} key={a.id} className="hover:text-accent-400 font-medium">
                                                     {a.name}
                                                     {i < album.artists.length - 1 ? ", " : ""}
                                                 </Link>
@@ -279,7 +279,7 @@ const Album = () => {
                                     <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                                         <Button
                                             onClick={handlePlayAlbum}
-                                            className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold h-10 px-5 rounded-xl transition-all active:scale-95 shadow-lg"
+                                            className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-on-accent font-bold h-10 px-5 rounded-xl transition-all active:scale-95 shadow-lg"
                                         >
                                             <Play fill="black" size={16} />
                                             <span className="text-xs uppercase tracking-wider">Play</span>
@@ -305,7 +305,7 @@ const Album = () => {
                                                 href={album.spotify_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="flex items-center gap-2 bg-[#1DB954] hover:bg-[#1ed760] text-black font-bold h-10 px-4 rounded-xl transition-all active:scale-95 shadow-lg"
+                                                className="flex items-center gap-2 bg-[#1DB954] hover:bg-[#1ed760] text-on-accent font-bold h-10 px-4 rounded-xl transition-all active:scale-95 shadow-lg"
                                             >
                                                 <FaSpotify size={18} />
                                             </a>
@@ -349,7 +349,7 @@ const Album = () => {
                                                                     if (isCurrent) { togglePlay(); } 
                                                                     else { playAlbum(album.tracks.map(formatTrack), index); }
                                                                 }}
-                                                                className="absolute inset-0 opacity-0 group-hover:opacity-100 flex items-center justify-center text-emerald-400 transition-opacity"
+                                                                className="absolute inset-0 opacity-0 group-hover:opacity-100 flex items-center justify-center text-accent-400 transition-opacity"
                                                             >
                                                                 {isCurrent && isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
                                                             </button>
@@ -357,7 +357,7 @@ const Album = () => {
 
                                                         <Link to={`/song/${track.songId}`} className="min-w-0 flex-1">
                                                             <span className={`text-sm font-medium block truncate sm:whitespace-normal sm:overflow-visible transition-colors ${
-                                                                isCurrent ? 'text-emerald-400 font-bold' : 'text-white group-hover:text-emerald-400'
+                                                                isCurrent ? 'text-accent-400 font-bold' : 'text-white group-hover:text-accent-400'
                                                             }`}>
                                                                 {track.title}
                                                             </span>
@@ -382,7 +382,7 @@ const Album = () => {
                                                             })}
                                                         </div>
                                                         {hasRating && (
-                                                            <span className="text-[10px] font-bold text-emerald-400 ml-1.5 w-6 text-right">
+                                                            <span className="text-[10px] font-bold text-accent-400 ml-1.5 w-6 text-right">
                                                                 {songRatings[index]}★
                                                             </span>
                                                         )}
@@ -428,7 +428,7 @@ const Album = () => {
                                             onClick={listenedClick}
                                             className={`flex-1 h-14 rounded-xl transition-all active:scale-95 ${
                                                 listened 
-                                                ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400" 
+                                                ? "bg-emerald-500/10 border border-emerald-500/20 text-accent-400" 
                                                 : "bg-white/5 border border-white/10 text-gray-400"
                                             }`}
                                         >
@@ -446,7 +446,7 @@ const Album = () => {
 
                                         <Link 
                                             to={`/album/${album?.albumId}/add-review`}
-                                            className="flex-1 h-14 rounded-xl bg-emerald-500 hover:bg-emerald-400 transition-all active:scale-95 flex flex-col items-center justify-center gap-0.5 text-black font-bold"
+                                            className="flex-1 h-14 rounded-xl bg-emerald-500 hover:bg-emerald-400 transition-all active:scale-95 flex flex-col items-center justify-center gap-0.5 text-on-accent font-bold"
                                         >
                                             <img src='/assets/icons/pen-nib.svg' className="w-4 h-4 brightness-0" alt="review" />
                                             <p className="text-[10px] font-bold uppercase tracking-widest">Review</p>

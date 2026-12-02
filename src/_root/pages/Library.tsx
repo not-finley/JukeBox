@@ -54,7 +54,7 @@ function LibrarySection({
         <div key={groupLabel} className="space-y-6">
           {groupLabel && (
             <div className="flex items-center gap-4">
-              <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-500 whitespace-nowrap">
+              <h3 className="text-sm font-bold uppercase tracking-widest text-accent-500 whitespace-nowrap">
                 {groupLabel}
               </h3>
               <div className="h-[1px] w-full bg-gray-800" />
@@ -70,7 +70,7 @@ function LibrarySection({
           type="button"
           onClick={() => onLoadMore(sectionType)}
           disabled={isFetchingMore}
-          className="w-full py-4 mt-8 flex items-center justify-center gap-3 border border-gray-800 rounded-xl text-gray-400 hover:text-emerald-500 hover:border-emerald-500/50 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full py-4 mt-8 flex items-center justify-center gap-3 border border-gray-800 rounded-xl text-gray-400 hover:text-accent-500 hover:border-emerald-500/50 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isFetchingMore ? (
             <>
@@ -269,7 +269,7 @@ const { user } = useUserContext();
               }}
               className={`pb-4 text-sm font-semibold transition-all whitespace-nowrap ${
                 activeSection === sec.key
-                  ? "text-emerald-400 border-b-2 border-emerald-500"
+                  ? "text-accent-400 border-b-2 border-emerald-500"
                   : "text-gray-500 hover:text-gray-300"
               }`}
             >
@@ -289,7 +289,7 @@ const { user } = useUserContext();
                   onClick={() => setFilterType(type as any)}
                   className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all border ${
                     filterType === type 
-                      ? "bg-emerald-500 border-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.2)]" 
+                      ? "bg-emerald-500 border-emerald-500 text-on-accent shadow-[0_0_15px_rgba(16,185,129,0.2)]" 
                       : "bg-transparent border-gray-800 text-gray-400 hover:border-gray-600"
                   }`}
                 >
@@ -364,7 +364,7 @@ const { user } = useUserContext();
                       alt={rating.title}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-white font-medium truncate group-hover:text-emerald-400">
+                      <p className="text-white font-medium truncate group-hover:text-accent-400">
                         {rating.title}
                       </p>
                       
@@ -450,10 +450,10 @@ const { user } = useUserContext();
                         <Music size={48} />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
+                    <div className="theme-dark absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
                   </div>
                   <div>
-                    <p className="text-white text-sm font-semibold truncate group-hover:text-emerald-400 transition-colors">
+                    <p className="text-white text-sm font-semibold truncate group-hover:text-accent-400 transition-colors">
                       {playlist.name}
                     </p>
                     <span className="text-sm text-gray-400 ">
@@ -478,12 +478,12 @@ const { user } = useUserContext();
                   to="/create-playlist"
                   className="flex flex-col gap-3 group"
                 >
-                  <div className="relative aspect-square rounded-2xl border-2 border-dashed border-gray-800 bg-gray-900/20 group-hover:bg-gray-900/40 group-hover:border-emerald-500/50 transition-all flex flex-col items-center justify-center text-gray-500 group-hover:text-emerald-500">
+                  <div className="relative aspect-square rounded-2xl border-2 border-dashed border-gray-800 bg-gray-900/20 group-hover:bg-gray-900/40 group-hover:border-emerald-500/50 transition-all flex flex-col items-center justify-center text-gray-500 group-hover:text-accent-500">
                     <Plus size={40} strokeWidth={1.5} />
                     <span className="text-[10px] uppercase font-black tracking-widest mt-2">New Playlist</span>
                   </div>
                   <div>
-                    <p className="text-white/40 text-sm font-semibold group-hover:text-emerald-400 transition-colors">
+                    <p className="text-white/40 text-sm font-semibold group-hover:text-accent-400 transition-colors">
                       Create...
                     </p>
                     <p className="text-gray-600 text-xs">Custom collection</p>

@@ -10,7 +10,7 @@ const NotFound = () => {
     <div className="common-container flex flex-col items-center justify-center min-h-[80vh] text-center px-4">
       {/* Animated Icon Section */}
       <div className="relative mb-8">
-        <Music className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 text-emerald-500 animate-pulse" />
+        <Music className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 text-accent-500 animate-pulse" />
       </div>
 
       <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 tracking-tight">
@@ -32,7 +32,7 @@ const NotFound = () => {
 
         <Link
           to="/"
-          className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-lg shadow-emerald-900/20"
+          className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-on-accent hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-900/20"
         >
           <Home className="w-4 h-4" />
           {isAuthenticated ? "Back to Feed" : "Back to Home"}
@@ -40,7 +40,7 @@ const NotFound = () => {
 
         <Link
           to="/search"
-          className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gray-900 text-emerald-400 hover:text-emerald-300 transition-all border border-emerald-900/30"
+          className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gray-900 text-accent-400 hover:text-accent-300 transition-all border border-emerald-900/30"
         >
           <Search className="w-4 h-4" />
           Find Music

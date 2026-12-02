@@ -260,7 +260,7 @@ const Home = () => {
         <button
           type="button"
           onClick={retryFeed}
-          className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-medium transition"
+          className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-on-accent rounded-full font-medium transition"
         >
           Try again
         </button>
@@ -290,7 +290,7 @@ const Home = () => {
         </button>
         <Link
           to="/trending"
-          className="text-xs text-emerald-400 hover:text-emerald-300 shrink-0 py-1"
+          className="text-xs text-accent-400 hover:text-accent-300 shrink-0 py-1"
           onClick={(e) => e.stopPropagation()}
         >
           See all
@@ -395,7 +395,7 @@ const Home = () => {
               <div className="flex flex-wrap justify-center gap-2">
                 <Link
                   to="/welcome"
-                  className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-on-accent text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   Pick your favorite albums
                 </Link>
@@ -411,12 +411,12 @@ const Home = () => {
         )}
 
         {feedError && (
-          <div className="max-w-2xl mx-auto mb-4 rounded-xl border border-amber-700/50 bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <p className="text-sm text-amber-100/90">{feedError}</p>
+          <div className="max-w-2xl mx-auto mb-4 rounded-xl border border-amber-700/50 bg-warn-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <p className="text-sm text-warn-100/90">{feedError}</p>
             <button
               type="button"
               onClick={retryFeed}
-              className="text-sm font-medium text-emerald-400 hover:text-emerald-300 shrink-0"
+              className="text-sm font-medium text-accent-400 hover:text-accent-300 shrink-0"
             >
               Retry
             </button>
@@ -428,7 +428,7 @@ const Home = () => {
           <details open={quiet || undefined} className="group rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden">
             <summary className="flex items-center justify-between p-3.5 text-sm font-medium text-gray-300 cursor-pointer select-none hover:bg-gray-800/50">
               <span className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-emerald-400" />
+                <TrendingUp className="w-4 h-4 text-accent-400" />
                 Suggestions & Trending
               </span>
               <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180 text-gray-400" />
@@ -505,7 +505,7 @@ const Home = () => {
                 <button
                   type="button"
                   onClick={() => handleFollow(u.id)}
-                  className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-md shrink-0"
+                  className="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-on-accent text-xs rounded-md shrink-0"
                 >
                   Follow
                 </button>

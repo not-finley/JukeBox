@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom'
 import OAuthButtons from '@/components/shared/OAuthButtons'
 import { Mail } from 'lucide-react'
 
+import Logo from "@/components/shared/Logo";
 const SelectAuth = () => {
     return (
         <div className="w-full max-w-md mx-auto flex flex-col items-center">
-            <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
+            <Logo className="h-10 w-auto" />
             
             {/* Reduced padding-top on small screens */}
             <h2 className="h3-bold md:h2-bold pt-3 sm:pt-6 text-center">
@@ -26,7 +27,7 @@ const SelectAuth = () => {
 
                 <Link
                     to="/sign-up"
-                    className="flex-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black py-2.5 rounded-lg transition font-semibold text-sm"
+                    className="flex-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-on-accent py-2.5 rounded-lg transition font-semibold text-sm"
                 >
                     <Mail className="h-4 w-4" aria-hidden />
                     Sign up with email

@@ -15,7 +15,7 @@ const TrendingList = ({ title, items, type }: TrendingListProps) => {
             &larr; Back
             </Link>
             <h1 className="text-4xl font-bold text-white tracking-tight">
-            <span className="text-emerald-500">#</span> {title}
+            <span className="text-accent-500">#</span> {title}
             </h1>
         </div>
 
@@ -28,7 +28,7 @@ const TrendingList = ({ title, items, type }: TrendingListProps) => {
                 <span className="text-gray-600 font-bold w-6">{index + 1}</span>
                 <img src={song.albumCoverUrl} className="w-16 h-16 rounded-lg object-cover" />
                 <div className="flex-1 min-w-0">
-                    <p className="text-white font-bold truncate group-hover:text-emerald-400">{song.title}</p>
+                    <p className="text-white font-bold truncate group-hover:text-accent-400">{song.title}</p>
                     <p className="text-gray-500 text-sm">{song.playCount} plays</p>
                 </div>
                 </Link>
@@ -55,7 +55,7 @@ const TrendingList = ({ title, items, type }: TrendingListProps) => {
             {items.map((review) => (
                 <div key={review.reviewId} className="break-inside-avoid p-6 rounded-2xl border border-gray-800 bg-gray-900/40 hover:border-emerald-500/30 transition-all">
                 <div className="flex justify-between items-center mb-4">
-                    <Link to={`/profile/${review.userId}`} className="font-bold text-emerald-400">@{review.username}</Link>
+                    <Link to={`/profile/${review.userId}`} className="font-bold text-accent-400">@{review.username}</Link>
                     <span className="text-gray-500 text-xs">{timeAgo(review.createdAt)}</span>
                 </div>
                 <p className="text-gray-200 italic mb-4">"{review.reviewText}"</p>

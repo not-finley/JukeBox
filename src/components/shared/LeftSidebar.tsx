@@ -10,6 +10,7 @@ import  AuthModal from './AuthModal';
 import { Bug } from 'lucide-react';
 import SupportModal from './SupportModal';
 
+import Logo from "@/components/shared/Logo";
 const LeftSidebar = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -28,12 +29,7 @@ const LeftSidebar = () => {
     <nav className="leftsidebar">
       <div className="flex flex-col gap-11">
         <Link to="/home" className="flex gap-3 items-center">
-          <img
-            src="/assets/images/JBlogoSimple.svg"
-            alt="logo"
-            width={200}
-            height={36}
-          />
+          <Logo width={200} height={36} />
         </Link>
 
           {isAuthenticated ? (
@@ -55,7 +51,7 @@ const LeftSidebar = () => {
             /* GUEST: Show Sign In Button */
             <Link to="/sign-in" className="flex items-center gap-3 p-4 bg-emerald-600/10 border border-emerald-500/20 rounded-xl hover:bg-emerald-600/20 transition">
               <img src={defaultAvatar} className="h-10 w-10 opacity-50" alt="default" />
-              <p className="text-emerald-500 font-semibold">Sign in to Join</p>
+              <p className="text-accent-500 font-semibold">Sign in to Join</p>
             </Link>
           )}
         <ul className="flex flex-col gap-6">
@@ -121,7 +117,7 @@ const LeftSidebar = () => {
               onClick={() => setIsSupportOpen(true)}
               title="Report a bug"
             >
-              <Bug size={20} className="text-emerald-500/50 group-hover:text-emerald-500" />
+              <Bug size={20} className="text-accent-500/50 group-hover:text-accent-500" />
             </Button>
           </div>
         )}

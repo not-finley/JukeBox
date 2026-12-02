@@ -19,7 +19,7 @@ const RootLayout = () => {
   if (isLoading) return <AppShellSkeleton />;
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen w-full bg-[#050505] text-white">
+    <div className="flex flex-col md:flex-row min-h-screen w-full bg-page text-white">
 
       <LeftSidebar />
 

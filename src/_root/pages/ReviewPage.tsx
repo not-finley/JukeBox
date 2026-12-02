@@ -171,9 +171,9 @@ export default function ReviewPage() {
             <div>
               <Link
                 to={`/profile/${review.creator.accountId}`}
-                className="underline text-white hover:text-green-400"
+                className="underline text-white hover:text-success-400"
               >
-                <p className="text-gray-300 font-semibold hover:text-green-400">
+                <p className="text-gray-300 font-semibold hover:text-success-400">
                   {review.creator?.username}
                 </p>
               </Link>
@@ -216,7 +216,7 @@ export default function ReviewPage() {
             <button onClick={handleLikeClick} className="relative flex items-center">
               <Heart
                 size={26}
-                className={`transition-all duration-200 ${liked ? "text-transparent scale-110" : "text-gray-400 hover:text-red-400"
+                className={`transition-all duration-200 ${liked ? "text-transparent scale-110" : "text-gray-400 hover:text-danger-400"
                   }`}
                 fill={liked ? "red" : "none"}
               />
@@ -301,7 +301,7 @@ export default function ReviewPage() {
                           />
                           <button
                             onClick={() => handleReply(c.commentId)}
-                            className="bg-green-500 hover:bg-green-400 text-black text-sm px-3 py-1 rounded-lg"
+                            className="bg-green-500 hover:bg-green-400 text-on-accent text-sm px-3 py-1 rounded-lg"
                           >
                             Send
                           </button>
@@ -397,7 +397,7 @@ export default function ReviewPage() {
                     <button
                       onClick={handleAddComment}
                       disabled={!commentInput.trim()}
-                      className="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:hover:bg-emerald-500 text-black px-6 py-2 rounded-xl font-bold text-sm transition-all"
+                      className="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:hover:bg-emerald-500 text-on-accent px-6 py-2 rounded-xl font-bold text-sm transition-all"
                     >
                       Post
                     </button>
@@ -414,7 +414,7 @@ export default function ReviewPage() {
                   setShowCommentInput(true);
                 }
               }}
-              className="w-full mt-4 py-4 border-t border-gray-800 text-gray-500 hover:text-emerald-400 transition-colors text-left text-sm"
+              className="w-full mt-4 py-4 border-t border-gray-800 text-gray-500 hover:text-accent-400 transition-colors text-left text-sm"
             >
               Add a comment...
             </button>

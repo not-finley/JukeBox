@@ -203,7 +203,7 @@ const Welcome = () => {
                                         type="button"
                                         onClick={() => togglePick(pick)}
                                         aria-label={`Remove ${pick.name}`}
-                                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-red-500"
+                                        className="theme-dark absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-red-500"
                                     >
                                         <X size={12} />
                                     </button>
