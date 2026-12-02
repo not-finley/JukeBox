@@ -15,6 +15,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import SupportModal from "@/components/shared/SupportModal";
+import { getPasswordResetUrl } from "@/lib/auth/oauth";
 
 const SettingsPage = () => {
     const { user, setUser } = useUserContext();
@@ -30,7 +31,7 @@ const SettingsPage = () => {
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
     const canDelete = deleteConfirmText === user.username && !isDeletingAccount;
-    const redirectUrl = "https://jukeboxd.ca/reset-password";
+    const redirectUrl = getPasswordResetUrl();
 
     const handleUsernameUpdate = async () => {
         if (newUsername.trim().length < 3) {

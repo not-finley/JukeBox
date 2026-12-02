@@ -18,6 +18,7 @@ import { useSignInAccount } from "@/lib/react-query/queriesAndMutations";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import OAuthButtons from "@/components/shared/OAuthButtons";
+import { friendlyAuthError } from "@/lib/auth/errors";
 
 
 const SigninForm = () => {
@@ -41,7 +42,6 @@ const SigninForm = () => {
   async function onSubmit(values: z.infer<typeof SigninValidation>) {
     try {
       const session = await signInAccount(values);
-      console.log("Signed in session:", session);
 
       if (session) {
         form.reset();
@@ -53,7 +53,7 @@ const SigninForm = () => {
       console.error("Sign in error:", error);
       toast({
         title: "Sign in failed",
-        description: (error instanceof Error && error.message) || "Something went wrong",
+        description: friendlyAuthError(error),
       });
     }
   }
@@ -86,7 +86,7 @@ const SigninForm = () => {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" className="shad-input" {...field} />
+                  <Input type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} className="shad-input" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -102,6 +102,7 @@ const SigninForm = () => {
                   <FormControl>
                     <Input
                       type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
                       className="shad-input pr-10"
                       {...field}
                     />
@@ -109,6 +110,7 @@ const SigninForm = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-light-3 hover:text-light-1"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
