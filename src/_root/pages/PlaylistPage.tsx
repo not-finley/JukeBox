@@ -116,7 +116,7 @@ const PlaylistPage = () => {
             setPlaylist((prev: any) => ({ ...prev, name: editName, description: editDescription }));
             setIsEditing(false);
             toast({ title: "Playlist updated!" });
-        } catch (err) {
+        } catch {
             toast({ title: "Error updating playlist", variant: "destructive" });
         }
     };
@@ -211,7 +211,7 @@ const PlaylistPage = () => {
                 songId: item.songId,
                 albumId: item.albumId
             })));
-        } catch (err) {
+        } catch {
             toast({ title: "Failed to save order", variant: "destructive" });
         }
     };
@@ -301,7 +301,7 @@ const PlaylistPage = () => {
             } else {
                 throw new Error("Delete failed");
             }
-        } catch (error) {
+        } catch {
             toast({ 
                 title: "Failed to delete playlist", 
                 variant: "destructive" 
@@ -322,7 +322,7 @@ const PlaylistPage = () => {
             }));
 
             toast({ title: "Removed from playlist" });
-        } catch (err) {
+        } catch {
             toast({ title: "Failed to remove song", variant: "destructive" });
         }
     };
@@ -357,7 +357,7 @@ const PlaylistPage = () => {
             await fetchPlaylist(true);
             setImportUrl("");
             toast({ title: `Successfully imported ${rawTracks.length} tracks!` });
-        } catch (err: any) {
+        } catch {
             toast({ title: "Import failed", variant: "destructive" });
         } finally {
             setIsImporting(false);
@@ -373,7 +373,7 @@ const PlaylistPage = () => {
             .filter((item: any) => item.type === 'album' && (!item.tracks || item.tracks.length === 0))
             .map((item: any) => item.albumId);
 
-        let fetchedTracksMap = new Map();
+        const fetchedTracksMap = new Map();
 
         // 2. Batch fetch only if there are missing tracks
         if (missingAlbumIds.length > 0) {

@@ -386,7 +386,7 @@ export async function createPlaylist(
 
         if (imageFile) {
             const fileName = `${userId}/${playlistId}.webp`;
-            const { data: _storageData, error: storageError } = await supabase.storage
+            const { error: storageError } = await supabase.storage
                 .from("playlists")
                 .upload(fileName, imageFile, {
                 cacheControl: '3600',
@@ -428,9 +428,10 @@ export async function createPlaylist(
 
         return { success: true, playlistId };
 
-    } catch (error: any) {
-        console.error("Create Playlist Error:", error.message);
-        return { success: false, error: error.message };
+    } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("Create Playlist Error:", message);
+        return { success: false, error: message };
     }
 }
 

@@ -303,7 +303,7 @@ export async function addListenedAlbum(albumId: string, userId: string) {
     }
 }
 
-export async function hasListenedSong(userId: string, songId: string): Promise<Boolean> {
+export async function hasListenedSong(userId: string, songId: string): Promise<boolean> {
     try {
 
         const { data: listened } = await supabase
@@ -322,7 +322,7 @@ export async function hasListenedSong(userId: string, songId: string): Promise<B
     }
 }
 
-export async function hasListenedAlbum(userId: string, albumId: string): Promise<Boolean> {
+export async function hasListenedAlbum(userId: string, albumId: string): Promise<boolean> {
     try {
 
         const { data: listened } = await supabase

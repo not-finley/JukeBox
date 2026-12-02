@@ -112,7 +112,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                 if (review.trim()) await addReviewSong(selectedItem.id, user.accountId, review);
             }
             onClose();
-        } catch (error) {
+        } catch {
             toast({ title: "Failed to log entry", variant: "destructive" });
         } finally {
             setIsSubmitting(false);

@@ -15,6 +15,7 @@ export const PreviewPlayer = () => {
         skipNext, 
         queue
     } = usePlayerContext();
+    const navigate = useNavigate();
 
     // If no track is playing, don't render the bar at all
     if (!currentTrack) return null;
@@ -22,8 +23,6 @@ export const PreviewPlayer = () => {
     const handleClose = () => {
         if (setCurrentTrack) setCurrentTrack(null);
     };
-
-    const navigate = useNavigate();
 
     const handleTitleClick = () => {
         navigate(`/song/${currentTrack.songId}`);
