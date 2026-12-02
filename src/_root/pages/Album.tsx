@@ -259,9 +259,9 @@ const Album = () => {
                                     alt={album.title}
                                     className="w-36 h-36 sm:w-44 sm:h-44 object-cover rounded-xl shadow-2xl border border-white/10 shrink-0"
                                 />
-                                <div className="flex flex-col text-center sm:text-left flex-1 min-w-0">
+                                <div className="flex flex-col text-center sm:text-left w-full sm:w-auto flex-1 min-w-0">
                                     <h3 className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-1">Album</h3>
-                                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white truncate tracking-tight">
+                                    <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white break-words sm:truncate tracking-tight">
                                         {album.title}
                                     </h1>
                                     {album.artists && (
