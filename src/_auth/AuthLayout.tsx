@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import RouteFallback from '@/components/shared/RouteFallback';
 import { Outlet, Navigate } from "react-router-dom";
 import Footer from '../components/shared/Footer';
 
@@ -18,7 +20,9 @@ const AuthLayout = () => {
             {/* Scrollable form container with mobile overscroll protection */}
             <section className="flex flex-1 justify-center items-center flex-col p-4 sm:p-6 overflow-y-auto overscroll-y-none custom-scrollbar">
               <div className="w-full max-w-md py-8">
-                <Outlet />
+                <Suspense fallback={<RouteFallback />}>
+                    <Outlet />
+                </Suspense>
               </div>
             </section>
 

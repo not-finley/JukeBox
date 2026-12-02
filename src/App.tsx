@@ -4,37 +4,49 @@ import { Routes, Route } from 'react-router-dom';
 import './globals.css';
 import AuthLayout from './_auth/AuthLayout';
 import RootLayout from './_root/RootLayout';
-import SigninForm from './_auth/forms/SigninForm';
-import SignupForm from './_auth/forms/SignupForm';
-import { Home, Songs, Library, UpdateProfile, AddReviewSong, AddReviewAlbum, Artist, Album, Discography, ReviewPage } from './_root/pages';
-import { Toaster } from "@/components/ui/toaster"
-import Search from './_root/pages/Search';
-import { Helmet } from 'react-helmet';
-import SongDetailsSection from './_root/pages/SongDetails';
-import LibraryReviews from './_root/pages/LibraryReviews';
-import LibraryRatings from './_root/pages/LibraryRatings';
-import LibraryListened from './_root/pages/LibraryListened';
-import ResetPasswordPage from './_auth/ResetPage';
-import ForgotPasswordPage from './_auth/ForgotPasswordPage';
 import SignedInLayout from './_root/SignedInLayout';
-import SelectAuth from './_auth/forms/SelectAuth';
-import AuthCallback from './_auth/AuthCallback';
-import PlaylistPage from './_root/pages/PlaylistPage';
-import CreatePlaylist from './_root/pages/CreatePlaylist';
-import NewProfile from './_root/pages/NewProfile';
-import Settings from './_root/pages/Settings'
-import TrendingSongsPage from './_root/pages/TrendingSongsPage';
-import TrendingAlbumsPage from './_root/pages/TrendingAlbumsPage';
-import TrendingReviewsPage from './_root/pages/TrendingReviewsPage';
-import { StatusBar, Style } from '@capacitor/status-bar';
-import { useEffect } from 'react';
-import { Capacitor } from '@capacitor/core';
-import PrivacyPolicy from './_info/PrivacyPolicy';
-import About from './_info/About';
 import InfoLayout from './_info/InfoLayout';
 import LandingRedirect from './_info/LandingRedirect';
+import AuthCallback from './_auth/AuthCallback';
 import NotFound from './components/shared/NotFound';
 import ScrollToTop from "./components/shared/ScrollToTop";
+import RouteFallback from './components/shared/RouteFallback';
+import { Toaster } from "@/components/ui/toaster"
+import { Helmet } from 'react-helmet';
+import { StatusBar, Style } from '@capacitor/status-bar';
+import { Suspense, useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { lazyWithReload as lazy } from '@/lib/lazyWithReload';
+
+const SigninForm = lazy(() => import('./_auth/forms/SigninForm'));
+const SignupForm = lazy(() => import('./_auth/forms/SignupForm'));
+const SelectAuth = lazy(() => import('./_auth/forms/SelectAuth'));
+const ResetPasswordPage = lazy(() => import('./_auth/ResetPage'));
+const ForgotPasswordPage = lazy(() => import('./_auth/ForgotPasswordPage'));
+const About = lazy(() => import('./_info/About'));
+const PrivacyPolicy = lazy(() => import('./_info/PrivacyPolicy'));
+const Songs = lazy(() => import('./_root/pages/TrendingPage'));
+const TrendingSongsPage = lazy(() => import('./_root/pages/TrendingSongsPage'));
+const TrendingAlbumsPage = lazy(() => import('./_root/pages/TrendingAlbumsPage'));
+const TrendingReviewsPage = lazy(() => import('./_root/pages/TrendingReviewsPage'));
+const NewProfile = lazy(() => import('./_root/pages/NewProfile'));
+const SongDetailsSection = lazy(() => import('./_root/pages/SongDetails'));
+const ReviewPage = lazy(() => import('./_root/pages/ReviewPage'));
+const Artist = lazy(() => import('./_root/pages/Artist'));
+const Discography = lazy(() => import('./_root/pages/Discography'));
+const Album = lazy(() => import('./_root/pages/Album'));
+const Search = lazy(() => import('./_root/pages/Search'));
+const PlaylistPage = lazy(() => import('./_root/pages/PlaylistPage'));
+const Home = lazy(() => import('./_root/pages/Home'));
+const Library = lazy(() => import('./_root/pages/Library'));
+const LibraryReviews = lazy(() => import('./_root/pages/LibraryReviews'));
+const LibraryRatings = lazy(() => import('./_root/pages/LibraryRatings'));
+const LibraryListened = lazy(() => import('./_root/pages/LibraryListened'));
+const UpdateProfile = lazy(() => import('./_root/pages/UpdateProfile'));
+const AddReviewSong = lazy(() => import('./_root/pages/AddReviewSong'));
+const AddReviewAlbum = lazy(() => import('./_root/pages/AddReviewAlbum'));
+const CreatePlaylist = lazy(() => import('./_root/pages/CreatePlaylist'));
+const Settings = lazy(() => import('./_root/pages/Settings'));
 
 const App = () => {
   useEffect(() => {
@@ -53,6 +65,7 @@ const App = () => {
         <Helmet>
           <meta name="description" content="A place to review and share music!"></meta>
         </Helmet>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
             <Route path="/auth/callback" element={<AuthCallback />} />
             {/* public routes */}
@@ -101,6 +114,7 @@ const App = () => {
               <Route path="/settings" element={<Settings />}/>
             </Route>
         </Routes>
+        </Suspense>
         <Toaster />
     </main>
   )
