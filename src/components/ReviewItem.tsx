@@ -96,7 +96,7 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
                 <Link
                   to={`/profile/${review.creator.accountId}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="text-sm font-bold text-white hover:text-emerald-400 transition-colors"
+                  className="text-sm font-bold text-white hover:text-accent-400 transition-colors"
                 >
                   {review.creator.username}
                 </Link>
@@ -111,7 +111,7 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
 
             {/* Review Title */}
             {review.title && (
-              <h3 className="text-base font-bold text-white mb-1.5 group-hover:text-emerald-400 transition-colors">
+              <h3 className="text-base font-bold text-white mb-1.5 group-hover:text-accent-400 transition-colors">
                 {review.title}
               </h3>
             )}
@@ -127,7 +127,7 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
                     e.preventDefault();
                     toggleShowFull();
                   }}
-                  className="ml-2 text-emerald-400 hover:text-emerald-300 font-semibold text-xs uppercase tracking-wider"
+                  className="ml-2 text-accent-400 hover:text-accent-300 font-semibold text-xs uppercase tracking-wider"
                 >
                   {showFull ? "Show less" : "Read more"}
                 </button>
@@ -150,13 +150,13 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
                 size={16}
                 className={`transition-all duration-300 ${
                   liked
-                    ? "text-emerald-400 fill-emerald-400 scale-110"
-                    : "text-gray-400 group-hover/btn:text-emerald-400"
+                    ? "text-accent-400 fill-emerald-400 scale-110"
+                    : "text-gray-400 group-hover/btn:text-accent-400"
                 }`}
               />
               <span
                 className={`text-xs font-bold ${
-                  liked ? "text-emerald-400" : "text-gray-400"
+                  liked ? "text-accent-400" : "text-gray-400"
                 }`}
               >
                 {likeCount}

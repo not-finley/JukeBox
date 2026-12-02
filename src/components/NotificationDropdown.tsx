@@ -83,7 +83,7 @@ return (
                                 Notifications
                             </span>
                             {unreadCount > 0 && (
-                                <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-[10px] bg-emerald-500/10 text-accent-500 px-2 py-0.5 rounded-full font-bold">
                                     {unreadCount} New
                                 </span>
                             )}

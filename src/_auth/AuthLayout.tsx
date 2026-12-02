@@ -12,7 +12,7 @@ const AuthLayout = () => {
         <Navigate to="/home" replace />
       ) : (
         /* dvh avoids mobile address bar clipping. Below xl the whole page scrolls, so the footer sits after the form instead of taking screen space the whole time; at xl (form beside the collage) the screen is fixed and the form scrolls inside its box. */
-        <div className="flex flex-col min-h-[100dvh] xl:h-[100dvh] w-full xl:overflow-hidden bg-[#050505] text-white">
+        <div className="flex flex-col min-h-[100dvh] xl:h-[100dvh] w-full xl:overflow-hidden bg-page text-white">
           
           {/* Main content split wrapper - min-h-0 is essential for nested flex scrolling */}
           <div className="flex flex-1 xl:min-h-0 w-full"> 

@@ -76,7 +76,7 @@ const SuggestionsList = ({
 
             <button
               onClick={() => onFollow(u.id)}
-              className="mt-1.5 text-xs px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md"
+              className="mt-1.5 text-xs px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-on-accent rounded-md"
             >
               Follow
             </button>

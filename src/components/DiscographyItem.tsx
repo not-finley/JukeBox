@@ -51,8 +51,8 @@ const DiscographyItem = ({ album, onUpdate, handleNavigation }: { album: any, on
                         alt={album.title} 
                         className="w-full h-full rounded-xl shadow-2xl object-cover border border-white/10 group-hover:border-emerald-500/50 transition-all" 
                     />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center rounded-xl backdrop-blur-xs">
-                        <span className="bg-emerald-500 text-black text-xs font-bold px-4 py-2 rounded-xl shadow-lg uppercase tracking-wider">
+                    <div className="theme-dark absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center rounded-xl backdrop-blur-xs">
+                        <span className="bg-emerald-500 text-on-accent text-xs font-bold px-4 py-2 rounded-xl shadow-lg uppercase tracking-wider">
                             View Album
                         </span>
                     </div>
@@ -62,13 +62,13 @@ const DiscographyItem = ({ album, onUpdate, handleNavigation }: { album: any, on
             {/* Right: Info Section */}
             <div className="flex flex-col flex-1 w-full min-w-0">
                 <div className="text-center md:text-left">
-                    <Link onClick={handleNavigation} to={`/album/${album.albumId}`} className="text-2xl lg:text-3xl font-black text-white hover:text-emerald-400 transition-colors block truncate tracking-tight">
+                    <Link onClick={handleNavigation} to={`/album/${album.albumId}`} className="text-2xl lg:text-3xl font-black text-white hover:text-accent-400 transition-colors block truncate tracking-tight">
                         {album.title}
                     </Link>
                     
                     {/* Release metadata & Type */}
                     <p className="text-gray-400 mt-1.5 font-medium text-xs sm:text-sm uppercase tracking-wider">
-                        {album.release_date?.slice(0, 4)} • <span className="text-emerald-400 font-bold">{album.album_type === 'album' ? 'LP Album' : 'Single / EP'}</span>
+                        {album.release_date?.slice(0, 4)} • <span className="text-accent-400 font-bold">{album.album_type === 'album' ? 'LP Album' : 'Single / EP'}</span>
                     </p>
 
                     {/* Artists List Pills */}
@@ -102,7 +102,7 @@ const DiscographyItem = ({ album, onUpdate, handleNavigation }: { album: any, on
                                 {album.tracks.map((t: any, index: number) => (
                                     <li key={t.songId || index} className="w-full py-2 hover:bg-white/5 px-2.5 rounded-lg transition-colors flex items-center group/track">
                                         <span className="flex-shrink-0 w-6 text-gray-500 font-mono text-xs">{index + 1}</span>
-                                        <Link onClick={handleNavigation} to={`/song/${t.songId}`} className="flex-1 truncate hover:text-emerald-400 transition-colors text-left pr-4 text-xs sm:text-sm font-medium">
+                                        <Link onClick={handleNavigation} to={`/song/${t.songId}`} className="flex-1 truncate hover:text-accent-400 transition-colors text-left pr-4 text-xs sm:text-sm font-medium">
                                             {t.title}
                                         </Link>
                                     </li>

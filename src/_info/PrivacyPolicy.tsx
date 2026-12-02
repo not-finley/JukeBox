@@ -122,7 +122,7 @@ const PrivacyPolicy = () => {
     return (
         <div className="max-w-4xl mx-auto px-6 py-12 text-light-1 bg-dark-1 min-h-screen">
             <h1 className="text-4xl font-bold mb-4">{APP_NAME} Privacy Policy</h1>
-            <p className="text-emerald-400 mb-8">Last Updated: {LAST_UPDATED}</p>
+            <p className="text-accent-400 mb-8">Last Updated: {LAST_UPDATED}</p>
 
             {sections.map((section, i) => (
                 <section key={section.title} className={`mb-8 ${i > 0 ? "border-t border-white/10 pt-6" : ""}`}>
@@ -134,7 +134,7 @@ const PrivacyPolicy = () => {
             <section className="mb-12 border-t border-white/10 pt-6 text-center">
                 <h2 className="text-2xl font-semibold mb-3">Contact Us</h2>
                 <p className="text-light-2">If you have any questions about this Privacy Policy, please contact us at:</p>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="text-emerald-400 font-medium hover:underline">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent-400 font-medium hover:underline">
                     {CONTACT_EMAIL}
                 </a>
             </section>

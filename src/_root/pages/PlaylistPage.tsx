@@ -492,7 +492,7 @@ const PlaylistPage = () => {
                             {isCreator && (
                                 <div
                                     onClick={() => document.getElementById('cover-upload')?.click()} 
-                                    className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl cursor-pointer backdrop-blur-sm">
+                                    className="theme-dark absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl cursor-pointer backdrop-blur-sm">
                                     <p className="text-white text-[10px] font-bold uppercase tracking-widest">Change Cover</p>
                                 </div>
                             )}
@@ -501,7 +501,7 @@ const PlaylistPage = () => {
                         {/* Text Metadata Wrapper */}
                         <div className="flex flex-col text-center md:text-left flex-1 min-w-0 w-full">
                             <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
-                                <h3 className="text-emerald-500 text-xs font-black uppercase tracking-[0.2em]">Playlist</h3>
+                                <h3 className="text-accent-500 text-xs font-black uppercase tracking-[0.2em]">Playlist</h3>
                                 {isCreator && !isEditing && (
                                     <button onClick={() => setIsEditing(true)} className="p-1.5 hover:bg-white/10 rounded-full text-gray-400 hover:text-white">
                                         <Edit2 size={14} />
@@ -522,7 +522,7 @@ const PlaylistPage = () => {
                                         className="bg-white/10 border-none resize-none min-h-[80px] text-sm"
                                     />
                                     <div className="flex gap-2 justify-center md:justify-start">
-                                        <Button onClick={handleSave} className="bg-emerald-500 text-black font-bold h-9 px-4 rounded-full"><Check size={16} className="mr-1" /> Save</Button>
+                                        <Button onClick={handleSave} className="bg-emerald-500 text-on-accent font-bold h-9 px-4 rounded-full"><Check size={16} className="mr-1" /> Save</Button>
                                         <Button onClick={() => setIsEditing(false)} variant="ghost" className="h-9 px-4 text-white">Cancel</Button>
                                     </div>
                                 </div>
@@ -573,7 +573,7 @@ const PlaylistPage = () => {
                         <Button
                             onClick={() => handlePlayPlaylist()}
                             disabled={!playlist.items.length}
-                            className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black shadow-[0_8px_15px_rgba(16,185,129,0.3)] transition-all hover:scale-105 active:scale-95"
+                            className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-on-accent shadow-[0_8px_15px_rgba(16,185,129,0.3)] transition-all hover:scale-105 active:scale-95"
                         >
                             <Play fill="black" size={24} />
                         </Button>
@@ -598,7 +598,7 @@ const PlaylistPage = () => {
                                         <div className="space-y-8 py-4">
                                             {/* Import Section */}
                                             <div className="space-y-3">
-                                                <div className="flex items-center gap-2 text-emerald-500">
+                                                <div className="flex items-center gap-2 text-accent-500">
                                                     <Import size={18} />
                                                     <h4 className="font-bold uppercase text-xs tracking-widest">Spotify Import</h4>
                                                 </div>
@@ -612,7 +612,7 @@ const PlaylistPage = () => {
                                                     <Button 
                                                         onClick={handleImportPlaylist} 
                                                         disabled={isImporting || !importUrl}
-                                                        className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold"
+                                                        className="bg-emerald-500 hover:bg-emerald-400 text-on-accent font-bold"
                                                     >
                                                         {isImporting ? <Loader2 className="animate-spin" /> : "Import"}
                                                     </Button>
@@ -648,7 +648,7 @@ const PlaylistPage = () => {
                                 {/* DELETE ALERT DIALOG */}
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button variant="ghost" className="text-gray-400 hover:text-red-500 rounded-full p-2">
+                                        <Button variant="ghost" className="text-gray-400 hover:text-danger-500 rounded-full p-2">
                                             <Trash2 size={24} />
                                         </Button>
                                     </AlertDialogTrigger>
@@ -661,7 +661,7 @@ const PlaylistPage = () => {
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                             <AlertDialogCancel className="bg-transparent border-white/10 hover:bg-white/5">Cancel</AlertDialogCancel>
-                                            <AlertDialogAction onClick={handleDeletePlaylist} disabled={isDeleting} className="bg-red-600 hover:bg-red-700 text-white">
+                                            <AlertDialogAction onClick={handleDeletePlaylist} disabled={isDeleting} className="bg-red-600 hover:bg-red-700 text-on-dark">
                                                 {isDeleting ? "Deleting..." : "Delete Playlist"}
                                             </AlertDialogAction>
                                         </AlertDialogFooter>
@@ -734,7 +734,7 @@ const PlaylistPage = () => {
                             <Button 
                                 onClick={handleImportPlaylist}
                                 disabled={isImporting || !importUrl}
-                                className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold"
+                                className="bg-emerald-500 hover:bg-emerald-400 text-on-accent font-bold"
                             >
                                 {isImporting ? <Loader2 className="animate-spin" /> : "Import"}
                             </Button>
@@ -749,7 +749,7 @@ const PlaylistPage = () => {
                         <h2 className="text-2xl font-bold text-white mb-6">Let's find something for your playlist</h2>
                         
                         <div className="relative max-w-xl mb-10 group">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-500 transition-colors" size={20} />
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-accent-500 transition-colors" size={20} />
                             
                             <Input 
                                 placeholder="Search for songs, albums, or artists..."
@@ -788,7 +788,7 @@ const PlaylistPage = () => {
 
                                                 {/* Type Badge (Top Left) */}
                                                 {result.type === 'album' && (
-                                                    <div className="absolute -top-2 -left-2 bg-emerald-500 text-[8px] font-black px-1.5 py-0.5 rounded text-black uppercase shadow-lg">
+                                                    <div className="absolute -top-2 -left-2 bg-emerald-500 text-[8px] font-black px-1.5 py-0.5 rounded text-on-accent uppercase shadow-lg">
                                                         Album
                                                     </div>
                                                 )}
@@ -805,7 +805,7 @@ const PlaylistPage = () => {
                                         <Button 
                                             variant="outline" 
                                             size="sm"
-                                            className="border-white/10 hover:bg-emerald-500 hover:text-black hover:border-emerald-500 transition-all"
+                                            className="border-white/10 hover:bg-emerald-500 hover:text-on-accent hover:border-emerald-500 transition-all"
                                             disabled={isAddingSongId === result.id}
                                             onClick={() => handleAddItem(result)}
                                         >

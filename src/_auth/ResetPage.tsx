@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/validation";
 
+import Logo from "@/components/shared/Logo";
 export default function ResetPasswordPage() {
     const navigate = useNavigate();
     const [password, setPassword] = useState("");
@@ -63,7 +64,7 @@ export default function ResetPasswordPage() {
         <div className="sm:w-420 flex-center flex-col text-center">
             <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">This reset link has expired</h2>
             <p className="text-light-3 small-medium mt-2 mb-4">Links work once and expire after a while. Request a new one to continue.</p>
-            <Link to="/forgot-password" className="text-emerald-500 underline hover:text-emerald-400">Send a new reset link</Link>
+            <Link to="/forgot-password" className="text-accent-500 underline hover:text-accent-400">Send a new reset link</Link>
         </div>
         );
     }
@@ -71,7 +72,7 @@ export default function ResetPasswordPage() {
     return (
         <form onSubmit={handleSubmit}>
         <div className="sm:w-420 flex-center flex-col">
-            <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
+            <Logo className="h-10 w-auto" />
 
             <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">
             Set a new password
@@ -101,7 +102,7 @@ export default function ResetPasswordPage() {
             placeholder="Confirm new password"
             />
 
-            {errorMsg && <p role="alert" className="text-red-500 text-sm mb-2">{errorMsg}</p>}
+            {errorMsg && <p role="alert" className="text-danger-500 text-sm mb-2">{errorMsg}</p>}
 
             <Button className="shad-button_primary" disabled={loading}>
             {loading ? "Updating…" : "Reset Password"}

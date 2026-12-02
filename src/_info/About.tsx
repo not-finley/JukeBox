@@ -7,7 +7,7 @@ const About = () => {
       {/* Hero Section */}
       <section className="mb-20 md:mb-28 grid lg:grid-cols-2 gap-12 items-center">
         <div>
-        <p className="text-xs uppercase tracking-widest text-emerald-400 font-mono mb-4">
+        <p className="text-xs uppercase tracking-widest text-accent-400 font-mono mb-4">
           Your music diary
         </p>
         <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-6 text-white leading-tight">
@@ -21,7 +21,7 @@ const About = () => {
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <Link
             to="/sign-up"
-            className="px-6 py-3 rounded-md bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 transition-colors text-sm text-center"
+            className="px-6 py-3 rounded-md bg-emerald-500 text-on-accent font-semibold hover:bg-emerald-400 transition-colors text-sm text-center"
           >
             Start logging free
           </Link>
@@ -114,7 +114,7 @@ const About = () => {
 
         <Link
           to="/sign-up"
-          className="inline-flex justify-center items-center px-6 py-3 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-sm transition-colors shrink-0"
+          className="inline-flex justify-center items-center px-6 py-3 rounded-md bg-emerald-500 hover:bg-emerald-400 text-on-accent font-medium text-sm transition-colors shrink-0"
         >
           Start logging free
         </Link>

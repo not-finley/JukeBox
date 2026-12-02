@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { getPasswordResetUrl } from "@/lib/auth/oauth";
 import { friendlyAuthError } from "@/lib/auth/errors";
 
+import Logo from "@/components/shared/Logo";
 export default function ForgotPasswordPage() {
     const [email, setEmail] = useState("");
     const [loading, setLoading] = useState(false);
@@ -40,7 +41,7 @@ export default function ForgotPasswordPage() {
 
     return (
         <form onSubmit={handleReset} className="sm:w-420 flex-center flex-col">
-            <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
+            <Logo className="h-10 w-auto" />
             <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">Forgot your password?</h2>
             <p className="text-light-3 small-medium md:base-regular mb-4">
                 Enter your email and we'll send you a reset link.
@@ -68,7 +69,7 @@ export default function ForgotPasswordPage() {
                 Remember your password?
                 <Link
                     to="/sign-in"
-                    className="text-emerald-500 text-small-semibold ml-1 underline hover:text-emerald-400"
+                    className="text-accent-500 text-small-semibold ml-1 underline hover:text-accent-400"
                 >
                     sign in
                 </Link>

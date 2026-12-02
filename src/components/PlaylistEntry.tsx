@@ -93,7 +93,7 @@ const PlaylistEntry = ({
                 <div className="flex items-center gap-3 overflow-hidden min-w-0">
                     <img src={item.album_cover_url} className="w-10 h-10 rounded shadow-lg flex-shrink-0 object-cover" />
                     <div className="flex flex-col truncate min-w-0">
-                        <Link to={`/song/${item.songId}`} className={`text-sm font-semibold truncate ${isCurrent ? 'text-emerald-500' : 'text-white'}`}>
+                        <Link to={`/song/${item.songId}`} className={`text-sm font-semibold truncate ${isCurrent ? 'text-accent-500' : 'text-white'}`}>
                             {item.title}
                         </Link>
                         <span className="text-xs text-gray-500 truncate">
@@ -116,7 +116,7 @@ const PlaylistEntry = ({
                     <div className="flex justify-end">
                         <button 
                             onClick={(e) => { e.stopPropagation(); onRemove(item.id); }} 
-                            className="p-2 text-gray-500 hover:text-red-500 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="p-2 text-gray-500 hover:text-danger-500 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity"
                         >
                             <Trash2 size={16} />
                         </button>
@@ -156,14 +156,14 @@ const PlaylistEntry = ({
                     <div className="relative flex-shrink-0">
                         <img src={item.album_cover_url} className="w-12 h-12 rounded shadow-lg object-cover" />
                         <div className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-1 border-2 border-dark-1">
-                            <Disc size={10} className="text-black" />
+                            <Disc size={10} className="text-on-accent" />
                         </div>
                     </div>
                     <div className="flex flex-col truncate">
                         <Link 
                             to={`/album/${item.albumId}`} 
                             onClick={(e) => e.stopPropagation()} // Prevent collapse when clicking link
-                            className={`text-sm font-bold truncate hover:underline ${isAlbumCurrent ? 'text-emerald-500' : 'text-white'}`}
+                            className={`text-sm font-bold truncate hover:underline ${isAlbumCurrent ? 'text-accent-500' : 'text-white'}`}
                         >
                             {item.title}
                         </Link>
@@ -183,7 +183,7 @@ const PlaylistEntry = ({
                             e.stopPropagation();
                             onRemove(item.id);
                         }} 
-                        className="p-2 text-gray-500 hover:text-red-500 transition-colors md:opacity-0 group-hover:opacity-100"
+                        className="p-2 text-gray-500 hover:text-danger-500 transition-colors md:opacity-0 group-hover:opacity-100"
                         aria-label="Remove album"
                     >
                         <Trash2 size={18} />
@@ -196,7 +196,7 @@ const PlaylistEntry = ({
                         {item.trackCount || 0} TRACKS
                     </span>
                     <div className="text-gray-400">
-                        {isOpen ? <ChevronDown size={20} className="text-emerald-500" /> : <ChevronRight size={20} />}
+                        {isOpen ? <ChevronDown size={20} className="text-accent-500" /> : <ChevronRight size={20} />}
                     </div>
                 </div>
             </div>
@@ -205,7 +205,7 @@ const PlaylistEntry = ({
             {(isOpen || isLoading) && (
                 <div className="bg-black/20 border-t border-white/5 ml-14 mr-4 mb-3 rounded-b-xl ...">
                     {isLoading ? (
-                        <div className="p-4 flex justify-center"><Loader2 className="animate-spin text-emerald-500" /></div>
+                        <div className="p-4 flex justify-center"><Loader2 className="animate-spin text-accent-500" /></div>
                     ) : localTracks.map((track: any, idx: number) => {
                         const isTrackCurrent = currentTrack?.songId === track.songId;
                         return (
@@ -216,7 +216,7 @@ const PlaylistEntry = ({
                                     </div>
                                     <Link 
                                         to={`/song/${track.songId}`} 
-                                        className={`text-sm truncate font-medium ${isTrackCurrent ? 'text-emerald-500' : 'text-gray-300'} hover:text-emerald-400`}
+                                        className={`text-sm truncate font-medium ${isTrackCurrent ? 'text-accent-500' : 'text-gray-300'} hover:text-accent-400`}
                                     >
                                         {track.title}
                                     </Link>
@@ -225,7 +225,7 @@ const PlaylistEntry = ({
                                     variant="ghost" 
                                     size="sm" 
                                     onClick={(e) => handlePlayPause(e, index, idx)}
-                                    className="opacity-0 group-hover/track:opacity-100 h-8 w-8 p-0 text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10"
+                                    className="opacity-0 group-hover/track:opacity-100 h-8 w-8 p-0 text-accent-500 hover:text-accent-400 hover:bg-emerald-500/10"
                                 >
                                     {isTrackCurrent && isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
                                 </Button>

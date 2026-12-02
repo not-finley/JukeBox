@@ -74,14 +74,14 @@ const SupportModal = ({ isOpen, onClose }: SupportModalProps) => {
                 <button 
                 type="button"
                 onClick={() => setSupportType("question")}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition ${supportType === "question" ? "bg-gray-800 text-emerald-500" : "text-gray-500"}`}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition ${supportType === "question" ? "bg-gray-800 text-accent-500" : "text-gray-500"}`}
                 >
                 <MessageSquare size={16} /> Question
                 </button>
                 <button 
                 type="button"
                 onClick={() => setSupportType("bug")}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition ${supportType === "bug" ? "bg-gray-800 text-red-500" : "text-gray-500"}`}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition ${supportType === "bug" ? "bg-gray-800 text-danger-500" : "text-gray-500"}`}
                 >
                 <Bug size={16} /> Bug Report
                 </button>
@@ -96,7 +96,7 @@ const SupportModal = ({ isOpen, onClose }: SupportModalProps) => {
             <button 
                 type="submit" 
                 disabled={loading || !message.trim()}
-                className="w-full bg-emerald-500 text-black font-bold py-3 rounded-lg hover:bg-emerald-400 disabled:opacity-50"
+                className="w-full bg-emerald-500 text-on-accent font-bold py-3 rounded-lg hover:bg-emerald-400 disabled:opacity-50"
             >
                 {loading ? "Sending..." : "Submit"}
             </button>

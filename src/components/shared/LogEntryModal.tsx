@@ -182,7 +182,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                 />
                                 {isSearching && (
                                     <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                                        <Loader2 className="animate-spin text-emerald-500" size={18} />
+                                        <Loader2 className="animate-spin text-accent-500" size={18} />
                                     </div>
                                 )}
                             </div>
@@ -207,7 +207,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                             <img src={selectedItem.album_cover_url || '/assets/icons/music-placeholder.png'} className="w-16 h-16 rounded-xl object-cover shrink-0" alt="" />
                             <div className="flex flex-col flex-1 min-w-0">
                                 <span className="text-white font-black truncate text-lg">{selectedItem.title}</span>
-                                <span className="text-emerald-500 font-bold text-sm truncate uppercase">{selectedItem.artists?.[0]?.name}</span>
+                                <span className="text-accent-500 font-bold text-sm truncate uppercase">{selectedItem.artists?.[0]?.name}</span>
                             </div>
                             <button onClick={() => setSelectedItem(null)} className="p-2 bg-white/10 hover:bg-white/20 rounded-full text-white shrink-0"><Edit2 size={16} /></button>
                         </div>
@@ -241,7 +241,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     <Button
                         disabled={!selectedItem || rating === 0 || isSubmitting}
                         onClick={handleSubmit}
-                        className="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-black py-6 rounded-2xl shadow-lg shadow-emerald-500/10 transition-all"
+                        className="w-full bg-emerald-500 hover:bg-emerald-400 text-on-accent font-black py-6 rounded-2xl shadow-lg shadow-emerald-500/10 transition-all"
                     >
                         {isSubmitting ? <Loader2 className="animate-spin" size={24} /> : <span className="uppercase tracking-widest">Log Entry</span>}
                     </Button>
