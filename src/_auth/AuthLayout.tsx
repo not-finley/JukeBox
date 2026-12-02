@@ -17,9 +17,9 @@ const AuthLayout = () => {
           {/* Main content split wrapper - min-h-0 is essential for nested flex scrolling */}
           <div className="flex flex-1 min-h-0 w-full"> 
             
-            {/* Scrollable form container with mobile overscroll protection */}
-            <section className="flex flex-1 justify-center items-center flex-col p-4 sm:p-6 overflow-y-auto overscroll-y-none custom-scrollbar">
-              <div className="w-full max-w-md py-8">
+            {/* Scrollable form container with mobile overscroll protection. The child centres itself with m-auto: justify-center would push the top of a tall form out of reach. */}
+            <section data-scroll-container className="flex flex-1 flex-col p-4 sm:p-6 overflow-y-auto overscroll-y-none custom-scrollbar">
+              <div className="m-auto w-full max-w-md py-8">
                 <Suspense fallback={<RouteFallback />}>
                     <Outlet />
                 </Suspense>
