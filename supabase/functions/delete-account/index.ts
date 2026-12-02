@@ -1,24 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deleteUserData } from "./delete-user-data.ts";
+import { corsHeaders, parseExtraOrigins } from "./cors.ts";
 
-const ALLOWED_ORIGINS = new Set([
-  "https://www.jukeboxd.ca",
-  "https://jukeboxd.ca",
-  "capacitor://localhost",
-  "https://localhost",
-  "http://localhost",
-  "http://localhost:3000",
-  "http://localhost:5173",
-]);
+const EXTRA_ORIGINS = parseExtraOrigins(Deno.env.get("EXTRA_ALLOWED_ORIGINS"));
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
-  const headers: Record<string, string> = { "Content-Type": "application/json", Vary: "Origin" };
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "POST,OPTIONS";
-    headers["Access-Control-Allow-Headers"] = "authorization, apikey, content-type, x-client-info";
-  }
+  const headers = corsHeaders(origin, EXTRA_ORIGINS);
   const reply = (status: number, body?: unknown) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers });
 
   if (req.method === "OPTIONS") return reply(204);
