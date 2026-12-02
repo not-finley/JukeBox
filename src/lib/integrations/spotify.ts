@@ -1,5 +1,6 @@
 import {SpotifyAlbumWithTracks, SpotifyTrack, SuggestedAlbum } from '@/types';
 import { Capacitor } from '@capacitor/core';
+import type { ApiAlbum, ApiArtist, ApiPaging, ApiPlaylistItem, ApiSearchResponse, ApiTrack, DiscographyAlbum, PlaylistTrack, SearchResult } from './spotifyApi';
 
 const SPOTIFY_API_BASE_URL = "https://api.spotify.com/v1";
 
@@ -106,9 +107,9 @@ export async function searchSongsInSpotify(query: string, token: string) {
                 }
             }
         );
-        const data = await response.json();
-        if (data.tracks.items.length > 0) {
-            const tracks = data.tracks.items.map((track: any) => ({
+        const data: ApiSearchResponse = await response.json();
+        if (data.tracks?.items?.length) {
+            const tracks = data.tracks.items.map((track) => ({
                 title: track.name || "",
                 album_cover_url: track.album?.images?.[0]?.url || "",
                 songId: track.id || "",
@@ -126,15 +127,15 @@ export async function searchSongsInSpotify(query: string, token: string) {
     }
 }
 
-export async function searchSpotify(query: string, token: string): Promise<{ sorted: any[], unsorted: any[] }> {
+export async function searchSpotify(query: string, token: string): Promise<{ sorted: SearchResult[], unsorted: SearchResult[] }> {
     try {
         const response = await fetch(
             `${SPOTIFY_API_BASE_URL}/search?type=track,album,artist&q=${encodeURIComponent(query)}`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
 
-        const data = await response.json();
-        const results: any[] = [];
+        const data: ApiSearchResponse = await response.json();
+        const results: SearchResult[] = [];
 
         const scoreMatch = (title: string, artistNames: string[] = []) => {
             let score = computeMatchScore(query, title);
@@ -145,9 +146,9 @@ export async function searchSpotify(query: string, token: string): Promise<{ sor
         };
 
         // Tracks
-        data.tracks?.items?.forEach((track: any) => {
-            const artists = track.artists?.map((a: any) => ({ id: a.id, name: a.name })) || [];
-            const matchScore = scoreMatch(track.name, artists.map((a: any) => a.name));
+        data.tracks?.items?.forEach((track) => {
+            const artists = track.artists?.map((a) => ({ id: a.id, name: a.name })) || [];
+            const matchScore = scoreMatch(track.name, artists.map((a) => a.name));
 
             results.push({
                 type: "track",
@@ -165,9 +166,9 @@ export async function searchSpotify(query: string, token: string): Promise<{ sor
         });
 
         // Albums
-        data.albums?.items?.forEach((album: any) => {
-            const artists = album.artists?.map((a: any) => ({ id: a.id, name: a.name })) || [];
-            const matchScore = scoreMatch(album.name, artists.map((a: any) => a.name));
+        data.albums?.items?.forEach((album) => {
+            const artists = album.artists?.map((a) => ({ id: a.id, name: a.name })) || [];
+            const matchScore = scoreMatch(album.name, artists.map((a) => a.name));
 
             results.push({
                 type: "album",
@@ -185,7 +186,7 @@ export async function searchSpotify(query: string, token: string): Promise<{ sor
         });
 
         // Artists
-        data.artists?.items?.forEach((artist: any) => {
+        data.artists?.items?.forEach((artist) => {
             const matchScore = scoreMatch(artist.name);
 
             results.push({
@@ -205,8 +206,8 @@ export async function searchSpotify(query: string, token: string): Promise<{ sor
 
         results.sort(
             (a, b) =>
-                (b.matchScore * 0.9 + (b.popularity || 0) * 0.1) -
-                (a.matchScore * 0.9 + (a.popularity || 0) * 0.1)
+                ((b.matchScore ?? 0) * 0.9 + (b.popularity || 0) * 0.1) -
+                ((a.matchScore ?? 0) * 0.9 + (a.popularity || 0) * 0.1)
         );
 
         return { sorted: results, unsorted: unsorted };
@@ -216,19 +217,19 @@ export async function searchSpotify(query: string, token: string): Promise<{ sor
     }
 }
 
-export async function searchSpotifyByType(query: string, type: string, token: string): Promise<any[]> {
+export async function searchSpotifyByType(query: string, type: string, token: string): Promise<SearchResult[]> {
     try {
         const response = await fetch(
             `${SPOTIFY_API_BASE_URL}/search?type=${type}&q=${encodeURIComponent(query)}&limit=20`,
             { headers: { Authorization: `Bearer ${token}` } }
         );
 
-        const data = await response.json();
-        const itemsKey = `${type}s` as keyof typeof data;
-        const rawItems = data[itemsKey]?.items || [];
+        const data: ApiSearchResponse = await response.json();
+        const itemsKey = `${type}s` as keyof ApiSearchResponse;
+        const rawItems = (data[itemsKey]?.items || []) as (Partial<ApiTrack> & Partial<ApiAlbum> & Partial<ApiArtist> & { id: string })[];
 
-        return rawItems.map((item: any) => {
-            const artists = item.artists?.map((a: any) => ({ id: a.id, name: a.name })) || [];
+        return rawItems.map((item) => {
+            const artists = item.artists?.map((a) => ({ id: a.id, name: a.name })) || [];
             return {
                 type: type,
                 id: item.id,
@@ -249,7 +250,7 @@ export async function searchSpotifyByType(query: string, type: string, token: st
 }
 
 
-export async function spotifySuggestions(query: string, token: string, type: string = "track"): Promise<{ sorted: any[], unsorted: any[] }> {
+export async function spotifySuggestions(query: string, token: string, type: string = "track"): Promise<{ sorted: SearchResult[], unsorted: SearchResult[] }> {
     try {
         if (!query) return { sorted: [], unsorted: [] };
 
@@ -259,8 +260,8 @@ export async function spotifySuggestions(query: string, token: string, type: str
             { headers: { Authorization: `Bearer ${token}` } }
         );
 
-        const data = await response.json();
-        const results: any[] = [];
+        const data: ApiSearchResponse = await response.json();
+        const results: SearchResult[] = [];
 
         // Helper to score results
         const getBaseScore = (name: string) => {
@@ -268,32 +269,32 @@ export async function spotifySuggestions(query: string, token: string, type: str
         };
 
         if (type === "track") {
-            data.tracks?.items?.forEach((track: any) => {
+            data.tracks?.items?.forEach((track) => {
                 results.push({
                     type: "track",
                     id: track.id,
                     title: track.name,
                     name: track.name,
                     image_url: track.album?.images?.[0]?.url || "", 
-                    artists: track.artists?.map((a: any) => ({ id: a.id, name: a.name })),
+                    artists: track.artists?.map((a) => ({ id: a.id, name: a.name })),
                     popularity: track.popularity || 0,
                     matchScore: getBaseScore(track.name),
                 });
             });
         } else if (type === "album") {
-            data.albums?.items?.forEach((album: any) => {
+            data.albums?.items?.forEach((album) => {
                 results.push({
                     type: "album",
                     id: album.id,
                     title: album.name,
                     name: album.name,
                     image_url: album.images?.[0]?.url || "", 
-                    artists: album.artists?.map((a: any) => ({ id: a.id, name: a.name })),
+                    artists: album.artists?.map((a) => ({ id: a.id, name: a.name })),
                     matchScore: getBaseScore(album.name),
                 });
             });
         } else if (type === "artist") {
-            data.artists?.items?.forEach((artist: any) => {
+            data.artists?.items?.forEach((artist) => {
                 results.push({
                     type: "artist",
                     id: artist.id,
@@ -310,8 +311,8 @@ export async function spotifySuggestions(query: string, token: string, type: str
 
         // FINAL SORTING LOGIC
         const sorted = results.sort((a, b) => {
-            if (Math.abs(b.matchScore - a.matchScore) > 0.1) {
-                return b.matchScore - a.matchScore;
+            if (Math.abs((b.matchScore ?? 0) - (a.matchScore ?? 0)) > 0.1) {
+                return (b.matchScore ?? 0) - (a.matchScore ?? 0);
             }
             return (b.popularity || 0) - (a.popularity || 0);
         });
@@ -333,7 +334,7 @@ export async function SpotifyTrackById(songId: string, token: string) {
                 }
             }
         );
-        const data = await response.json();
+        const data: ApiTrack = await response.json();
         if (data) {
             const track = data;
 
@@ -376,8 +377,8 @@ export async function SpotifyArtistById(artistId: string, token: string) {
             }
         );
 
-        const data = await response.json();
-        const albumsData = await albumsResponse.json();
+        const data: ApiArtist = await response.json();
+        const albumsData: ApiPaging<ApiAlbum> = await albumsResponse.json();
 
         if (data) {
             const artist = data;
@@ -411,23 +412,23 @@ export async function SpotifyAlbumById(
         });
 
         if (!response.ok) return null;
-        const album: any = await response.json();
+        const album: ApiAlbum & { tracks: ApiPaging<ApiTrack> & { items: ApiTrack[] } } = await response.json();
 
         // 1. Accumulate ALL track objects (handling pagination)
         let allTrackItems = [...album.tracks.items];
-        let nextUrl = album.tracks.next;
+        let nextUrl: string | null | undefined = album.tracks.next;
 
         while (nextUrl) {
             const nextResponse = await fetch(nextUrl, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             if (!nextResponse.ok) break;
-            const nextData = await nextResponse.json();
+            const nextData: ApiPaging<ApiTrack> & { items: ApiTrack[] } = await nextResponse.json();
             allTrackItems = [...allTrackItems, ...nextData.items];
             nextUrl = nextData.next;
         }
 
-        const allTrackIds = allTrackItems.map((t: any) => t.id);
+        const allTrackIds = allTrackItems.map((t) => t.id);
         const fullTracks: SpotifyTrack[] = [];
 
         // 2. Fetch "Full Track Objects" in chunks of 50
@@ -438,14 +439,14 @@ export async function SpotifyAlbumById(
             });
 
             if (tracksResponse.ok) {
-                const fullTracksData = await tracksResponse.json();
-                const mappedTracks = fullTracksData.tracks.map((s: any) => ({
+                const fullTracksData: { tracks: ApiTrack[] } = await tracksResponse.json();
+                const mappedTracks = fullTracksData.tracks.map((s) => ({
                     id: s.id,
                     name: s.name,
                     external_urls: { spotify: s.external_urls.spotify },
                     popularity: s.popularity ?? 0,
                     external_ids: { isrc: s.external_ids?.isrc || "" },
-                    artists: s.artists.map((a: any) => ({
+                    artists: s.artists.map((a) => ({
                         id: a.id,
                         name: a.name,
                         external_urls: a.external_urls,
@@ -465,7 +466,7 @@ export async function SpotifyAlbumById(
             images: album.images ?? [],
             release_date: album.release_date,
             total_tracks: album.total_tracks,
-            artists: album.artists.map((a: any) => ({
+            artists: album.artists.map((a) => ({
                 id: a.id,
                 name: a.name,
                 external_urls: a.external_urls,
@@ -486,19 +487,19 @@ export async function SpotifyAlbumById(
 export async function getArtistDiscographyFromSpotify(
     artistId: string,
     token: string
-): Promise<any[]> { // Change type to a partial AlbumDetails
+): Promise<DiscographyAlbum[]> {
     try {
-        const albums: any[] = [];
+        const albums: ApiAlbum[] = [];
         let nextUrl: string | null =
             `${SPOTIFY_API_BASE_URL}/artists/${artistId}/albums?include_groups=album,single&limit=50`;
 
         while (nextUrl) {
-            const response : any = await fetch(nextUrl, {
+            const response = await fetch(nextUrl, {
                 headers: { Authorization: `Bearer ${token}` },
             });
-            const data = await response.json();
+            const data: ApiPaging<ApiAlbum> = await response.json();
             if (data.items?.length) albums.push(...data.items);
-            nextUrl = data.next;
+            nextUrl = data.next ?? null;
         }
 
         // Deduplicate and return ONLY the basic info
@@ -529,11 +530,11 @@ export async function getArtistDiscographySuggestions(
         const resp = await fetch(`https://api.spotify.com/v1/artists/${artistId}/albums?include_groups=album&limit=20`, {
             headers: { Authorization: `Bearer ${token}` }
         });
-        const data = await resp.json();
+        const data: ApiPaging<ApiAlbum> = await resp.json();
 
-        const albums = (data.items || [])
-            .filter((a: any) => a.id !== currentAlbumId)
-            .map((a: any) => ({
+        const albums: SuggestedAlbum[] = (data.items || [])
+            .filter((a) => a.id !== currentAlbumId)
+            .map((a) => ({
                 id: a.id,
                 title: a.name,
                 artist_name: a.artists[0]?.name || "",
@@ -541,28 +542,28 @@ export async function getArtistDiscographySuggestions(
             }));
 
         return albums.sort(() => Math.random() - 0.5).slice(0, limit);
-    } catch (error) {
+    } catch {
         return [];
     }
 }
 
-export const getSpotifyPlaylistTracks = async (playlistId: string, token: string) => {
-    let allTracks: any[] = [];
+export const getSpotifyPlaylistTracks = async (playlistId: string, token: string): Promise<PlaylistTrack[]> => {
+    let allTracks: PlaylistTrack[] = [];
     // Start with the initial URL
     let nextUrl: string | null = `https://api.spotify.com/v1/playlists/${playlistId}/tracks`;
 
     while (nextUrl) {
-        const response : any = await fetch(nextUrl, {
+        const response = await fetch(nextUrl, {
             headers: { Authorization: `Bearer ${token}` }
         });
 
         if (!response.ok) throw new Error("Failed to fetch Spotify playlist page");
         
-        const data = await response.json();
+        const data: { items: ApiPlaylistItem[]; next: string | null } = await response.json();
         
         const tracks = data.items
-            .filter((item: any) => item.track) 
-            .map((item: any) => ({
+            .filter((item): item is { track: ApiTrack } => !!item.track)
+            .map((item) => ({
                 ...item.track,
                 title: item.track.name,
                 songId: item.track.id, 

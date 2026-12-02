@@ -52,7 +52,7 @@ const SupportModal = ({ isOpen, onClose }: SupportModalProps) => {
         setMessage("");
         onClose();
 
-        } catch (error: any) {
+        } catch {
         toast({ variant: "destructive", title: "Submission failed", description: "Error connecting to support." });
         } finally {
         setLoading(false);

@@ -77,7 +77,8 @@ const Home = () => {
       if (!initial && !hasMoreRef.current) return;
 
       loadingRef.current = true;
-      initial ? setLoading(true) : setLoadingMore(true);
+      if (initial) setLoading(true);
+      else setLoadingMore(true);
       setFeedError(null);
 
       try {
@@ -128,7 +129,8 @@ const Home = () => {
         setHasMore(false);
       } finally {
         loadingRef.current = false;
-        initial ? setLoading(false) : setLoadingMore(false);
+        if (initial) setLoading(false);
+        else setLoadingMore(false);
       }
     },
     [user?.accountId]

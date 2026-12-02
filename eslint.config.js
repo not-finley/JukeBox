@@ -23,6 +23,12 @@ export default tseslint.config(
         'warn',
         { allowConstantExport: true },
       ],
+      // Warning, not error: the `lint` script caps the warning count so it can only go down.
+      '@typescript-eslint/no-explicit-any': 'warn',
     },
+  },
+  {
+    files: ['tests/**/*.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
 )

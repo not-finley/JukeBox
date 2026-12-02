@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlbumDetails } from '@/types';
+import type { DiscographyAlbum } from '@/lib/integrations/spotifyApi';
 import { Link, useParams } from 'react-router-dom';
 import { DiscographyGridSkeleton } from '@/components/shared/PageSkeletons';
 import { getSpotifyToken, getArtistDiscographyFromSpotify } from '@/lib/integrations/spotify';
@@ -8,7 +8,7 @@ import { ArrowUp } from 'lucide-react'; // Icon for back to top button
 
 const Discography = () => {
     const { id } = useParams();
-    const [discography, setDiscography] = useState<AlbumDetails[] | null>(null);
+    const [discography, setDiscography] = useState<DiscographyAlbum[] | null>(null);
     const [notFound, setNotFound] = useState(false);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<"all" | "album" | "single">("all");

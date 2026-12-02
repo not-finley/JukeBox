@@ -49,11 +49,11 @@ const SigninForm = () => {
       } else {
         toast({ title: "Sign in failed. Please try again." });
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Sign in error:", error);
       toast({
         title: "Sign in failed",
-        description: error.message || "Something went wrong",
+        description: (error instanceof Error && error.message) || "Something went wrong",
       });
     }
   }

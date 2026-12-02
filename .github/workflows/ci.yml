@@ -27,7 +27,5 @@ jobs:
         run: npm run build
       - name: Test
         run: npm test
-      # Informational until the existing `no-explicit-any` errors are cleaned up.
-      - name: Lint (non-blocking)
+      - name: Lint
         run: npm run lint
-        continue-on-error: true

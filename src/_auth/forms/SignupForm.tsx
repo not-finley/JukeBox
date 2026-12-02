@@ -59,11 +59,11 @@ const SignupForm = () => {
       } else {
         toast({ title: "Sign in after signup failed." });
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error("Signup error:", error);
       toast({
         title: "Sign up failed",
-        description: error.message || "Something went wrong",
+        description: (error instanceof Error && error.message) || "Something went wrong",
       });
     }
   }
@@ -90,11 +90,11 @@ const SignupForm = () => {
 
         {/* Reduced gap-5 to gap-3 for compact layout on short screens */}
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-3 w-full mt-3">
-          {["name", "username", "email", "password"].map((field) => (
+          {(["name", "username", "email", "password"] as const).map((field) => (
             <FormField
               key={field}
               control={form.control}
-              name={field as any}
+              name={field}
               render={({ field: f }) => (
                 <FormItem className="space-y-1">
                   <FormLabel className="text-xs">{field.charAt(0).toUpperCase() + field.slice(1)}</FormLabel>

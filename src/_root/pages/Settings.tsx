@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUserContext, } from "@/lib/AuthContext";
 import { ChevronLeft, User, Lock, LogOut, Moon, X, HelpCircle, Trash2 } from "lucide-react";
@@ -43,14 +43,14 @@ const SettingsPage = () => {
             const updatedUser = await updateUsername(user.accountId, newUsername);
 
             if (updatedUser) {
-                setUser((prev: any) => ({ 
+                setUser((prev) => ({ 
                     ...prev, 
                     username: updatedUser.username 
                 }));
                 setModalType(null);
             }
-        } catch (err: any) {
-            if (err.code === "23505") {
+        } catch (err) {
+            if ((err as { code?: string }).code === "23505") {
                 toast({
                     title: "Already Taken!",
                     description: "Sorry, that username is already taken. Try something else!",
@@ -273,7 +273,7 @@ const SettingsPage = () => {
     );
 };
 
-const SettingsItem = ({ icon, label, description, isLast = false }: any) => (
+const SettingsItem = ({ icon, label, description, isLast = false }: { icon: ReactNode; label: string; description: string; isLast?: boolean }) => (
     <div className={`flex items-center justify-between p-4 hover:bg-gray-800/50 cursor-pointer transition-colors ${!isLast ? 'border-b border-gray-800' : ''}`}>
         <div className="flex items-center gap-4">
             <div className="text-emerald-500">{icon}</div>
