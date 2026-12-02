@@ -61,7 +61,7 @@ const SigninForm = () => {
   return (
     <Form {...form}>
       <div className="sm:w-420 flex-center flex-col">
-        <img src="/assets/images/JBlogoSimple.svg" alt="Logo" />
+        <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
 
         <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">Log in to your account</h2>
         <p className="text-light-3 small-medium md:base-regular">
@@ -74,7 +74,7 @@ const SigninForm = () => {
 
         <div className="flex items-center gap-3 w-full mt-6">
           <div className="h-px flex-1 bg-gray-800" />
-          <span className="text-xs uppercase text-gray-500">or use email</span>
+          <span className="text-xs uppercase text-gray-400">or use email</span>
           <div className="h-px flex-1 bg-gray-800" />
         </div>
 
@@ -117,6 +117,11 @@ const SigninForm = () => {
                   </button>
                 </div>
                 <FormMessage />
+                <div className="text-right">
+                  <Link to="/forgot-password" className="text-xs text-emerald-400 underline hover:text-emerald-300">
+                    Forgot password?
+                  </Link>
+                </div>
               </FormItem>
             )}
           />
@@ -136,15 +141,6 @@ const SigninForm = () => {
               className="text-emerald-500 text-small-semibold ml-1 underline hover:text-emerald-400"
             >
               Sign up
-            </Link>
-          </p>
-          <p className="text-small-regular text-light-2 text-center -mt-2">
-            Forgot your password? 
-            <Link
-              to="/forgot-password"
-              className="text-emerald-500 text-small-semibold ml-1 underline hover:text-emerald-400"
-            >
-              Forgot password
             </Link>
           </p>
         </form>

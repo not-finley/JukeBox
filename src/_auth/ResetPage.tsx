@@ -71,7 +71,7 @@ export default function ResetPasswordPage() {
     return (
         <form onSubmit={handleSubmit}>
         <div className="sm:w-420 flex-center flex-col">
-            <img src="/assets/images/JBlogoSimple.svg" alt="Logo" />
+            <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
 
             <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">
             Set a new password

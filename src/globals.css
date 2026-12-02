@@ -398,7 +398,7 @@
   }
 
   .shad-input {
-    @apply h-12 bg-dark-4 border-none placeholder:text-light-4 focus-visible:ring-1 focus-visible:ring-offset-1 ring-offset-light-3 !important;
+    @apply h-12 bg-dark-4 border border-[#636369] placeholder:text-zinc-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-0 !important;
   }
 
   .shad-textarea {
@@ -407,7 +407,7 @@
 
   /* Button */
   .shad-button_primary {
-      @apply bg-emerald-500 hover:bg-emerald-400 text-light-1 flex-center gap-2 !important;
+      @apply bg-emerald-500 hover:bg-emerald-400 text-black font-semibold flex-center gap-2 !important;
   }
 
   .shad-button_dark_4 {

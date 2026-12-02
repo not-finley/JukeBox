@@ -85,7 +85,7 @@ const SignupForm = () => {
   return (
     <Form {...form}>
       <div className="w-full max-w-md mx-auto flex flex-col items-center">
-        <img src="/assets/images/JBlogoSimple.svg" alt="Logo" className="w-50 h-10" />
+        <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
 
         <h2 className="h3-bold md:h2-bold pt-3 sm:pt-6 text-center">Create a new account</h2>
         <p className="text-light-3 small-medium md:base-regular text-center">
@@ -98,7 +98,7 @@ const SignupForm = () => {
 
         <div className="flex items-center gap-3 w-full mt-4">
           <div className="h-px flex-1 bg-gray-800" />
-          <span className="text-xs uppercase text-gray-500">or sign up with email</span>
+          <span className="text-xs uppercase text-gray-400">or sign up with email</span>
           <div className="h-px flex-1 bg-gray-800" />
         </div>
 
@@ -138,7 +138,7 @@ const SignupForm = () => {
                       )}
                     </div>
                     {isPassword && !form.formState.errors.password && (
-                      <p className="text-[10px] text-gray-500">At least {PASSWORD_MIN_LENGTH} characters.</p>
+                      <p className="text-[10px] text-gray-400">At least {PASSWORD_MIN_LENGTH} characters.</p>
                     )}
                     <FormMessage className="text-[10px]" />
                   </FormItem>
@@ -151,7 +151,7 @@ const SignupForm = () => {
             {isSubmitting ? "Creating account..." : "Sign up"}
           </Button>
 
-          <p className="text-[11px] text-gray-500 text-center">
+          <p className="text-[11px] text-gray-400 text-center">
             By signing up you agree to our{" "}
             <Link to="/privacy" className="underline hover:text-gray-300">
               Privacy Policy

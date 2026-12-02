@@ -29,7 +29,8 @@ const AuthLayout = () => {
             {/* Desktop side image preview */}
             <img
               src="/assets/images/side-image-small.png"
-              alt="logo"
+              alt=""
+              aria-hidden="true"
               className="hidden xl:block w-1/2 object-cover bg-no-repeat"
               loading="lazy"
             />

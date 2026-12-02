@@ -76,12 +76,12 @@ const InfoHeader = () => {
                                 to="/sign-up"
                                 className="px-4 py-2 rounded-full bg-emerald-500 text-dark-1 font-semibold hover:bg-emerald-400 transition text-sm"
                             >
-                                Join Free
+                                Join free
                             </Link>
 
                             <Link
                                 to="/sign-in"
-                                className="px-4 py-2 rounded-full bg-white text-dark-1 font-semibold hover:bg-gray-200 transition text-sm"
+                                className="px-4 py-2 rounded-full border border-white/25 text-white font-semibold hover:bg-white/10 transition text-sm"
                             >
                                 Sign In
                             </Link>
