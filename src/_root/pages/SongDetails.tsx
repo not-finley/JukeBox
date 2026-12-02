@@ -14,6 +14,7 @@ import { Play, Pause, Plus } from "lucide-react";
 import PlayingVisualizer from "@/components/shared/PlayingVisualizer";
 import AuthModal from "@/components/shared/AuthModal";
 import PlaylistModal from "@/components/shared/PlaylistModal";
+import ListenNextButton from "@/components/shared/ListenNextButton";
 import StarIcon from '@/components/shared/StarIcon';
 import NotFound from "@/components/shared/NotFound";
 
@@ -32,6 +33,7 @@ const SongDetailsSection = () => {
   const { playTrack, currentTrack, isPlaying, togglePlay } = usePlayerContext();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+  const [listenVersion, setListenVersion] = useState(0);
 
   const isCurrent = currentTrack?.songId === song?.songId;
 
@@ -60,6 +62,7 @@ const SongDetailsSection = () => {
       setRating(finalValue);
       await addUpdateRatingSong(id ? id : '', user.accountId, finalValue);
       setListened(true);
+      setListenVersion((v) => v + 1);
     }
 
     fetchGlobalRaiting();
@@ -162,9 +165,11 @@ const SongDetailsSection = () => {
     if (listened) {
       await removeListenedSong(song ? song.songId : '', user.accountId)
       setListened(false);
+      setListenVersion((v) => v + 1);
     } else {
       await addListenedSong(song ? song.songId : '', user.accountId)
       setListened(true);
+      setListenVersion((v) => v + 1);
     }
   }
 
@@ -341,6 +346,13 @@ const SongDetailsSection = () => {
                     <Plus size={18} />
                     <span className="text-xs uppercase tracking-wider">Add</span>
                 </Button>
+
+                <ListenNextButton
+                    itemId={song.songId}
+                    type="song"
+                    refreshKey={listenVersion}
+                    onRequireAuth={() => setShowAuthModal(true)}
+                />
 
                 {song.spotify_url && (
                     <a

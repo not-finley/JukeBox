@@ -14,6 +14,7 @@ import { usePlayerContext } from '@/context/PlayerContext';
 import PlayingVisualizer from '@/components/shared/PlayingVisualizer';
 import AuthModal from '@/components/shared/AuthModal';
 import PlaylistModal from "@/components/shared/PlaylistModal"
+import ListenNextButton from "@/components/shared/ListenNextButton";
 import Suggestions from '@/components/Suggestions';
 import StarIcon from '@/components/shared/StarIcon';
 import NotFound from '@/components/shared/NotFound';
@@ -34,6 +35,7 @@ const Album = () => {
     const { playAlbum, currentTrack, isPlaying, togglePlay } = usePlayerContext();
     const [showAuthModal, setShowAuthModal] = useState(false);
     const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+    const [listenVersion, setListenVersion] = useState(0);
 
     const handleRating = async (e: React.MouseEvent<HTMLButtonElement>, value: number) => {
         if (!isAuthenticated) {
@@ -52,6 +54,7 @@ const Album = () => {
             setRating(finalValue);
             await addUpdateRatingAlbum(id ? id : '', user.accountId, finalValue);
             setListened(true);
+            setListenVersion((v) => v + 1);
         }
 
         fetchGlobalRating();
@@ -172,9 +175,11 @@ const Album = () => {
         if (listened) {
             await removeListenedAlbum(album ? album.albumId : '', user.accountId)
             setListened(false);
+            setListenVersion((v) => v + 1);
         } else {
             await addListenedAlbum(album ? album.albumId : '', user.accountId)
             setListened(true);
+            setListenVersion((v) => v + 1);
         }
     }
 
@@ -287,6 +292,13 @@ const Album = () => {
                                             <Plus size={18} />
                                             <span className="text-xs uppercase tracking-wider">Add</span>
                                         </Button>
+
+                                        <ListenNextButton
+                                            itemId={album.albumId}
+                                            type="album"
+                                            refreshKey={listenVersion}
+                                            onRequireAuth={() => setShowAuthModal(true)}
+                                        />
 
                                         {album.spotify_url && (
                                             <a

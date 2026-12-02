@@ -98,8 +98,8 @@ function seed(): FakeAdmin {
       { id: 3, recipient_id: OTHER, actor_id: "u3", entity_id: "r1" },
       { id: 4, recipient_id: OTHER, actor_id: "u3", entity_id: "r2" },
     ],
-    playlists: [{ playlist_id: "solo" }, { playlist_id: "shared" }, { playlist_id: "others" }],
-    playlist_items: [{ playlist_id: "solo" }, { playlist_id: "shared" }, { playlist_id: "others" }],
+    playlists: [{ playlist_id: "solo" }, { playlist_id: "shared" }, { playlist_id: "others" }, { playlist_id: "dupes" }],
+    playlist_items: [{ playlist_id: "solo" }, { playlist_id: "shared" }, { playlist_id: "others" }, { playlist_id: "dupes" }],
     playlist_songs: [{ playlist_id: "solo" }, { playlist_id: "shared" }],
     support_tickets: [{ id: "t1", user_id: ME }, { id: "t2", user_id: OTHER }, { id: "t3", user_id: null }],
     import_queue: [{ id: "q1", user_id: ME }, { id: "q2", user_id: OTHER }],
@@ -108,6 +108,8 @@ function seed(): FakeAdmin {
       { playlist_id: "shared", user_id: ME },
       { playlist_id: "shared", user_id: OTHER },
       { playlist_id: "others", user_id: OTHER },
+      { playlist_id: "dupes", user_id: ME },
+      { playlist_id: "dupes", user_id: ME },
     ],
   };
   db.files = {
@@ -160,6 +162,13 @@ describe("deleteUserData", () => {
       { playlist_id: "others", user_id: OTHER },
     ]);
     expect(db.files.playlists).toEqual([`${OTHER}/others.webp`]);
+  });
+
+  it("deletes a playlist when the only creator rows are the user's own, even if duplicated", async () => {
+    await deleteUserData(db as any, ME);
+
+    expect(ids(db, "playlists", "playlist_id")).not.toContain("dupes");
+    expect(db.tables.playlist_creators.some((r) => r.playlist_id === "dupes")).toBe(false);
   });
 
   it("removes support tickets and queued imports, which reference the user by foreign key", async () => {

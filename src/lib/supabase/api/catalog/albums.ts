@@ -1,6 +1,7 @@
 import { Album, AlbumDetails, SpotifyAlbum, SpotifyAlbumWithTracks, SpotifyTrack } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { normalizeReleaseDate } from "../utils/dates";
+import { clearFromListenNext } from "../listenNext";
 
 export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails | null> {
     try {
@@ -315,14 +316,14 @@ export async function addUpdateRatingAlbum(albumId: string, userId: string, rati
                 rating: rating
             })
 
-        const { data: updateListen, error: listenError } = await supabase
+        const { error: listenError } = await supabase
             .from("album_listens")
             .upsert({ album_id: albumId, user_id: userId, listen_date: isoString })
 
         if (listenError) throw listenError;
         if (addListen) throw addListen;
 
-        if (!updateListen) throw new Error("Failed to update listen time");
+        await clearFromListenNext(userId, albumId);
 
     } catch (error) {
         console.log(error);
