@@ -67,8 +67,8 @@ describe("usePagedList", () => {
     });
 
     it("shows a key that was already loaded instantly, without asking again", async () => {
-        const fetchPage = vi.fn(async (_offset: number, _limit: number) => [1]);
-        const { result, rerender } = renderHook(({ k }) => usePagedList((o, l) => fetchPage(o, l), k, 3), { initialProps: { k: "a" } });
+        const fetchPage = vi.fn(async () => [1]);
+        const { result, rerender } = renderHook(({ k }) => usePagedList(fetchPage, k, 3), { initialProps: { k: "a" } });
         await waitFor(() => expect(result.current.items).toEqual([1]));
         rerender({ k: "b" });
         await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
