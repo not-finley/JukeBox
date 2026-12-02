@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import RouteFallback from '@/components/shared/RouteFallback';
 import Bottombar from '@/components/shared/Bottombar'
 import LeftSidebar from '@/components/shared/LeftSidebar'
 import Topbar from '@/components/shared/Topbar'
@@ -31,7 +33,9 @@ const SignedInLayout = () => {
         {/* The Page Content */}
         <div className="flex-1">
           <section className="flex flex-col max-w-7xl mx-auto w-full p-4 md:p-8">
-            <Outlet />
+            <Suspense fallback={<RouteFallback />}>
+                <Outlet />
+            </Suspense>
             <div className="h-20" /> 
           </section>
         </div>
