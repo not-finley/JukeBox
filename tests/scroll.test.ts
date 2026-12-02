@@ -42,6 +42,15 @@ describe("AuthLayout scrolling box", () => {
     expect(section).toContain("overflow-y-auto");
   });
 
+  it("lets the page grow below xl, so the footer is not pinned to the screen on phones", () => {
+    const root = html.match(/<div class="([^"]*)"/)?.[1] ?? "";
+    expect(root).toContain("min-h-[100dvh]");
+    expect(root).toContain("xl:h-[100dvh]");
+    expect(root).not.toMatch(/(^|\s)h-\[100dvh\]/);
+    expect(section).not.toMatch(/(^|\s)overflow-y-auto/);
+    expect(section).toContain("xl:overflow-y-auto");
+  });
+
   it("centres with auto margins, not justify-center, so the top of a tall form stays reachable", () => {
     expect(section).not.toContain("justify-center");
     expect(section).not.toContain("items-center");

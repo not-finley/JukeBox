@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Music, ArrowLeft, Home, Search } from "lucide-react";
+import { useUserContext } from "@/lib/AuthContext";
 
 const NotFound = () => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useUserContext();
 
   return (
     <div className="common-container flex flex-col items-center justify-center min-h-[80vh] text-center px-4">
@@ -33,7 +35,7 @@ const NotFound = () => {
           className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-lg shadow-emerald-900/20"
         >
           <Home className="w-4 h-4" />
-          Back to Feed
+          {isAuthenticated ? "Back to Feed" : "Back to Home"}
         </Link>
 
         <Link

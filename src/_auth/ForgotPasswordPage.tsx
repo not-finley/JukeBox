@@ -40,7 +40,7 @@ export default function ForgotPasswordPage() {
 
     return (
         <form onSubmit={handleReset} className="sm:w-420 flex-center flex-col">
-            <img src="/assets/images/JBlogoSimple.svg" alt="Logo" />
+            <img src="/assets/images/JBlogoSimple.svg" alt="JukeBoxd" className="h-10 w-auto" />
             <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">Forgot your password?</h2>
             <p className="text-light-3 small-medium md:base-regular mb-4">
                 Enter your email and we'll send you a reset link.
