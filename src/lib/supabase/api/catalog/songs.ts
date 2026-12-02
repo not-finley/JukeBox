@@ -2,6 +2,7 @@ import { Song, SongDetails, SpotifySong } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { normalizeReleaseDate } from "../utils/dates";
 import { getProfileUrl } from "../users";
+import { clearFromListenNext } from "../listenNext";
 
 export async function getSongById(songId: string): Promise<Song | null> {
     try {
@@ -289,6 +290,8 @@ export async function addListenedSong(songId: string, userId: string) {
 
         if (addListen) throw addListen;
 
+        await clearFromListenNext(userId, songId);
+
     } catch (error) {
         console.log(error);
     }
@@ -307,6 +310,8 @@ export async function addListenedAlbum(albumId: string, userId: string) {
             });
 
         if (addListen) throw addListen;
+
+        await clearFromListenNext(userId, albumId);
 
     } catch (error) {
         console.log(error);
@@ -410,6 +415,8 @@ export async function addUpdateRatingSong(songId: string, userId: string, rating
         }
 
         if (addListen) throw addListen;
+
+        await clearFromListenNext(userId, songId);
 
     } catch (error) {
         console.log(error);

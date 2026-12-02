@@ -367,7 +367,8 @@ export async function getPlaylists(userId: string): Promise<Playlist[]> {
             })
         );
 
-        return results;
+        // The Listen next playlist (id = user id) goes first; the rest keep their newest-first order.
+        return results.sort((a, b) => Number(b.playlistId === userId) - Number(a.playlistId === userId));
     } catch (err) {
         console.error("Failed to fetch user playlists:", err);
         return [];                          
