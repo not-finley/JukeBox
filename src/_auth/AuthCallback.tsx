@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useUserContext } from "@/lib/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { takePostAuthRedirect } from "@/lib/auth/oauth";
+import { shouldShowWelcome } from "@/lib/onboarding";
 
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -42,7 +43,12 @@ const AuthCallback = () => {
         }
 
         await checkAuthUser();
-        navigate(takePostAuthRedirect(), { replace: true });
+        const nextPath = takePostAuthRedirect();
+        if (shouldShowWelcome({ id: session.user.id, createdAt: session.user.created_at })) {
+          navigate("/welcome", { replace: true, state: { next: nextPath } });
+          return;
+        }
+        navigate(nextPath, { replace: true });
       } catch (err) {
         console.error("[AuthCallback] Sign-in could not be completed:", err);
         navigate("/sign-in", { replace: true });
