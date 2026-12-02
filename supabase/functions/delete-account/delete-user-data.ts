@@ -63,6 +63,7 @@ export async function deleteUserData(admin: SupabaseClient, uid: string) {
       continue;
     }
     await run("playlist items", admin.from("playlist_items").delete().eq("playlist_id", playlistId));
+    await run("playlist songs (legacy)", admin.from("playlist_songs").delete().eq("playlist_id", playlistId));
     await run("playlist creators", admin.from("playlist_creators").delete().eq("playlist_id", playlistId));
     await run("playlist", admin.from("playlists").delete().eq("playlist_id", playlistId));
   }
@@ -76,5 +77,7 @@ export async function deleteUserData(admin: SupabaseClient, uid: string) {
     if (error) throw new Error(`playlist covers: ${error.message}`);
   }
 
+  await run("support tickets", admin.from("support_tickets").delete().eq("user_id", uid));
+  await run("import queue", admin.from("import_queue").delete().eq("user_id", uid));
   await run("profile", admin.from("users").delete().eq("user_id", uid));
 }

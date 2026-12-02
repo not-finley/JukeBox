@@ -31,9 +31,9 @@ class FakeAdmin {
     const has = (name: string, pred: (r: Row) => boolean) => (t[name] ?? []).some(pred);
     if (table === "reviewcomment" && gone.some((g) => has("reviewcomment", (r) => r.parent_id === g.comment_id && !gone.includes(r)))) return "comment still has replies";
     if (table === "reviews" && gone.some((g) => has("reviewlikes", (r) => r.review_id === g.review_id) || has("reviewcomment", (r) => r.review_id === g.review_id))) return "review still has likes/comments";
-    if (table === "playlists" && gone.some((g) => has("playlist_items", (r) => r.playlist_id === g.playlist_id) || has("playlist_creators", (r) => r.playlist_id === g.playlist_id))) return "playlist still referenced";
+    if (table === "playlists" && gone.some((g) => has("playlist_items", (r) => r.playlist_id === g.playlist_id) || has("playlist_songs", (r) => r.playlist_id === g.playlist_id) || has("playlist_creators", (r) => r.playlist_id === g.playlist_id))) return "playlist still referenced";
     if (table === "users") {
-      const owned = ["reviews", "reviewlikes", "reviewcomment", "song_listens", "album_listens", "song_rating", "album_rating", "playlist_creators"];
+      const owned = ["reviews", "reviewlikes", "reviewcomment", "song_listens", "album_listens", "song_rating", "album_rating", "playlist_creators", "support_tickets", "import_queue"];
       if (gone.some((g) => owned.some((o) => has(o, (r) => r.user_id === g.user_id)) || has("followers", (r) => r.follower_id === g.user_id || r.following_id === g.user_id) || has("notifications", (r) => r.recipient_id === g.user_id || r.actor_id === g.user_id))) return "user still referenced";
     }
     return null;
@@ -100,6 +100,9 @@ function seed(): FakeAdmin {
     ],
     playlists: [{ playlist_id: "solo" }, { playlist_id: "shared" }, { playlist_id: "others" }],
     playlist_items: [{ playlist_id: "solo" }, { playlist_id: "shared" }, { playlist_id: "others" }],
+    playlist_songs: [{ playlist_id: "solo" }, { playlist_id: "shared" }],
+    support_tickets: [{ id: "t1", user_id: ME }, { id: "t2", user_id: OTHER }, { id: "t3", user_id: null }],
+    import_queue: [{ id: "q1", user_id: ME }, { id: "q2", user_id: OTHER }],
     playlist_creators: [
       { playlist_id: "solo", user_id: ME },
       { playlist_id: "shared", user_id: ME },
@@ -157,6 +160,19 @@ describe("deleteUserData", () => {
       { playlist_id: "others", user_id: OTHER },
     ]);
     expect(db.files.playlists).toEqual([`${OTHER}/others.webp`]);
+  });
+
+  it("removes support tickets and queued imports, which reference the user by foreign key", async () => {
+    await deleteUserData(db as any, ME);
+
+    expect(ids(db, "support_tickets", "id")).toEqual(["t2", "t3"]);
+    expect(ids(db, "import_queue", "id")).toEqual(["q2"]);
+  });
+
+  it("removes legacy playlist_songs rows of deleted playlists only", async () => {
+    await deleteUserData(db as any, ME);
+
+    expect(db.tables.playlist_songs).toEqual([{ playlist_id: "shared" }]);
   });
 
   it("is safe to run again after success", async () => {
