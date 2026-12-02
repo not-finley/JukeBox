@@ -54,11 +54,11 @@ export async function deleteUserData(admin: SupabaseClient, uid: string) {
   await run("followers (following)", admin.from("followers").delete().eq("following_id", uid));
 
   // Playlists with other creators survive; only this user's creator row is removed.
-  const playlistIds = await column("select playlists", admin.from("playlist_creators").select("playlist_id").eq("user_id", uid), "playlist_id");
+  // A user can have several creator rows for one playlist (the table has no unique key), so visit each playlist once.
+  const playlistIds = [...new Set(await column("select playlists", admin.from("playlist_creators").select("playlist_id").eq("user_id", uid), "playlist_id"))];
   for (const playlistId of playlistIds) {
-    const { count, error } = await admin.from("playlist_creators").select("*", { count: "exact", head: true }).eq("playlist_id", playlistId);
-    if (error) throw new Error(`count creators: ${error.message}`);
-    if ((count ?? 0) > 1) {
+    const owners = await column("select playlist owners", admin.from("playlist_creators").select("user_id").eq("playlist_id", playlistId), "user_id");
+    if (owners.some((owner) => owner !== uid)) {
       await run("playlist creator", admin.from("playlist_creators").delete().eq("playlist_id", playlistId).eq("user_id", uid));
       continue;
     }

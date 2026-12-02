@@ -60,26 +60,46 @@ describe("isInListenNext", () => {
 
 describe("addToListenNext", () => {
   it("creates the list on first use, then appends to the end", async () => {
-    script({ playlists: [{ data: null }, {}], playlist_creators: [{}], playlist_items: [{ count: 3 }, {}] });
+    script({ playlists: [{ data: null }, {}], playlist_creators: [{ count: 0 }, {}], playlist_items: [{ count: 3 }, {}] });
 
     expect(await addToListenNext("u1", "song9", "song")).toEqual({ status: "added" });
 
-    expect(callsOf("playlists", "insert")[0].args[0]).toMatchObject({ playlist_id: "u1", name: "Listen next" });
-    expect(callsOf("playlist_creators", "upsert")[0].args[0]).toEqual({ playlist_id: "u1", user_id: "u1" });
+    expect(callsOf("playlists", "insert")[0].args[0]).toMatchObject({ playlist_id: "u1", name: "Listen next", cover_url: "/assets/icons/listen-next.svg" });
+    expect(callsOf("playlist_creators", "insert")[0].args[0]).toEqual({ playlist_id: "u1", user_id: "u1" });
     expect(callsOf("playlist_items", "insert")[0].args[0]).toEqual({ id: "song9", playlist_id: "u1", order: 3, type: "song", song_id: "song9" });
   });
 
   it("reuses an existing list instead of creating another", async () => {
-    script({ playlists: [{ data: { playlist_id: "u1" } }], playlist_creators: [{}], playlist_items: [{ count: 0 }, {}] });
+    script({ playlists: [{ data: { playlist_id: "u1", cover_url: "/assets/icons/listen-next.svg" } }], playlist_creators: [{ count: 1 }], playlist_items: [{ count: 0 }, {}] });
 
     await addToListenNext("u1", "album1", "album");
 
     expect(callsOf("playlists", "insert")).toHaveLength(0);
+    expect(callsOf("playlists", "update")).toHaveLength(0);
     expect(callsOf("playlist_items", "insert")[0].args[0]).toMatchObject({ album_id: "album1", type: "album", order: 0 });
   });
 
+  it("does not add another creator row on later adds (the table has no unique key)", async () => {
+    script({ playlists: [{ data: { playlist_id: "u1", cover_url: "/assets/icons/listen-next.svg" } }], playlist_creators: [{ count: 1 }], playlist_items: [{ count: 1 }, {}] });
+
+    await addToListenNext("u1", "song2", "song");
+
+    expect(callsOf("playlist_creators", "insert")).toHaveLength(0);
+    expect(callsOf("playlist_creators", "upsert")).toHaveLength(0);
+  });
+
+  it("gives a list created with the old placeholder cover the dedicated one, but keeps a custom cover", async () => {
+    script({ playlists: [{ data: { playlist_id: "u1", cover_url: "/assets/icons/music-placeholder.png" } }, {}], playlist_creators: [{ count: 1 }], playlist_items: [{ count: 0 }, {}] });
+    await addToListenNext("u1", "song1", "song");
+    expect(callsOf("playlists", "update")[0].args[0]).toEqual({ cover_url: "/assets/icons/listen-next.svg" });
+
+    script({ playlists: [{ data: { playlist_id: "u1", cover_url: "https://example.com/mine.webp" } }], playlist_creators: [{ count: 1 }], playlist_items: [{ count: 0 }, {}] });
+    await addToListenNext("u1", "song1", "song");
+    expect(callsOf("playlists", "update")).toHaveLength(0);
+  });
+
   it("says so when the item is already in the list", async () => {
-    script({ playlists: [{ data: { playlist_id: "u1" } }], playlist_creators: [{}], playlist_items: [{ count: 1 }, { error: { code: "23505" } }] });
+    script({ playlists: [{ data: { playlist_id: "u1", cover_url: "/assets/icons/listen-next.svg" } }], playlist_creators: [{ count: 1 }], playlist_items: [{ count: 1 }, { error: { code: "23505" } }] });
 
     expect(await addToListenNext("u1", "song1", "song")).toEqual({ status: "exists" });
   });

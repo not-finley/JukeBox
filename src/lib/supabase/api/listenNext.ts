@@ -5,7 +5,8 @@ export type ListenNextType = "song" | "album";
 
 const LISTEN_NEXT_NAME = "Listen next";
 const LISTEN_NEXT_DESCRIPTION = "Songs and albums to listen to next.";
-const COVER_PLACEHOLDER = "/assets/icons/music-placeholder.png";
+const LISTEN_NEXT_COVER = "/assets/icons/listen-next.svg";
+const OLD_COVER_PLACEHOLDER = "/assets/icons/music-placeholder.png";
 
 // One list per user: the playlist id is the user's id, so no lookup is needed and a second one can never be created.
 export const listenNextPlaylistId = (userId: string) => userId;
@@ -15,7 +16,7 @@ async function ensureListenNextPlaylist(userId: string) {
 
     const { data: existing, error: lookupError } = await supabase
         .from("playlists")
-        .select("playlist_id")
+        .select("playlist_id, cover_url")
         .eq("playlist_id", playlistId)
         .maybeSingle();
     if (lookupError) throw lookupError;
@@ -26,16 +27,27 @@ async function ensureListenNextPlaylist(userId: string) {
             name: LISTEN_NEXT_NAME,
             description: LISTEN_NEXT_DESCRIPTION,
             created_at: new Date().toISOString(),
-            cover_url: COVER_PLACEHOLDER,
+            cover_url: LISTEN_NEXT_COVER,
         });
         if (createError && createError.code !== "23505") throw createError;
+    } else if (!existing.cover_url || existing.cover_url === OLD_COVER_PLACEHOLDER) {
+        // Lists created before the dedicated cover existed. A cover the user chose themselves is left alone.
+        const { error: coverError } = await supabase.from("playlists").update({ cover_url: LISTEN_NEXT_COVER }).eq("playlist_id", playlistId);
+        if (coverError) console.error("Failed to set the Listen next cover:", coverError);
     }
 
-    // Also covers a playlist whose creator row is missing (for example after a partial failure).
-    const { error: creatorError } = await supabase
+    // playlist_creators has no unique key, so an upsert would add a duplicate row on every call. Insert only when missing.
+    const { count: creatorRows, error: creatorLookupError } = await supabase
         .from("playlist_creators")
-        .upsert({ playlist_id: playlistId, user_id: userId }, { ignoreDuplicates: true });
-    if (creatorError && creatorError.code !== "23505") throw creatorError;
+        .select("*", { count: "exact", head: true })
+        .eq("playlist_id", playlistId)
+        .eq("user_id", userId);
+    if (creatorLookupError) throw creatorLookupError;
+
+    if (!creatorRows) {
+        const { error: creatorError } = await supabase.from("playlist_creators").insert({ playlist_id: playlistId, user_id: userId });
+        if (creatorError && creatorError.code !== "23505") throw creatorError;
+    }
 
     return playlistId;
 }

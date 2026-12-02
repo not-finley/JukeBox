@@ -95,7 +95,7 @@ export const getPlaylistById = async (playlistId: string): Promise<Playlist | nu
             description: data.description ?? undefined,
             createdAt: data.created_at ?? "",
             coverUrl: data.cover_url ?? "",
-            creators: resolvedCreators,
+            creators: resolvedCreators.filter((c, i, all) => all.findIndex((other) => other.accountId === c.accountId) === i),
             items: mappedItems,
             songCount,
             albumCount,
