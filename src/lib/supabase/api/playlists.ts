@@ -92,9 +92,9 @@ export const getPlaylistById = async (playlistId: string): Promise<Playlist | nu
         return {
             playlistId: data.playlist_id,
             name: data.name,
-            description: data.description,
-            createdAt: data.created_at,
-            coverUrl: data.cover_url,
+            description: data.description ?? undefined,
+            createdAt: data.created_at ?? "",
+            coverUrl: data.cover_url ?? "",
             creators: resolvedCreators,
             items: mappedItems,
             songCount,
@@ -144,7 +144,7 @@ export const getAlbumTracks = async (albumId: string) => {
             title: s.title,
             artist: s.artists,
             isrc: s.isrc,
-            album_cover_url: s.album[0]?.album_cover_url,
+            album_cover_url: s.album?.album_cover_url,
             preview_url: previewMap.get(s.song_id) || null
         }));
     } catch (error) {
@@ -453,24 +453,6 @@ export async function updatePlaylistMetadata(
     return data;
 }
 
-export async function addSongToPlaylist(playlistId: string, songId: string, index: number) {
-    const { error } = await supabase
-        .from('playlist_items')
-        .insert({
-            playlist_id: playlistId,
-            song_id: songId,
-            order: index
-        });
-
-    if (error) {
-        // Handle unique constraint if the song is already in the playlist
-        if (error.code === '23505') return { success: true, message: 'Already in playlist' };
-        throw error;
-    }
-
-    return { success: true };
-}
-
 export async function updatePlaylistCover(
     userId: string, 
     playlistId: string, 
@@ -504,22 +486,6 @@ export async function updatePlaylistCover(
     if (dbError) throw dbError;
 
     return publicUrl;
-}
-
-export async function updateSongsOrder(playlistId: string, orderedSongIds: {songId:any, id: any}[]) {
-    // We update each song-playlist link with its new index
-    const updates = orderedSongIds.map((songId, id, index) => ({
-        id: id,
-        playlist_id: playlistId,
-        song_id: songId,
-        order: index
-    }));
-
-    const { error } = await supabase
-        .from('playlist_items')
-        .upsert(updates, { onConflict: 'playlist_id, song_id' });
-
-    if (error) throw error;
 }
 
 export async function updateItemsOrder(playlistId: string, orderedItems: any[]) {

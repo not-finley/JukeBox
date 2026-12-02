@@ -149,6 +149,7 @@ export async function getFollowerSuggestions(userId: string) {
     const profilesWithAvatars = (profiles || []).map((a) => ({
         ...a,
         id: a.user_id,
+        name: a.name ?? "",
         avatar_url: avatarMap[a.user_id] || "/assets/default-avatar.png",
     }));
 
