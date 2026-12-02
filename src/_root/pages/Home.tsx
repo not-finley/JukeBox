@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FeedCard } from "@/components/FeedCard";
-import { ChevronDown, Library, Search, TrendingUp } from "lucide-react";
+import { ChevronDown, TrendingUp } from "lucide-react";
 import {
   FeedLoadMoreSkeleton,
   FollowerColumnSkeleton,
@@ -10,9 +10,12 @@ import {
 } from "@/components/shared/PageSkeletons";
 import { Activity, AlbumActivity, ISearchUser, SongActivity } from "@/types";
 import { useUserContext } from "@/lib/AuthContext";
+import { useToast } from "@/hooks/use-toast";
+import { suggestionNote } from "@/lib/suggestions";
 import {
   addFollow,
   getFollowerSuggestions,
+  getSuggestedPeople,
   aggregateFeedActivities,
   fetchFollowFeedRpcBatch,
   fetchFollowedActivitiesLegacyPage,
@@ -30,6 +33,7 @@ const followerCacheKey = (accountId: string) => `follower_suggestions_${accountI
 const Home = () => {
   const navigate = useNavigate();
   const { user } = useUserContext();
+  const { toast } = useToast();
   const [activityFeed, setActivityFeed] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -42,7 +46,13 @@ const Home = () => {
   const [trendingAlbums, setTrendingAlbums] = useState<AlbumActivity[]>([]);
   const [trendingSongs, setTrendingSongs] = useState<SongActivity[]>([]);
   const [trendingLoading, setTrendingLoading] = useState(true);
-  const [trendingOpen, setTrendingOpen] = useState(false);
+  // null = automatic: open while the feed is quiet (the feed has nothing to show, so trending fills the page), closed otherwise.
+  const [trendingManual, setTrendingManual] = useState<boolean | null>(null);
+  const trendingFetchedRef = useRef(false);
+
+  const quiet = !loading && !feedError && activityFeed.length === 0;
+  const trendingOpen = trendingManual ?? quiet;
+  const followingCount = user?.followingCount ?? 0;
 
   const offsetRef = useRef(0);
   const rpcCursorRef = useRef<{ ts: string; key: string } | null>(null);
@@ -57,18 +67,18 @@ const Home = () => {
 
   const handleFollow = async (userId: string) => {
     if (!user?.accountId) return;
-    try {
-      await addFollow(userId, user.accountId);
-      setFollowerSuggestions((prev) => {
-        const updated = prev.filter((u) => u.id !== userId);
-        if (user.accountId) {
-          localStorage.setItem(followerCacheKey(user.accountId), JSON.stringify(updated));
-        }
-        return updated;
-      });
-    } catch (err) {
-      console.error("Error following:", err);
+    const followed = await addFollow(userId, user.accountId);
+    if (!followed) {
+      toast({ title: "Couldn't follow", description: "Please try again.", variant: "destructive" });
+      return;
     }
+    setFollowerSuggestions((prev) => {
+      const updated = prev.filter((u) => u.id !== userId);
+      if (user.accountId) {
+        localStorage.setItem(followerCacheKey(user.accountId), JSON.stringify(updated));
+      }
+      return updated;
+    });
   };
 
   const fetchFeed = useCallback(
@@ -158,6 +168,12 @@ const Home = () => {
     }
 
     getFollowerSuggestions(user.accountId)
+      .then(async (mutual): Promise<ISearchUser[]> => {
+        if (mutual.length > 0) return mutual;
+        // Following nobody means no mutual follows to go on, so suggest recently active people instead.
+        const people = await getSuggestedPeople(user.accountId, []);
+        return people.map((p) => ({ id: p.userId, username: p.username, name: p.name, avatar_url: p.avatarUrl, reason: p.reason }));
+      })
       .then((s) => {
         setFollowerSuggestions(s);
         localStorage.setItem(cacheKey, JSON.stringify(s));
@@ -169,24 +185,19 @@ const Home = () => {
       .finally(() => setLoadingFollowerSuggestions(false));
   }, [user?.accountId]);
 
+  // Trending starts collapsed, so fetch it only once it is shown (opened, or the feed is quiet), not on every visit.
   useEffect(() => {
-    let cancelled = false;
+    if (!trendingOpen || trendingFetchedRef.current) return;
+    trendingFetchedRef.current = true;
     setTrendingLoading(true);
     Promise.all([getTrendingAlbums(6), getTrendingSongs(6)])
       .then(([albums, songs]) => {
-        if (!cancelled) {
-          setTrendingAlbums(albums);
-          setTrendingSongs(songs);
-        }
+        setTrendingAlbums(albums);
+        setTrendingSongs(songs);
       })
       .catch((e) => console.error("Trending load failed:", e))
-      .finally(() => {
-        if (!cancelled) setTrendingLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+      .finally(() => setTrendingLoading(false));
+  }, [trendingOpen]);
 
   useEffect(() => {
     offsetRef.current = 0;
@@ -257,36 +268,17 @@ const Home = () => {
     );
   }
 
-  if (activityFeed.length === 0) {
-    return (
-      <div className="common-container flex flex-col items-center justify-center text-center text-gray-300 min-h-[80vh]">
-        <img
-          src="/assets/icons/empty-state.svg"
-          alt="Empty feed"
-          className="w-32 h-32 mb-4 opacity-70"
-        />
-        <p className="text-lg font-semibold mb-2">Your feed is quiet...</p>
-        <p className="text-gray-400 mb-6">Follow users to see their music activity.</p>
-        <Link
-          to="/search"
-          className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full font-medium transition"
-        >
-          Discover People
-        </Link>
-      </div>
-    );
-  }
-
-  const trendingBlock = (
+  // Rendered twice (phone drawer and desktop column), so the element ids need a suffix to stay unique.
+  const trendingBlock = (suffix: string) => (
     <div className="rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden">
       <div className="flex items-center gap-2 p-4 pb-3">
         <button
           type="button"
-          onClick={() => setTrendingOpen((o) => !o)}
+          onClick={() => setTrendingManual(!trendingOpen)}
           className="flex flex-1 min-w-0 items-center gap-2 text-left rounded-lg -m-1 p-1 hover:bg-gray-800/60 transition-colors"
           aria-expanded={trendingOpen}
-          aria-controls="home-trending-panel"
-          id="home-trending-toggle"
+          aria-controls={`home-trending-panel-${suffix}`}
+          id={`home-trending-toggle-${suffix}`}
         >
           <ChevronDown
             className={`h-5 w-5 shrink-0 text-gray-400 transition-transform duration-200 ${
@@ -305,7 +297,7 @@ const Home = () => {
         </Link>
       </div>
       {trendingOpen && (
-        <div className="px-4 pb-4" id="home-trending-panel" role="region" aria-labelledby="home-trending-toggle">
+        <div className="px-4 pb-4" id={`home-trending-panel-${suffix}`} role="region" aria-labelledby={`home-trending-toggle-${suffix}`}>
           {trendingLoading ? (
             <HomeTrendingPanelSkeleton />
           ) : (
@@ -324,6 +316,8 @@ const Home = () => {
                           <img
                             src={a.albumCoverUrl || "/assets/icons/empty-state.svg"}
                             alt={a.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -349,6 +343,8 @@ const Home = () => {
                           <img
                             src={s.albumCoverUrl || "/assets/icons/empty-state.svg"}
                             alt={s.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -376,37 +372,43 @@ const Home = () => {
       <div className="w-full">
         
         {/* Welcome Section */}
-        <div className="w-full max-w-2xl px-2 sm:px-4 mb-4 sm:mb-6">
+        <div className="w-full max-w-2xl mx-auto px-2 sm:px-0 mb-4 sm:mb-6">
           <h1 className="text-xl sm:text-2xl font-semibold text-white mb-1">
             Welcome back, {user?.name?.split(" ")[0] || "there"}
           </h1>
-          <p className="text-gray-400 text-xs sm:text-sm mb-3 sm:mb-4">
-            See what your friends have been up to lately.
+          <p className="text-gray-400 text-xs sm:text-sm">
+            {quiet ? "Let's get your feed going." : "See what your friends have been up to lately."}
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/library"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/80 text-gray-200 text-xs sm:text-sm hover:bg-gray-700 border border-gray-700 transition"
-            >
-              <Library className="w-3.5 h-3.5 text-emerald-400" />
-              Library
-            </Link>
-            <Link
-              to="/search"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/80 text-gray-200 text-xs sm:text-sm hover:bg-gray-700 border border-gray-700 transition"
-            >
-              <Search className="w-3.5 h-3.5 text-emerald-400" />
-              Search
-            </Link>
-            <Link
-              to="/trending"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-800/80 text-gray-200 text-xs sm:text-sm hover:bg-gray-700 border border-gray-700 transition"
-            >
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-              Trending
-            </Link>
-          </div>
         </div>
+
+        {quiet && (
+          <div className="w-full max-w-2xl mx-auto px-2 sm:px-0 mb-6">
+            <div className="rounded-xl border border-gray-800 bg-gray-900/40 p-5 sm:p-6 text-center">
+              <p className="text-base sm:text-lg font-semibold text-white mb-1">
+                {followingCount > 0 ? "Nothing new from the people you follow" : "Follow a few people to fill your feed"}
+              </p>
+              <p className="text-sm text-gray-400 mb-5">
+                {followingCount > 0
+                  ? "Follow a few more people, or see what is trending."
+                  : "Their listens, ratings and reviews will show up here."}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link
+                  to="/welcome"
+                  className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-colors"
+                >
+                  Pick your favorite albums
+                </Link>
+                <Link
+                  to="/search"
+                  className="px-4 h-9 inline-flex items-center rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider border border-white/10 transition-colors"
+                >
+                  Find people
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
 
         {feedError && (
           <div className="max-w-2xl mx-auto mb-4 rounded-xl border border-amber-700/50 bg-amber-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -422,8 +424,8 @@ const Home = () => {
         )}
 
         {/* MOBILE OPTIMIZATION: Collapsible Widget Drawer for Mobile View */}
-        <div className="flex max-w-2xl xl:hidden mb-6 px-2 sm:px-4 flex-col gap-3">
-          <details className="group rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden">
+        <div className="flex w-full max-w-2xl mx-auto xl:hidden mb-6 px-2 sm:px-0 flex-col gap-3">
+          <details open={quiet || undefined} className="group rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden">
             <summary className="flex items-center justify-between p-3.5 text-sm font-medium text-gray-300 cursor-pointer select-none hover:bg-gray-800/50">
               <span className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />
@@ -436,11 +438,12 @@ const Home = () => {
                 suggestions={followerSuggestions}
                 loading={loadingFollowerSuggestions}
                 onFollow={handleFollow}
+                dismissible={!quiet}
               />
               {suggestionsError && (
                 <p className="text-xs text-gray-500">Could not load suggestions.</p>
               )}
-              {trendingBlock}
+              {trendingBlock("mobile")}
             </div>
           </details>
         </div>
@@ -462,7 +465,7 @@ const Home = () => {
 
           <div ref={sentinelRef} className="h-24 flex justify-center items-center">
             {loadingMore && <FeedLoadMoreSkeleton />}
-            {!hasMore && <p className="text-gray-500 text-xs sm:text-sm mt-2">No more activity</p>}
+            {!hasMore && !quiet && <p className="text-gray-500 text-xs sm:text-sm mt-2">No more activity</p>}
           </div>
         </div>
       </div>
@@ -470,7 +473,7 @@ const Home = () => {
       {/* Desktop Sidebar */}
       <div className="hidden xl:flex flex-col gap-6 sticky top-6 h-fit">
         <div className="p-4 rounded-xl border border-gray-800 bg-gray-900/40">
-          <h2 className="text-lg font-semibold mb-3">People you may know</h2>
+          <h2 className="text-lg font-semibold mb-3">People to follow</h2>
           <div className="flex flex-col gap-4">
             {loadingFollowerSuggestions && <FollowerColumnSkeleton />}
             {suggestionsError && <p className="text-sm text-gray-500">Could not load suggestions.</p>}
@@ -483,7 +486,12 @@ const Home = () => {
                   <img
                     src={u.avatar_url || "/assets/icons/profile-placeholder.svg"}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     className="w-10 h-10 rounded-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = "/assets/icons/profile-placeholder.svg";
+                    }}
                   />
                 </Link>
                 <div className="flex-1 min-w-0">
@@ -492,7 +500,7 @@ const Home = () => {
                       {u.username}
                     </p>
                   </Link>
-                  <p className="text-gray-500 text-xs">{u.mutual_count ?? 0} mutual follows</p>
+                  {suggestionNote(u) && <p className="text-gray-500 text-xs truncate">{suggestionNote(u)}</p>}
                 </div>
                 <button
                   type="button"
@@ -506,7 +514,7 @@ const Home = () => {
           </div>
         </div>
 
-        {trendingBlock}
+        {trendingBlock("desktop")}
       </div>
     </div>
   </div>
