@@ -9,33 +9,39 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favion-16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#000000">
+    <!-- Sets the theme before first paint so there is no flash. Keep in step with src/lib/theme.ts (a test checks they agree). -->
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem("jukebox_theme");
+          if (pref !== "light" && pref !== "dark" && pref !== "system") pref = "dark";
+          var dark = pref === "dark" || (pref === "system" && !window.matchMedia("(prefers-color-scheme: light)").matches);
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#000000" : "#f4f4f5");
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Primary SEO Meta Tags -->
-    <title>JukeBoxd – Discover, Track & Share Music You Love</title>
-    <meta name="title" content="JukeBoxd – Discover, Track & Share Music You Love" />
-    <meta
-      name="description"
-      content="JukeBoxd helps you discover music, track albums, create lists, rate records, and explore what others are listening to. Your personal music diary and recommendation hub."
-    />
+    <title>JukeBoxd – Music has a memory. Catalog yours.</title>
+    <meta name="title" content="JukeBoxd – Music has a memory. Catalog yours." />
+    <meta name="description" content="JukeBoxd is a music diary. Log albums and songs, rate and review them, build playlists, and see what your friends are listening to." />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="JukeBoxd – Discover, Track & Share Music You Love" />
-    <meta
-      property="og:description"
-      content="Discover new music, track and rate albums, build lists, and share what you're listening to with friends."
-    />
-    <meta property="og:image" content="/assets/images/jukeboxd-preview.png" />
+    <meta property="og:title" content="JukeBoxd – Music has a memory. Catalog yours." />
+    <meta property="og:description" content="JukeBoxd is a music diary. Log albums and songs, rate and review them, build playlists, and see what your friends are listening to." />
+    <meta property="og:image" content="https://jukeboxd.ca/assets/images/jukeboxd-preview.png" />
+    <meta property="og:image:alt" content="JukeBoxd: a music diary for logging, rating and reviewing albums" />
+    <meta property="og:site_name" content="JukeBoxd" />
     <meta property="og:url" content="https://jukeboxd.ca" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content="JukeBoxd – Your Personal Music Diary" />
-    <meta
-      property="twitter:description"
-      content="Explore albums, build your music library, and connect with other listeners."
-    />
-    <meta property="twitter:image" content="/assets/images/jukeboxd-preview.png" />
+    <meta property="twitter:title" content="JukeBoxd – Music has a memory. Catalog yours." />
+    <meta property="twitter:description" content="JukeBoxd is a music diary. Log albums and songs, rate and review them, build playlists, and see what your friends are listening to." />
+    <meta property="twitter:image" content="https://jukeboxd.ca/assets/images/jukeboxd-preview.png" />
 
     <!-- Sitemap and Canonical URL -->
     <link rel="canonical" href="https://jukeboxd.ca" />
@@ -53,7 +59,7 @@
         "@type": "WebApplication",
         "name": "JukeBoxd",
         "url": "https://jukeboxd.ca",
-        "description": "Discover, track, and share music you love. Rate albums, build lists, and explore other listeners’ collections.",
+        "description": "JukeBoxd is a music diary. Log albums and songs, rate and review them, build playlists, and see what your friends are listening to.",
         "applicationCategory": "Music",
         "operatingSystem": "All",
         "creator": {

@@ -18,8 +18,10 @@ import { useSignInAccount } from "@/lib/react-query/queriesAndMutations";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import OAuthButtons from "@/components/shared/OAuthButtons";
+import { friendlyAuthError } from "@/lib/auth/errors";
 
 
+import Logo from "@/components/shared/Logo";
 const SigninForm = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -41,7 +43,6 @@ const SigninForm = () => {
   async function onSubmit(values: z.infer<typeof SigninValidation>) {
     try {
       const session = await signInAccount(values);
-      console.log("Signed in session:", session);
 
       if (session) {
         form.reset();
@@ -53,7 +54,7 @@ const SigninForm = () => {
       console.error("Sign in error:", error);
       toast({
         title: "Sign in failed",
-        description: (error instanceof Error && error.message) || "Something went wrong",
+        description: friendlyAuthError(error),
       });
     }
   }
@@ -61,7 +62,7 @@ const SigninForm = () => {
   return (
     <Form {...form}>
       <div className="sm:w-420 flex-center flex-col">
-        <img src="/assets/images/JBlogoSimple.svg" alt="Logo" />
+        <Logo className="h-10 w-auto" />
 
         <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">Log in to your account</h2>
         <p className="text-light-3 small-medium md:base-regular">
@@ -74,7 +75,7 @@ const SigninForm = () => {
 
         <div className="flex items-center gap-3 w-full mt-6">
           <div className="h-px flex-1 bg-gray-800" />
-          <span className="text-xs uppercase text-gray-500">or use email</span>
+          <span className="text-xs uppercase text-gray-400">or use email</span>
           <div className="h-px flex-1 bg-gray-800" />
         </div>
 
@@ -86,7 +87,7 @@ const SigninForm = () => {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" className="shad-input" {...field} />
+                  <Input type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} className="shad-input" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -102,6 +103,7 @@ const SigninForm = () => {
                   <FormControl>
                     <Input
                       type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
                       className="shad-input pr-10"
                       {...field}
                     />
@@ -109,12 +111,18 @@ const SigninForm = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                     className="absolute right-2 top-1/2 -translate-y-1/2 text-light-3 hover:text-light-1"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
                 <FormMessage />
+                <div className="text-right">
+                  <Link to="/forgot-password" className="text-xs text-accent-400 underline hover:text-accent-300">
+                    Forgot password?
+                  </Link>
+                </div>
               </FormItem>
             )}
           />
@@ -131,18 +139,9 @@ const SigninForm = () => {
             Don't have an account? 
             <Link
               to="/sign-up"
-              className="text-emerald-500 text-small-semibold ml-1 underline hover:text-emerald-400"
+              className="text-accent-500 text-small-semibold ml-1 underline hover:text-accent-400"
             >
               Sign up
-            </Link>
-          </p>
-          <p className="text-small-regular text-light-2 text-center -mt-2">
-            Forgot your password? 
-            <Link
-              to="/forgot-password"
-              className="text-emerald-500 text-small-semibold ml-1 underline hover:text-emerald-400"
-            >
-              Forgot password
             </Link>
           </p>
         </form>

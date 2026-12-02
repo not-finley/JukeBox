@@ -99,7 +99,7 @@ const PlaylistModal = ({ isOpen, onClose, itemId, type }: PlaylistModalProps) =>
                                 </div>
 
                                 <div className="flex-1 min-w-0">
-                                    <p className="font-bold text-gray-100 truncate group-hover:text-emerald-400 transition-colors">
+                                    <p className="font-bold text-gray-100 truncate group-hover:text-accent-400 transition-colors">
                                         {playlist.name}
                                     </p>
                                     <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">
@@ -116,7 +116,7 @@ const PlaylistModal = ({ isOpen, onClose, itemId, type }: PlaylistModalProps) =>
                                 </div>
 
                                 <div className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 group-hover:bg-emerald-500/20 transition-colors">
-                                    <Plus size={18} className="text-gray-400 group-hover:text-emerald-500" />
+                                    <Plus size={18} className="text-gray-400 group-hover:text-accent-500" />
                                 </div>
                             </button>
                         ))

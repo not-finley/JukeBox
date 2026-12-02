@@ -1,6 +1,7 @@
 import { Activity } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileUrl } from "./users";
+import { parseTimestamp } from "./utils/format";
 
 export type FollowFeedCursor = { ts: string; key: string };
 
@@ -405,7 +406,7 @@ export async function fetchFollowedActivitiesLegacyPage(
         });
     }
 
-    activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    activities.sort((a, b) => parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime());
 
     const aggregatedActivities = combineAndAggregate(activities);
 
@@ -432,14 +433,14 @@ export function aggregateFeedActivities(activities: Activity[]): Activity[] {
 }
 
 function maxEventTimeMs(acts: Activity[]): number {
-    return Math.max(...acts.map((x) => new Date(x.date).getTime()));
+    return Math.max(...acts.map((x) => parseTimestamp(x.date).getTime()));
 }
 
 function combineAndAggregate(activities: Activity[]): Activity[] {
     if (!activities.length) return [];
 
     const sorted = [...activities].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        (a, b) => parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime()
     );
 
     /** One juke per (user, album): all actions on that album merge regardless of time gaps. */
@@ -460,7 +461,7 @@ function combineAndAggregate(activities: Activity[]): Activity[] {
 
     for (const rawGroup of groups.values()) {
         const group = [...rawGroup].sort(
-            (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+            (a, b) => parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime()
         );
 
         const mergedByTarget = new Map<string, Activity>();
@@ -473,7 +474,7 @@ function combineAndAggregate(activities: Activity[]): Activity[] {
                 const existing = mergedByTarget.get(key)!;
                 if (act.rating) existing.rating = act.rating;
                 if (act.text) existing.text = act.text;
-                if (new Date(act.date) > new Date(existing.date)) {
+                if (parseTimestamp(act.date) > parseTimestamp(existing.date)) {
                     existing.date = act.date;
                 }
                 if (act.type === "review" || act.type === "rating") {
@@ -483,7 +484,7 @@ function combineAndAggregate(activities: Activity[]): Activity[] {
         });
 
         const uniqueActivitiesInGroup = Array.from(mergedByTarget.values()).sort(
-            (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+            (a, b) => parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime()
         );
 
         if (uniqueActivitiesInGroup.length === 1) {
@@ -530,7 +531,7 @@ function combineAndAggregate(activities: Activity[]): Activity[] {
         }
     }
 
-    return newFeed.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return newFeed.sort((a, b) => parseTimestamp(b.date).getTime() - parseTimestamp(a.date).getTime());
 }
 
 /** @deprecated Use fetchFollowFeedRpcBatch + aggregateFeedActivities or fetchFollowedActivitiesLegacyPage */

@@ -69,24 +69,23 @@ export function FeedCardSkeleton() {
 }
 
 export function HomeFeedSkeleton() {
+  // Mirrors the real Home layout (container padding, column alignment, card spacing) so nothing jumps when the feed arrives.
   return (
-    <div className="common-container w-full px-0 sm:px-8 lg:px-16 py-6">
-      <div className="grid grid-cols-1 xl:grid-cols-[2fr_1fr] gap-10 w-full max-w-7xl mx-auto">
-        <div className="w-full max-w-2xl px-4 space-y-6">
-          <Skeleton className="h-8 w-56 max-w-full" />
-          <Skeleton className="h-4 w-72 max-w-full" />
-          <div className="flex flex-wrap gap-2">
-            <Skeleton className="h-10 w-24 rounded-lg" />
-            <Skeleton className="h-10 w-24 rounded-lg" />
-            <Skeleton className="h-10 w-28 rounded-lg" />
+    <div className="w-full px-0 lg:px-16 py-4 sm:py-6 pb-24">
+      <div className="grid grid-cols-1 xl:grid-cols-[2fr_1fr] gap-6 lg:gap-10 w-full max-w-7xl mx-auto">
+        <div className="w-full">
+          <div className="w-full max-w-2xl mx-auto px-2 sm:px-0 mb-4 sm:mb-6 space-y-2">
+            <Skeleton className="h-7 w-56 max-w-full" />
+            <Skeleton className="h-4 w-72 max-w-full" />
           </div>
-          
-          {/* Render individual matched card skeletons */}
-          {Array.from({ length: 4 }).map((_, i) => (
-            <FeedCardSkeleton key={i} />
-          ))}
+
+          <div className="flex flex-col gap-2 w-full max-w-2xl mx-auto px-2 sm:px-0">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <FeedCardSkeleton key={i} />
+            ))}
+          </div>
         </div>
-        
+
         <div className="hidden xl:flex flex-col gap-4 sticky top-6 h-fit">
           <Skeleton className="h-72 w-full rounded-xl border border-gray-800/80" />
         </div>

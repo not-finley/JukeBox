@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
-import { Headphones, Music, Users, ArrowUpRight } from "lucide-react";
+import { ArrowRight, Headphones, Music, Users } from "lucide-react";
 
 const About = () => {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-16 md:py-24 text-zinc-100">
+    <div className="max-w-5xl mx-auto px-6 py-16 md:py-24 text-zinc-100">
       {/* Hero Section */}
-      <section className="mb-20 md:mb-28">
-        <p className="text-xs uppercase tracking-widest text-emerald-400 font-mono mb-4">
-          About Jukeboxd
+      <section className="mb-20 md:mb-28 grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+        <p className="text-xs uppercase tracking-widest text-accent-400 font-mono mb-4">
+          Your music diary
         </p>
         <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-6 text-white leading-tight">
           Music has a memory. <br />
@@ -17,21 +18,31 @@ const About = () => {
           Jukeboxd is a music journal. Track albums, log listens, rate songs, and share your music with friends.
         </p>
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <Link
             to="/sign-up"
-            className="px-6 py-3 rounded-md bg-zinc-100 text-zinc-950 font-medium hover:bg-white transition-colors text-sm"
+            className="px-6 py-3 rounded-md bg-emerald-500 text-on-accent font-semibold hover:bg-emerald-400 transition-colors text-sm text-center"
           >
-            Start Logging Free
+            Start logging free
           </Link>
           <Link
             to="/trending"
-            className="px-6 py-3 rounded-md border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-colors text-sm flex items-center gap-1.5"
+            className="px-6 py-3 rounded-md border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white transition-colors text-sm flex items-center justify-center gap-1.5"
           >
-            Explore Community
-            <ArrowUpRight size={16} className="text-zinc-500" />
+            Explore the community
+            <ArrowRight size={16} className="text-zinc-400" />
           </Link>
         </div>
+        </div>
+
+        <img
+          src="/assets/images/collage-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          width={557}
+          height={720}
+          className="hidden lg:block w-full h-auto rounded-2xl border border-white/10"
+        />
       </section>
 
       {/* Founder / Vision Section */}
@@ -50,7 +61,7 @@ const About = () => {
             <blockquote className="border-l-2 border-emerald-500/80 pl-6 py-1 text-lg text-zinc-200 italic font-normal leading-relaxed">
               “I wanted a clean, focused alternative specifically built for music listening history, without social clutter or engagement bait.”
             </blockquote>
-            <p className="mt-4 pl-6 text-xs text-zinc-500 font-mono">
+            <p className="mt-4 pl-6 text-xs text-zinc-400 font-mono">
               Finley — Creator & Developer
             </p>
           </div>
@@ -59,7 +70,7 @@ const About = () => {
 
       {/* Core Capabilities */}
       <section className="border-t border-zinc-800/80 pt-16 mb-20 md:mb-28">
-        <h3 className="text-xs uppercase tracking-widest text-zinc-500 font-mono mb-10">
+        <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-mono mb-10">
           Features
         </h3>
 
@@ -103,9 +114,9 @@ const About = () => {
 
         <Link
           to="/sign-up"
-          className="inline-flex justify-center items-center px-6 py-3 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-sm transition-colors shrink-0"
+          className="inline-flex justify-center items-center px-6 py-3 rounded-md bg-emerald-500 hover:bg-emerald-400 text-on-accent font-medium text-sm transition-colors shrink-0"
         >
-          Get Started
+          Start logging free
         </Link>
       </section>
     </div>

@@ -13,24 +13,24 @@ const Footer = () => {
 
             {/* Links Group - Centered on mobile, right on desktop */}
             <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 order-1 md:order-2">
-            <Link to="/sign-up" className="text-xs font-medium text-light-3 hover:text-emerald-500 transition-colors">
+            <Link to="/sign-up" className="text-xs font-medium text-light-3 hover:text-accent-500 transition-colors">
                 Sign Up
             </Link>
             <Link 
                 to="/about" 
-                className="text-xs font-medium text-light-3 hover:text-emerald-500 transition-colors"
+                className="text-xs font-medium text-light-3 hover:text-accent-500 transition-colors"
             >
                 About
             </Link>
             <Link 
                 to="/privacy" 
-                className="text-xs font-medium text-light-3 hover:text-emerald-500 transition-colors"
+                className="text-xs font-medium text-light-3 hover:text-accent-500 transition-colors"
             >
                 Privacy
             </Link>
             <a 
                 href="mailto:finley.harrison@me.com" 
-                className="text-xs font-medium text-light-3 hover:text-emerald-500 transition-colors"
+                className="text-xs font-medium text-light-3 hover:text-accent-500 transition-colors"
             >
                 Contact
             </a>
@@ -40,7 +40,7 @@ const Footer = () => {
                 href="https://buymeacoffee.com/notfinley" 
                 target="_blank" 
                 rel="noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/10 transition-all group"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-xs font-semibold text-accent-400 hover:bg-emerald-500/10 transition-all group"
             >
                 <Coffee size={14} className="group-hover:animate-bounce" />
                 <span>Support</span>

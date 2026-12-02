@@ -45,7 +45,7 @@ export const PreviewPlayer = () => {
                     
                     <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-white truncate">{currentTrack.title}</p>
-                        <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-widest">
+                        <p className="text-[10px] text-accent-400 font-bold uppercase tracking-widest">
                             Preview Mode
                         </p>
                     </div>

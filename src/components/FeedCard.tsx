@@ -40,6 +40,8 @@ export const FeedCard = ({
           <Link to={`/profile/${activity.userId}`} onClick={(e) => e.stopPropagation()} className="shrink-0">
             <img
               src={activity.profileUrl || defaultAvatar}
+              loading="lazy"
+              decoding="async"
               alt={activity.username}
               className="w-8 h-8 rounded-full object-cover border border-gray-700"
               onError={(e) => {
@@ -76,6 +78,8 @@ export const FeedCard = ({
         <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden border border-gray-800 bg-black/40">
           <img
             src={activity.album_cover_url || "/assets/icons/empty-state.svg"}
+            loading="lazy"
+            decoding="async"
             alt={activity.targetName}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
@@ -86,8 +90,8 @@ export const FeedCard = ({
           {activity.text ? (
             // Layout WITH review text (stacked content)
             <div className="flex flex-col">
-              <div className="flex items-baseline justify-between gap-2 mb-1">
-                <span className="font-bold text-white group-hover:text-emerald-400 text-md sm:text-base truncate transition-colors">
+              <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2 mb-1">
+                <span className="font-bold text-white group-hover:text-accent-400 max-w-full text-md sm:text-base truncate transition-colors">
                   {activity.targetName}
                 </span>
 
@@ -108,8 +112,8 @@ export const FeedCard = ({
             </div>
           ) : (
             // Layout WITHOUT review text (vertically centered use of space)
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-white group-hover:text-emerald-400 text-md sm:text-base truncate transition-colors">
+            <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+              <span className="font-bold text-white group-hover:text-accent-400 max-w-full text-md sm:text-base truncate transition-colors">
                 {activity.targetName}
               </span>
 
@@ -136,7 +140,7 @@ export const FeedCard = ({
               e.stopPropagation();
               onToggleExpand();
             }}
-            className="flex items-center justify-between w-full text-xs text-emerald-400 hover:text-emerald-300 font-medium py-1"
+            className="flex items-center justify-between w-full text-xs text-accent-400 hover:text-accent-300 font-medium py-1"
           >
             <span>{groupedActivities.length} tracks rated</span>
             <span>{isExpanded ? "Hide" : "Show"}</span>

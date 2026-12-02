@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { searchUsers } from "@/lib/supabase/api";
 import { getSpotifyToken, searchSpotifyByType, spotifySuggestions } from "@/lib/integrations/spotify";
+import { clearLastSearch, loadLastSearch, saveLastSearch } from "@/lib/searchCache";
 import { X, Disc, Mic, Music, Users, Compass } from "lucide-react";
 
 // Letterboxd-style category options
@@ -21,16 +22,11 @@ const Search = () => {
   const navigate = useNavigate();
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
-  const [activeCategory, setActiveCategory] = useState<CategoryType>(() => {
-    return (localStorage.getItem("last_search_category") as CategoryType) || "track";
-  });
-
-  const [results, setResults] = useState<any[]>(() => {
-    const saved = localStorage.getItem("last_search_results");
-    return saved ? JSON.parse(saved) : [];
-  });
-
-  const [searchQuery, setSearchQuery] = useState(() => localStorage.getItem("last_search_query") || "");
+  // The last search is remembered for 15 minutes (see searchCache.ts). Read once, so the three values agree.
+  const [lastSearch] = useState(() => loadLastSearch());
+  const [activeCategory, setActiveCategory] = useState<CategoryType>(lastSearch?.category ?? "track");
+  const [results, setResults] = useState<any[]>(lastSearch?.results ?? []);
+  const [searchQuery, setSearchQuery] = useState(lastSearch?.query ?? "");
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     const saved = localStorage.getItem("recent_searches");
     return saved ? JSON.parse(saved) : [];
@@ -57,13 +53,6 @@ const Search = () => {
     };
   }, []);
 
-  // PERSISTENCE
-  useEffect(() => {
-    localStorage.setItem("last_search_results", JSON.stringify(results));
-    localStorage.setItem("last_search_query", searchQuery);
-    localStorage.setItem("last_search_category", activeCategory);
-  }, [results, searchQuery, activeCategory]);
-
   const saveRecentSearch = (query: string) => {
     if (!query.trim()) return;
     const filtered = [query, ...recentSearches.filter((q) => q !== query)].slice(0, 5);
@@ -87,10 +76,12 @@ const Search = () => {
           type: "user", id: u.id, name: u.username, image_url: u.avatar_url,
         }));
         setResults(mappedUsers);
+        saveLastSearch({ query, category, results: mappedUsers });
       } else {
         const spotifyToken = await getSpotifyToken();
         const spotifyResults = await searchSpotifyByType(query, category, spotifyToken);
         setResults(spotifyResults);
+        saveLastSearch({ query, category, results: spotifyResults });
       }
     } catch (error) {
       console.error("Search failed", error);
@@ -155,6 +146,7 @@ const Search = () => {
     setSuggestions([]);
     setResults([]);
     setShowSuggestions(false);
+    clearLastSearch();
   };
 
   const renderCard = (item: any) => {
@@ -199,7 +191,7 @@ const Search = () => {
               </p>
             )}
             {item.type === "user" && (
-              <p className="text-emerald-400 text-[10px] uppercase font-bold tracking-wider mt-0.5">Community User</p>
+              <p className="text-accent-400 text-[10px] uppercase font-bold tracking-wider mt-0.5">Community User</p>
             )}
           </div>
         </div>
@@ -226,7 +218,7 @@ const Search = () => {
                   onClick={() => handleCategoryChange(cat.value)}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     isSelected 
-                      ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/30 scale-105" 
+                      ? "bg-emerald-500 text-on-accent shadow-lg shadow-emerald-900/30 scale-105" 
                       : "bg-gray-900/80 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5"
                   }`}
                 >
@@ -317,7 +309,7 @@ const Search = () => {
                       <img src={item.image_url || item.album_cover_url || "/assets/icons/default-music.svg"} className="w-10 h-10 object-cover rounded-lg shrink-0" />
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-white truncate">{item.name || item.title}</p>
-                        <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">{item.type}</p>
+                        <p className="text-[10px] text-accent-400 font-bold uppercase tracking-wider">{item.type}</p>
                       </div>
                     </div>
                   ))}
@@ -338,7 +330,7 @@ const Search = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-            <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4 shadow-xl">
+            <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-accent-400 mb-4 shadow-xl">
               <Compass size={32} className="animate-pulse" />
             </div>
             <h3 className="text-white font-bold text-lg mb-1">Discover {activeCategory}s</h3>

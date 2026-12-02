@@ -8,9 +8,8 @@ import { Listened, RatingGeneral, Review } from "@/types/index";
 import { Plus, Music, X } from "lucide-react";
 import StarIcon from '@/components/shared/StarIcon';
 import { cn } from "@/lib/utils";
+import { groupLibraryItems, type LibrarySort, type LibraryTab } from "@/lib/libraryGroups";
 
-type LibraryTab = "reviews" | "ratings" | "listens" | "playlists";
-type LibrarySort = "newest" | "oldest" | "rating";
 
 function filterBySearchQuery(data: any[], query: string) {
   const q = query.trim().toLowerCase();
@@ -18,69 +17,6 @@ function filterBySearchQuery(data: any[], query: string) {
   return data.filter((item) =>
     (item.name || item.title || "").toLowerCase().includes(q)
   );
-}
-
-function groupLibraryItems(
-  items: any[],
-  sortBy: LibrarySort,
-  activeSection: LibraryTab
-): Record<string, any[]> {
-  if (items.length === 0) return {};
-
-  const groups: Record<string, any[]> = {};
-
-  if (sortBy === "rating" && activeSection === "ratings") {
-    [5, 4, 3, 2, 1].forEach((star) => {
-      const match = items.filter((item) => Math.floor(item.rating) === star);
-      if (match.length > 0) groups[`${star} Stars`] = match;
-    });
-    return groups;
-  }
-
-  if (sortBy === "newest" || sortBy === "oldest") {
-    const now = new Date();
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const oneDayMs = 24 * 60 * 60 * 1000;
-
-    items.forEach((item) => {
-      const rawDateStr = item.createdAt || item.rating_date || item.listen_date;
-      const itemDate = rawDateStr ? new Date(rawDateStr) : new Date();
-      
-      const itemMidnight = new Date(
-        itemDate.getFullYear(),
-        itemDate.getMonth(),
-        itemDate.getDate()
-      ).getTime();
-
-      let diffInDays = Math.floor((todayMidnight - itemMidnight) / oneDayMs);
-
-      // Clamp negative day differences (caused by timezone shifts or slight clock futures) to 0 ("Today")
-      if (diffInDays < 0) {
-        diffInDays = 0;
-      }
-
-      let label = "";
-      
-      if (diffInDays === 0) {
-        label = "Today";
-      } else if (diffInDays === 1) {
-        label = "Yesterday";
-      } else if (diffInDays > 1 && diffInDays <= 7) {
-        label = "This Week";
-      } else if (diffInDays > 7 && diffInDays <= 30) {
-        label = "This Month";
-      } else {
-        label = itemDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase();
-      }
-
-      if (!groups[label]) groups[label] = [];
-      groups[label].push(item);
-    });
-
-    return groups;
-  }
-
-  return { "": items };
 }
 
 type LibrarySectionProps = {
@@ -118,7 +54,7 @@ function LibrarySection({
         <div key={groupLabel} className="space-y-6">
           {groupLabel && (
             <div className="flex items-center gap-4">
-              <h3 className="text-sm font-bold uppercase tracking-widest text-emerald-500 whitespace-nowrap">
+              <h3 className="text-sm font-bold uppercase tracking-widest text-accent-500 whitespace-nowrap">
                 {groupLabel}
               </h3>
               <div className="h-[1px] w-full bg-gray-800" />
@@ -134,7 +70,7 @@ function LibrarySection({
           type="button"
           onClick={() => onLoadMore(sectionType)}
           disabled={isFetchingMore}
-          className="w-full py-4 mt-8 flex items-center justify-center gap-3 border border-gray-800 rounded-xl text-gray-400 hover:text-emerald-500 hover:border-emerald-500/50 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full py-4 mt-8 flex items-center justify-center gap-3 border border-gray-800 rounded-xl text-gray-400 hover:text-accent-500 hover:border-emerald-500/50 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isFetchingMore ? (
             <>
@@ -333,7 +269,7 @@ const { user } = useUserContext();
               }}
               className={`pb-4 text-sm font-semibold transition-all whitespace-nowrap ${
                 activeSection === sec.key
-                  ? "text-emerald-400 border-b-2 border-emerald-500"
+                  ? "text-accent-400 border-b-2 border-emerald-500"
                   : "text-gray-500 hover:text-gray-300"
               }`}
             >
@@ -353,7 +289,7 @@ const { user } = useUserContext();
                   onClick={() => setFilterType(type as any)}
                   className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all border ${
                     filterType === type 
-                      ? "bg-emerald-500 border-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.2)]" 
+                      ? "bg-emerald-500 border-emerald-500 text-on-accent shadow-[0_0_15px_rgba(16,185,129,0.2)]" 
                       : "bg-transparent border-gray-800 text-gray-400 hover:border-gray-600"
                   }`}
                 >
@@ -428,7 +364,7 @@ const { user } = useUserContext();
                       alt={rating.title}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-white font-medium truncate group-hover:text-emerald-400">
+                      <p className="text-white font-medium truncate group-hover:text-accent-400">
                         {rating.title}
                       </p>
                       
@@ -514,10 +450,10 @@ const { user } = useUserContext();
                         <Music size={48} />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
+                    <div className="theme-dark absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
                   </div>
                   <div>
-                    <p className="text-white text-sm font-semibold truncate group-hover:text-emerald-400 transition-colors">
+                    <p className="text-white text-sm font-semibold truncate group-hover:text-accent-400 transition-colors">
                       {playlist.name}
                     </p>
                     <span className="text-sm text-gray-400 ">
@@ -542,12 +478,12 @@ const { user } = useUserContext();
                   to="/create-playlist"
                   className="flex flex-col gap-3 group"
                 >
-                  <div className="relative aspect-square rounded-2xl border-2 border-dashed border-gray-800 bg-gray-900/20 group-hover:bg-gray-900/40 group-hover:border-emerald-500/50 transition-all flex flex-col items-center justify-center text-gray-500 group-hover:text-emerald-500">
+                  <div className="relative aspect-square rounded-2xl border-2 border-dashed border-gray-800 bg-gray-900/20 group-hover:bg-gray-900/40 group-hover:border-emerald-500/50 transition-all flex flex-col items-center justify-center text-gray-500 group-hover:text-accent-500">
                     <Plus size={40} strokeWidth={1.5} />
                     <span className="text-[10px] uppercase font-black tracking-widest mt-2">New Playlist</span>
                   </div>
                   <div>
-                    <p className="text-white/40 text-sm font-semibold group-hover:text-emerald-400 transition-colors">
+                    <p className="text-white/40 text-sm font-semibold group-hover:text-accent-400 transition-colors">
                       Create...
                     </p>
                     <p className="text-gray-600 text-xs">Custom collection</p>

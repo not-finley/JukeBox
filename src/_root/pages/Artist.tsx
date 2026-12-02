@@ -76,7 +76,7 @@ const Artist = () => {
         <div className="max-w-6xl w-full mx-auto">
           
           {/* MOBILE & DESKTOP FRIENDLY HERO BANNER */}
-          <div className="relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-900 to-black p-6 sm:p-8 md:p-12 border border-white/5 shadow-2xl">
+          <div className="theme-dark relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-900 to-black p-6 sm:p-8 md:p-12 border border-white/5 shadow-2xl">
             
             {/* Background blurred ambiance image */}
             <div className="absolute inset-0 overflow-hidden opacity-25">
@@ -96,7 +96,7 @@ const Artist = () => {
                 className="w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52 object-cover rounded-full sm:rounded-2xl shadow-2xl border-2 border-white/10 shrink-0 object-top"
               />
               <div className="flex flex-col justify-end min-w-0 flex-1">
-                <span className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-1.5">Artist</span>
+                <span className="text-accent-400 text-xs font-bold uppercase tracking-widest mb-1.5">Artist</span>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight break-words">
                   {artist.name}
                 </h1>
@@ -123,7 +123,7 @@ const Artist = () => {
                     <div className="relative overflow-hidden rounded-xl shadow-lg bg-gray-900 border border-white/5 transition-all duration-300 group-hover:scale-[1.02] group-hover:border-white/15">
                       <img src={album.album_cover_url} alt={album.title} className="w-full aspect-square object-cover" />
                     </div>
-                    <p className="mt-2 text-xs sm:text-sm text-gray-200 font-medium truncate group-hover:text-emerald-400 transition-colors text-center">
+                    <p className="mt-2 text-xs sm:text-sm text-gray-200 font-medium truncate group-hover:text-accent-400 transition-colors text-center">
                       {album.title}
                     </p>
                   </Link>

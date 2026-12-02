@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useUserContext } from "@/lib/AuthContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { takePostAuthRedirect } from "@/lib/auth/oauth";
+import { shouldShowWelcome } from "@/lib/onboarding";
 
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -12,69 +13,44 @@ const AuthCallback = () => {
 
   useEffect(() => {
     const handleAuth = async () => {
-      if (hasExchanged.current) {
-        console.log("[AuthCallback] Already processed, skipping duplicate run.");
-        return;
-      }
+      if (hasExchanged.current) return;
       hasExchanged.current = true;
 
-      console.log("[AuthCallback] Started. Current URL:", window.location.href);
-
       try {
-        // 1. Check if tokens exist in the hash fragment
+        // Tokens may arrive in the URL hash; take them, then remove them from the address bar and history.
         const hash = window.location.hash;
-        console.log("[AuthCallback] Window hash present:", !!hash);
-        
         if (hash && hash.includes("access_token")) {
           const params = new URLSearchParams(hash.replace("#", "?"));
           const access_token = params.get("access_token");
           const refresh_token = params.get("refresh_token");
-
-          console.log("[AuthCallback] Extracted tokens from hash - Access Token exists:", !!access_token, "Refresh Token exists:", !!refresh_token);
+          window.history.replaceState(null, "", window.location.pathname);
 
           if (access_token && refresh_token) {
-            const { error: setSessionError } = await supabase.auth.setSession({
-              access_token,
-              refresh_token,
-            });
-            if (setSessionError) {
-              console.error("[AuthCallback] Error setting manual session:", setSessionError);
-              throw setSessionError;
-            }
-            console.log("[AuthCallback] Successfully set manual session from hash tokens.");
+            const { error: setSessionError } = await supabase.auth.setSession({ access_token, refresh_token });
+            if (setSessionError) throw setSessionError;
           }
         }
 
-        // 2. Standard session retrieval fallback
-        console.log("[AuthCallback] Fetching current session from Supabase client...");
         const {
           data: { session },
           error: sessionError,
         } = await supabase.auth.getSession();
-
-        if (sessionError) {
-          console.error("[AuthCallback] Session error returned:", sessionError);
-          throw sessionError;
-        }
-
-        console.log("[AuthCallback] Session retrieved successfully. User ID:", session?.user?.id ?? "None");
+        if (sessionError) throw sessionError;
 
         if (!session) {
-          console.warn("[AuthCallback] No session found. Redirecting to /sign-in");
           navigate("/sign-in", { replace: true });
           return;
         }
 
-        console.log("[AuthCallback] Calling checkAuthUser()...");
         await checkAuthUser();
-        console.log("[AuthCallback] checkAuthUser() completed.");
-
         const nextPath = takePostAuthRedirect();
-        console.log("[AuthCallback] Navigating to post-auth destination:", nextPath);
+        if (shouldShowWelcome({ id: session.user.id, createdAt: session.user.created_at })) {
+          navigate("/welcome", { replace: true, state: { next: nextPath } });
+          return;
+        }
         navigate(nextPath, { replace: true });
-
       } catch (err) {
-        console.error("[AuthCallback] Fatal error caught during handleAuth:", err);
+        console.error("[AuthCallback] Sign-in could not be completed:", err);
         navigate("/sign-in", { replace: true });
       }
     };

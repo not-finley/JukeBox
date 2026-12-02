@@ -7,6 +7,7 @@ import { useUserContext } from '@/lib/AuthContext';
 import { Bug, LogOut } from 'lucide-react'; 
 import SupportModal from './SupportModal';
 
+import Logo from "@/components/shared/Logo";
 const Topbar = () => {
     const navigate = useNavigate();
     const { mutate: signOut, isSuccess } = useSignOutAccount();
@@ -25,12 +26,7 @@ const Topbar = () => {
             <div className="flex justify-between items-center py-3 px-5">
                 {/* Logo */}
                 <Link to="/home" className="flex gap-3 items-center hover:opacity-80 transition">
-                    <img
-                        src="/assets/images/JBlogoSimple.svg"
-                        alt="logo"
-                        width={110} 
-                        className="h-auto"
-                    />
+                    <Logo width={110} className="h-auto" />
                 </Link>
 
                 {/* Right Side Actions */}
@@ -45,7 +41,7 @@ const Topbar = () => {
                                     onClick={() => setIsSupportOpen(true)}
                                     title="Report a bug"
                                 >
-                                    <Bug size={18} className="text-emerald-500/70 group-hover:text-emerald-500" />
+                                    <Bug size={18} className="text-accent-500/70 group-hover:text-accent-500" />
                                 </Button>
                                 
                                 {/* Logout Button */}
@@ -55,7 +51,7 @@ const Topbar = () => {
                                     onClick={() => signOut()}
                                     title="Logout"
                                 >
-                                    <LogOut size={18} className="text-gray-400 group-hover:text-red-500" />
+                                    <LogOut size={18} className="text-gray-400 group-hover:text-danger-500" />
                                 </Button>
                             </div>
 
@@ -77,7 +73,7 @@ const Topbar = () => {
                     ) : (
                         <Link 
                             to="/sign-in" 
-                            className="flex items-center gap-2 px-4 py-2 bg-emerald-500 text-black text-sm font-bold rounded-full hover:bg-emerald-400 transition"
+                            className="flex items-center gap-2 px-4 py-2 bg-emerald-500 text-on-accent text-sm font-bold rounded-full hover:bg-emerald-400 transition"
                         >
                             Sign In
                         </Link>

@@ -11,15 +11,15 @@ const AuthLayout = () => {
       {isAuthenticated ? (
         <Navigate to="/home" replace />
       ) : (
-        /* Use 100dvh to prevent mobile address bar clipping/layout shifts */
-        <div className="flex flex-col h-[100dvh] w-full overflow-hidden bg-[#050505] text-white">
+        /* dvh avoids mobile address bar clipping. Below xl the whole page scrolls, so the footer sits after the form instead of taking screen space the whole time; at xl (form beside the collage) the screen is fixed and the form scrolls inside its box. */
+        <div className="flex flex-col min-h-[100dvh] xl:h-[100dvh] w-full xl:overflow-hidden bg-page text-white">
           
           {/* Main content split wrapper - min-h-0 is essential for nested flex scrolling */}
-          <div className="flex flex-1 min-h-0 w-full"> 
+          <div className="flex flex-1 xl:min-h-0 w-full"> 
             
-            {/* Scrollable form container with mobile overscroll protection */}
-            <section className="flex flex-1 justify-center items-center flex-col p-4 sm:p-6 overflow-y-auto overscroll-y-none custom-scrollbar">
-              <div className="w-full max-w-md py-8">
+            {/* Scrollable form container with mobile overscroll protection. The child centres itself with m-auto: justify-center would push the top of a tall form out of reach. */}
+            <section data-scroll-container className="flex flex-1 flex-col p-4 sm:p-6 xl:overflow-y-auto overscroll-y-none custom-scrollbar">
+              <div className="m-auto w-full max-w-md py-8">
                 <Suspense fallback={<RouteFallback />}>
                     <Outlet />
                 </Suspense>
@@ -29,7 +29,8 @@ const AuthLayout = () => {
             {/* Desktop side image preview */}
             <img
               src="/assets/images/side-image-small.png"
-              alt="logo"
+              alt=""
+              aria-hidden="true"
               className="hidden xl:block w-1/2 object-cover bg-no-repeat"
               loading="lazy"
             />

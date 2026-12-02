@@ -151,16 +151,16 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #09090a;
+  background: rgb(var(--dark-2));
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #5c5c7b;
+  background: rgb(var(--light-4));
   border-radius: 50px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #7878a3;
+  background: rgb(var(--light-3));
 }
 
   .common-container {
@@ -398,7 +398,7 @@
   }
 
   .shad-input {
-    @apply h-12 bg-dark-4 border-none placeholder:text-light-4 focus-visible:ring-1 focus-visible:ring-offset-1 ring-offset-light-3 !important;
+    @apply h-12 bg-dark-4 border border-[#636369] placeholder:text-zinc-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/40 focus-visible:ring-offset-0 !important;
   }
 
   .shad-textarea {
@@ -407,7 +407,7 @@
 
   /* Button */
   .shad-button_primary {
-      @apply bg-emerald-500 hover:bg-emerald-400 text-light-1 flex-center gap-2 !important;
+      @apply bg-emerald-500 hover:bg-emerald-400 text-black font-semibold flex-center gap-2 !important;
   }
 
   .shad-button_dark_4 {
@@ -444,13 +444,19 @@
   50% { transform: scaleY(1); }
 }
 
+/* Native controls and scrollbars follow the theme too. */
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
 /* Pause the animation if the player is paused */
 .paused span {
   animation-play-state: paused;
 }
 
 html {
-  scrollbar-color: #3f3f46 #09090b; /* thumb / track */
+  scrollbar-color: rgb(var(--zinc-700)) rgb(var(--zinc-950)); /* thumb / track */
+  color-scheme: dark;
   scrollbar-width: thin;
 }
 
@@ -459,12 +465,12 @@ html {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b; /* zinc-950 */
+  background: rgb(var(--zinc-950));
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a; /* zinc-800 */
+  background: rgb(var(--zinc-800));
   border-radius: 5px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46; /* zinc-700 */
+  background: rgb(var(--zinc-700));
 }

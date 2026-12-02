@@ -95,7 +95,7 @@ const AddReviewAlbum = () => {
               <span key={a.artist_id}>
                 <Link
                   to={`/artist/${a.artist_id}`}
-                  className="hover:text-emerald-400"
+                  className="hover:text-accent-400"
                 >
                   {a.name}
                 </Link>
@@ -112,7 +112,7 @@ const AddReviewAlbum = () => {
               href={album.spotify_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-black font-semibold py-2 px-4 rounded-lg shadow-md transition w-fit"
+              className="mt-2 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-on-accent font-semibold py-2 px-4 rounded-lg shadow-md transition w-fit"
             >
               <FaSpotify className="text-xl" />
               <span>Listen on Spotify</span>
@@ -121,7 +121,7 @@ const AddReviewAlbum = () => {
 
           <Link
             to={`/album/${album.albumId}`}
-            className="mt-4 text-sm text-emerald-400 hover:underline"
+            className="mt-4 text-sm text-accent-400 hover:underline"
           >
             ← Back to Album
           </Link>

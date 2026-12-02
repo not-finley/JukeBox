@@ -218,7 +218,7 @@ const SongDetailsSection = () => {
                     });
                   }
                 }}
-                className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 cursor-pointer ${isCurrent ? 'opacity-100' : 'opacity-0 md:group-hover:opacity-100 bg-black/40'}`}
+                className={`theme-dark absolute inset-0 flex items-center justify-center transition-opacity duration-300 cursor-pointer ${isCurrent ? 'opacity-100' : 'opacity-0 md:group-hover:opacity-100 bg-black/40'}`}
               >
                 {isCurrent ? (
                     <div className="scale-[2.5]">
@@ -239,7 +239,7 @@ const SongDetailsSection = () => {
                   onClick={listenedClick}
                   className={`flex-1 h-14 rounded-xl transition-all active:scale-95 ${
                     listened 
-                    ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400" 
+                    ? "bg-emerald-500/10 border border-emerald-500/20 text-accent-400" 
                     : "bg-white/5 border border-white/10 text-gray-400"
                   }`}
                 >
@@ -257,7 +257,7 @@ const SongDetailsSection = () => {
 
                 <Link 
                   to={`/song/${song?.songId}/add-review`}
-                  className="flex-1 h-14 rounded-xl bg-emerald-500 hover:bg-emerald-400 transition-all active:scale-95 flex flex-col items-center justify-center gap-0.5 text-black font-bold"
+                  className="flex-1 h-14 rounded-xl bg-emerald-500 hover:bg-emerald-400 transition-all active:scale-95 flex flex-col items-center justify-center gap-0.5 text-on-accent font-bold"
                 >
                   <img src='/assets/icons/pen-nib.svg' className="w-4 h-4 brightness-0" alt="review" />
                   <p className="text-[10px] font-bold uppercase tracking-widest">Review</p>
@@ -289,17 +289,17 @@ const SongDetailsSection = () => {
 
           {/* Right Section: Details */}
           <div className="w-full lg:w-3/5 flex flex-col">
-            <h3 className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-1">Song</h3>
+            <h3 className="text-accent-400 text-xs font-bold uppercase tracking-widest mb-1">Song</h3>
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-2">
               {song?.title}
             </h1>
-            <Link to={`/album/${song?.album_id}`} className="text-base sm:text-lg text-gray-300 hover:text-emerald-400 font-medium transition-colors mb-1">
+            <Link to={`/album/${song?.album_id}`} className="text-base sm:text-lg text-gray-300 hover:text-accent-400 font-medium transition-colors mb-1">
               {song?.album}
             </Link>
             <p className="text-sm sm:text-base text-gray-400 mb-6">
               <span>{song?.release_date?.slice(0, 4)}</span> | By{" "}
               {song?.artists.map((a, i) => (
-                <Link to={`/artist/${a.artist_id}`} key={a.id} className="hover:text-emerald-400 font-medium">
+                <Link to={`/artist/${a.artist_id}`} key={a.id} className="hover:text-accent-400 font-medium">
                   {a.name}
                   {i < song.artists.length - 1 ? ", " : ""}
                 </Link>
@@ -334,7 +334,7 @@ const SongDetailsSection = () => {
                           });
                         }
                       }}
-                    className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-bold h-10 px-5 rounded-xl transition-all active:scale-95 shadow-lg"
+                    className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-on-accent font-bold h-10 px-5 rounded-xl transition-all active:scale-95 shadow-lg"
                 >
                     {isCurrent && isPlaying ? <Pause fill="black" size={16} /> : <Play fill="black" size={16} />}
                     <span className="text-xs uppercase tracking-wider">{isCurrent && isPlaying ? 'Pause' : 'Play'}</span>
@@ -360,7 +360,7 @@ const SongDetailsSection = () => {
                         href={song.spotify_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-2 bg-[#1DB954] hover:bg-[#1ed760] text-black font-bold h-10 px-4 rounded-xl transition-all active:scale-95 shadow-lg"
+                        className="flex items-center gap-2 bg-[#1DB954] hover:bg-[#1ed760] text-on-accent font-bold h-10 px-4 rounded-xl transition-all active:scale-95 shadow-lg"
                     >
                         <FaSpotify size={18} />
                     </a>

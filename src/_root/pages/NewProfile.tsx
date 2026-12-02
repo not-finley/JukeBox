@@ -1,3 +1,4 @@
+import { parseTimestamp } from "@/lib/supabase/api/utils/format";
 import { useState, useEffect } from "react";
 import { useUserContext } from "@/lib/AuthContext";
 import { Link, useParams } from "react-router-dom";
@@ -219,7 +220,7 @@ const ProfileComponent = ({
                 
                 {/* Camera Overlay (Only visible when editing) */}
                 {editing && (
-                    <label htmlFor="profile-upload" className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center cursor-pointer group-hover:bg-black/40 transition-colors">
+                    <label htmlFor="profile-upload" className="theme-dark absolute inset-0 bg-black/50 flex flex-col items-center justify-center cursor-pointer group-hover:bg-black/40 transition-colors">
                         <Edit2 size={24} className="text-white mb-1" />
                         <span className="text-[10px] font-bold text-white uppercase tracking-widest">Change</span>
                         <input
@@ -243,7 +244,7 @@ const ProfileComponent = ({
                 {editing ? (
                     <span className="text-white font-bold px-1 text-xs">✕</span>
                 ) : (
-                    <Edit2 size={14} className="text-black" />
+                    <Edit2 size={14} className="text-on-accent" />
                 )}
             </button> )}
         </div>
@@ -261,7 +262,7 @@ const ProfileComponent = ({
                         <button 
                             onClick={() => editing ? handleSave() : setEditing(true)}
                             className={`px-4 py-1.5 rounded-md text-sm font-bold transition ${
-                                editing ? 'bg-emerald-500 text-black hover:bg-emerald-400' : 'bg-gray-800 hover:bg-gray-700'
+                                editing ? 'bg-emerald-500 text-on-accent hover:bg-emerald-400' : 'bg-gray-800 hover:bg-gray-700'
                             }`}
                         >
                             {editing ? "Save Changes" : "Edit Profile"}
@@ -270,7 +271,7 @@ const ProfileComponent = ({
                         {editing && (
                             <button 
                                 onClick={handleCancel}
-                                className="px-4 py-1.5 bg-gray-800 hover:bg-red-500/20 hover:text-red-500 rounded-md text-sm font-bold transition border border-transparent hover:border-red-500/50"
+                                className="px-4 py-1.5 bg-gray-800 hover:bg-red-500/20 hover:text-danger-500 rounded-md text-sm font-bold transition border border-transparent hover:border-red-500/50"
                             >
                                 Cancel
                             </button>
@@ -288,7 +289,7 @@ const ProfileComponent = ({
                 ) : (
                     <button 
                     onClick={handleFollowToggle}
-                    className={`px-6 py-1.5 rounded-md text-sm font-bold transition ${isFollowing ? 'bg-gray-800 text-white' : 'bg-emerald-500 text-black hover:bg-emerald-400'}`}
+                    className={`px-6 py-1.5 rounded-md text-sm font-bold transition ${isFollowing ? 'bg-gray-800 text-white' : 'bg-emerald-500 text-on-accent hover:bg-emerald-400'}`}
                     >
                     {isFollowing ? "Following" : "Follow"}
                     </button>
@@ -333,7 +334,7 @@ const ProfileComponent = ({
             <section className="mb-8">
                 <div className="flex justify-between items-center mb-4 border-b border-gray-800 pb-2">
                     <h2 className="text-sm uppercase tracking-[0.2em] font-bold text-gray-500">
-                        Current Fav's{editing && <span className="text-emerald-500 normal-case ml-2">- Select up to 5 albums from your Listens below</span>}
+                        Current Fav's{editing && <span className="text-accent-500 normal-case ml-2">- Select up to 5 albums from your Listens below</span>}
                     </h2>
                 </div>
                 
@@ -349,7 +350,7 @@ const ProfileComponent = ({
                                 {item ? (
                                     <div className="relative h-full w-full group">
                                         <img src={item.album_cover_url} className="w-full h-full object-cover" alt={item.name} />
-                                        <div className="absolute inset-x-0 bottom-0 bg-black/10 backdrop-blur-lg p-1.5 md:p-2">
+                                        <div className="theme-dark absolute inset-x-0 bottom-0 bg-black/10 backdrop-blur-lg p-1.5 md:p-2">
                                             <p className="text-[10px] md:text-xs font-bold text-white truncate">{item.name}</p>
                                             <p className="text-[8px] md:text-[10px] text-gray-300 truncate">{item.artist_name || item.artist}</p>
                                         </div>
@@ -392,7 +393,7 @@ const ProfileComponent = ({
                     <button 
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        className={`pb-4 text-sm font-bold tracking-widest uppercase transition-colors ${activeTab === tab ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-gray-500 hover:text-gray-300'}`}
+                        className={`pb-4 text-sm font-bold tracking-widest uppercase transition-colors ${activeTab === tab ? 'text-accent-400 border-b-2 border-emerald-400' : 'text-gray-500 hover:text-gray-300'}`}
                     >
                         {tab}
                     </button>
@@ -413,12 +414,12 @@ const ProfileComponent = ({
                         <Link to={review.type === "song" ? `/song/${review.id}` : `/album/${review.id}`}><img src={review.album_cover_url || ""} className="w-20 h-20 rounded shadow-lg object-cover" /></Link>
                         <div className="flex-1">
                             <div className="flex justify-between items-start">
-                            <Link to={review.type === "song" ? `/song/${review.id}` : `/album/${review.id}`} className="font-bold text-lg hover:text-emerald-400 transition">{review.name} • {review.type === "song"? "Song" : "Album"}</Link>
+                            <Link to={review.type === "song" ? `/song/${review.id}` : `/album/${review.id}`} className="font-bold text-lg hover:text-accent-400 transition">{review.name} • {review.type === "song"? "Song" : "Album"}</Link>
                             </div>
                             <p className="text-md font-bold text-white italic mt-2">{review.title}</p>
                             <p className="text-gray-300 text-sm line-clamp-2">{review.text}</p>
                             <p className="text-xs text-gray-500 mt-1">
-                                {new Date(review.createdAt).toLocaleDateString(undefined, {
+                                {parseTimestamp(review.createdAt).toLocaleDateString(undefined, {
                                 year: "numeric",
                                 month: "short",
                                 day: "numeric",
@@ -447,7 +448,7 @@ const ProfileComponent = ({
                             </Link>
                             <div className="flex-1">
                                 <div className="flex justify-between items-start">
-                                <Link to={rating.type === "song" ? `/song/${rating.id}` : `/album/${rating.id}`} className="font-bold text-lg hover:text-emerald-400 transition">{rating.title} • {rating.type === "song"? "Song" : "Album"}</Link>
+                                <Link to={rating.type === "song" ? `/song/${rating.id}` : `/album/${rating.id}`} className="font-bold text-lg hover:text-accent-400 transition">{rating.title} • {rating.type === "song"? "Song" : "Album"}</Link>
                                 </div>
                                 <div className="flex items-center gap-1 mt-1">
                                     {[...Array(5)].map((_, i) => {
@@ -470,7 +471,7 @@ const ProfileComponent = ({
                                     </span>
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1">
-                                    {new Date(rating.rating_date).toLocaleDateString(undefined, {
+                                    {parseTimestamp(rating.rating_date).toLocaleDateString(undefined, {
                                     year: "numeric",
                                     month: "short",
                                     day: "numeric",
@@ -516,11 +517,11 @@ const ProfileComponent = ({
                                 />
                                 {editing && isSelected && (
                                     <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center">
-                                        <Star size={20} fill="#10b981" className="text-emerald-500" />
+                                        <Star size={20} fill="#10b981" className="text-accent-500" />
                                     </div>
                                 )}
                                 {editing && !isSong && !isSelected && (
-                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                    <div className="theme-dark absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                         <Star size={20} className="text-white/70" />
                                     </div>
                                 )}
@@ -586,10 +587,10 @@ const ProfileComponent = ({
                                     <Music size={48} />
                                 </div>
                                 )}
-                                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
+                                <div className="theme-dark absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
                             </div>
                             <div>
-                                <p className="text-white text-sm font-semibold truncate group-hover:text-emerald-400 transition-colors">
+                                <p className="text-white text-sm font-semibold truncate group-hover:text-accent-400 transition-colors">
                                 {item.name}
                                 </p>
                                 <span className="text-sm text-gray-400 ">
@@ -615,7 +616,7 @@ const ProfileComponent = ({
             {/* Sidebar */}
             {/* <aside className="space-y-8">
             <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-900/20 to-gray-900 border border-emerald-500/20">
-                <h3 className="text-xs uppercase tracking-widest font-bold text-emerald-400 mb-2">Community Status</h3>
+                <h3 className="text-xs uppercase tracking-widest font-bold text-accent-400 mb-2">Community Status</h3>
                 <p className="text-xs text-gray-400 leading-relaxed">
                 Member since {new Date(profileuser.createdAt || Date.now()).getFullYear()}. 
                 Active contributor in the <span className="text-white">Music Discovery</span> community.

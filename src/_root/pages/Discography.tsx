@@ -107,7 +107,7 @@ const Discography = () => {
         return (
             <div className="common-container text-center text-gray-300">
                 <h1 className="text-2xl font-semibold mb-2">Discography not found.</h1>
-                <Link to={`/artist/${id}`} onClick={handleNavigation} className="text-emerald-400 hover:underline">
+                <Link to={`/artist/${id}`} onClick={handleNavigation} className="text-accent-400 hover:underline">
                     Back to Artist
                 </Link>
             </div>
@@ -119,13 +119,13 @@ const Discography = () => {
             <div className="max-w-6xl w-full mx-auto">
                 
                 {/* Header Banner Section - Centered layout */}
-                <div className="relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-900 to-black p-6 sm:p-8 border border-white/5 shadow-2xl mb-8 flex flex-col items-center text-center">
+                <div className="theme-dark relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-gray-900 to-black p-6 sm:p-8 border border-white/5 shadow-2xl mb-8 flex flex-col items-center text-center">
                     
                     {/* Back link positioned cleanly or neatly centered */}
                     <Link 
                         to={`/artist/${id}`} 
                         onClick={handleNavigation} 
-                        className="text-xs font-bold text-emerald-400 uppercase tracking-widest hover:underline mb-2 transition-colors"
+                        className="text-xs font-bold text-accent-400 uppercase tracking-widest hover:underline mb-2 transition-colors"
                     >
                         ← Back to Artist
                     </Link>
@@ -142,7 +142,7 @@ const Discography = () => {
                                 onClick={() => setFilter(t as any)}
                                 className={`px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
                                     filter === t 
-                                    ? "bg-emerald-500 text-black shadow-lg" 
+                                    ? "bg-emerald-500 text-on-accent shadow-lg" 
                                     : "text-gray-400 hover:text-white hover:bg-white/5"
                                 }`}
                             >
@@ -179,7 +179,7 @@ const Discography = () => {
             {showTopButton && (
                 <button
                     onClick={scrollToTop}
-                    className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-11 h-11 rounded-full bg-emerald-500 text-black shadow-2xl border border-white/10 hover:bg-emerald-400 transition-all active:scale-95 animate-fade-in"
+                    className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-11 h-11 rounded-full bg-emerald-500 text-on-accent shadow-2xl border border-white/10 hover:bg-emerald-400 transition-all active:scale-95 animate-fade-in"
                     aria-label="Back to top"
                 >
                     <ArrowUp size={20} strokeWidth={2.5} />

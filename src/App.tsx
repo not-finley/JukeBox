@@ -17,6 +17,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { Suspense, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { lazyWithReload as lazy } from '@/lib/lazyWithReload';
+import { useTheme } from '@/context/themeContext';
 
 const SigninForm = lazy(() => import('./_auth/forms/SigninForm'));
 const SignupForm = lazy(() => import('./_auth/forms/SignupForm'));
@@ -47,18 +48,22 @@ const AddReviewSong = lazy(() => import('./_root/pages/AddReviewSong'));
 const AddReviewAlbum = lazy(() => import('./_root/pages/AddReviewAlbum'));
 const CreatePlaylist = lazy(() => import('./_root/pages/CreatePlaylist'));
 const Settings = lazy(() => import('./_root/pages/Settings'));
+const Welcome = lazy(() => import('./_root/pages/Welcome'));
 
 const App = () => {
+  const { resolved } = useTheme();
+
   useEffect(() => {
     const initializeApp = async () => {
       if (Capacitor.isNativePlatform()) {
-        await StatusBar.setStyle({ style: Style.Dark });
+        // Capacitor's names are about the page behind the bar: Dark = light icons for a dark page.
+        await StatusBar.setStyle({ style: resolved === 'light' ? Style.Light : Style.Dark });
         await StatusBar.setOverlaysWebView({ overlay: true });
       }
     };
 
     initializeApp();
-  }, []);
+  }, [resolved]);
   return (
   <main className="flex flex-col min-h-screen">
         <ScrollToTop />
@@ -112,6 +117,7 @@ const App = () => {
               <Route path="/album/:id/add-review" element={<AddReviewAlbum />}/>
               <Route path="/create-playlist" element={<CreatePlaylist />}/>
               <Route path="/settings" element={<Settings />}/>
+              <Route path="/welcome" element={<Welcome />}/>
             </Route>
         </Routes>
         </Suspense>

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUserContext, } from "@/lib/AuthContext";
-import { ChevronLeft, User, Lock, LogOut, Moon, X, HelpCircle, Trash2 } from "lucide-react";
+import { ChevronLeft, User, Lock, LogOut, Moon, Monitor, Sun, X, HelpCircle, Trash2 } from "lucide-react";
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabaseClient";
@@ -15,6 +15,53 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import SupportModal from "@/components/shared/SupportModal";
+import { getPasswordResetUrl } from "@/lib/auth/oauth";
+import { useTheme } from "@/context/themeContext";
+import type { ThemePreference } from "@/lib/theme";
+
+const THEME_OPTIONS: { value: ThemePreference; label: string; icon: ReactNode }[] = [
+    { value: "system", label: "System", icon: <Monitor size={16} /> },
+    { value: "light", label: "Light", icon: <Sun size={16} /> },
+    { value: "dark", label: "Dark", icon: <Moon size={16} /> },
+];
+
+const AppearanceSetting = () => {
+    const { preference, setPreference } = useTheme();
+
+    return (
+        <div className="p-4">
+            <div className="flex items-center gap-4 mb-3">
+                <div className="text-accent-500"><Moon size={18} /></div>
+                <div>
+                    <p className="font-bold text-sm">Appearance</p>
+                    <p className="text-xs text-gray-500">Choose how Jukeboxd looks. System follows your device.</p>
+                </div>
+            </div>
+            <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-2">
+                {THEME_OPTIONS.map((option) => {
+                    const selected = preference === option.value;
+                    return (
+                        <button
+                            key={option.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => setPreference(option.value)}
+                            className={`flex items-center justify-center gap-2 h-10 rounded-lg border text-sm font-semibold transition-colors ${
+                                selected
+                                    ? "bg-emerald-500 border-emerald-500 text-on-accent"
+                                    : "bg-gray-900/40 border-gray-800 text-gray-300 hover:bg-gray-800/60"
+                            }`}
+                        >
+                            {option.icon}
+                            {option.label}
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
 
 const SettingsPage = () => {
     const { user, setUser } = useUserContext();
@@ -30,7 +77,7 @@ const SettingsPage = () => {
     const [deleteConfirmText, setDeleteConfirmText] = useState("");
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
     const canDelete = deleteConfirmText === user.username && !isDeletingAccount;
-    const redirectUrl = "https://jukeboxd.ca/reset-password";
+    const redirectUrl = getPasswordResetUrl();
 
     const handleUsernameUpdate = async () => {
         if (newUsername.trim().length < 3) {
@@ -158,7 +205,7 @@ const SettingsPage = () => {
                     <section>
                         <h2 className="text-xs uppercase tracking-[0.2em] font-bold text-gray-500 mb-4 px-2">Experience</h2>
                         <div className="bg-gray-900/40 border border-gray-800 rounded-2xl overflow-hidden">
-                            <SettingsItem icon={<Moon size={18}/>} label="Appearance" description="Dark mode (Lighter Coming Soon)" />
+                            <AppearanceSetting />
                             {/* <SettingsItem icon={<Shield size={18}/>} label="Privacy" description="Control who sees your listens" isLast /> */}
                         </div>
                     </section>
@@ -175,7 +222,7 @@ const SettingsPage = () => {
                         <button
                             type="button"
                             onClick={() => { setDeleteConfirmText(""); setDeleteDialogOpen(true); }}
-                            className="w-full flex items-center gap-3 p-4 text-red-500 hover:bg-red-500/10 transition-colors rounded-2xl font-bold"
+                            className="w-full flex items-center gap-3 p-4 text-danger-500 hover:bg-red-500/10 transition-colors rounded-2xl font-bold"
                         >
                             <Trash2 size={18} />
                             Delete account
@@ -205,7 +252,7 @@ const SettingsPage = () => {
                                     onChange={(e) => setNewUsername(e.target.value)}
                                     className="w-full bg-black border border-gray-800 rounded-lg p-3 text-white focus:border-emerald-500 outline-none"
                                 />
-                                <button onClick={handleUsernameUpdate} disabled={isUpdating} className="w-full bg-emerald-500 text-black font-bold py-3 rounded-lg hover:bg-emerald-400">
+                                <button onClick={handleUsernameUpdate} disabled={isUpdating} className="w-full bg-emerald-500 text-on-accent font-bold py-3 rounded-lg hover:bg-emerald-400">
                                     {isUpdating ? "Saving..." : "Save Username"}
                                 </button>
                             </div>
@@ -257,7 +304,7 @@ const SettingsPage = () => {
                             type="button"
                             onClick={() => void handleDeleteAccount()}
                             disabled={!canDelete}
-                            className="px-4 py-2 rounded-lg font-bold bg-red-600 text-white hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="px-4 py-2 rounded-lg font-bold bg-red-600 text-on-dark hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             {isDeletingAccount ? "Deleting…" : "Delete account"}
                         </button>
@@ -276,7 +323,7 @@ const SettingsPage = () => {
 const SettingsItem = ({ icon, label, description, isLast = false }: { icon: ReactNode; label: string; description: string; isLast?: boolean }) => (
     <div className={`flex items-center justify-between p-4 hover:bg-gray-800/50 cursor-pointer transition-colors ${!isLast ? 'border-b border-gray-800' : ''}`}>
         <div className="flex items-center gap-4">
-            <div className="text-emerald-500">{icon}</div>
+            <div className="text-accent-500">{icon}</div>
             <div>
                 <p className="font-bold text-sm">{label}</p>
                 <p className="text-xs text-gray-500">{description}</p>
