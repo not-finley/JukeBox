@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSpotifyToken, searchSongInSpotify, searchSpotify } from "@/lib/integrations/spotify";
 
+const platform = vi.hoisted(() => ({ native: false }));
+vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => platform.native } }));
+
 function stubLocalStorage(initial: Record<string, string> = {}) {
   const store = new Map(Object.entries(initial));
   vi.stubGlobal("localStorage", {
@@ -16,6 +19,7 @@ const jsonResponse = (body: unknown, ok = true, status = 200) => ({
 });
 
 beforeEach(() => {
+  platform.native = false;
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -39,9 +43,20 @@ describe("getSpotifyToken", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     expect(await getSpotifyToken()).toBe("fresh");
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/spotify-token$/);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/spotify-token");
     expect(store.get("spotify_token")).toBe("fresh");
     expect(Number(store.get("spotify_token_expiry"))).toBeGreaterThan(Date.now());
+  });
+
+  it("uses the production API URL on native platforms", async () => {
+    platform.native = true;
+    stubLocalStorage();
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ access_token: "t", expires_in: 3600 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await getSpotifyToken();
+
+    expect(fetchMock.mock.calls[0][0]).toBe("https://www.jukeboxd.ca/api/spotify-token");
   });
 
   it("throws when the server responds with an error", async () => {

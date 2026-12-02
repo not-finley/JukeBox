@@ -1,5 +1,5 @@
 import {SpotifyAlbumWithTracks, SpotifyTrack, SuggestedAlbum } from '@/types';
-// import { Capacitor } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 
 const SPOTIFY_API_BASE_URL = "https://api.spotify.com/v1";
 
@@ -11,8 +11,8 @@ export async function getSpotifyToken(): Promise<string> {
         return cachedToken;
     }
 
-    const isNative = true;
-    const apiBase = isNative ? "https://www.jukeboxd.ca" : "";
+    // Native webviews have no same-origin /api route; web uses its own origin (works for dev and previews).
+    const apiBase = Capacitor.isNativePlatform() ? "https://www.jukeboxd.ca" : "";
 
     try {
         const response = await fetch(`${apiBase}/api/spotify-token`);
