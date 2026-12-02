@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useUserContext } from "@/lib/AuthContext";
 import { markWelcomeDone } from "@/lib/onboarding";
+import { resetScroll } from "@/lib/scroll";
 import { getSpotifyToken, searchSpotifyByType } from "@/lib/integrations/spotify";
 import type { SearchResult } from "@/lib/integrations/spotifyApi";
 import {
@@ -43,6 +44,10 @@ const Welcome = () => {
     const [progress, setProgress] = useState(0);
     const [people, setPeople] = useState<SuggestedPerson[] | null>(null);
     const [following, setFollowing] = useState<Set<string>>(new Set());
+
+    useEffect(() => {
+        resetScroll();
+    }, [step]);
 
     useEffect(() => {
         const q = query.trim();
