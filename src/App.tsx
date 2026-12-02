@@ -47,6 +47,7 @@ const AddReviewSong = lazy(() => import('./_root/pages/AddReviewSong'));
 const AddReviewAlbum = lazy(() => import('./_root/pages/AddReviewAlbum'));
 const CreatePlaylist = lazy(() => import('./_root/pages/CreatePlaylist'));
 const Settings = lazy(() => import('./_root/pages/Settings'));
+const Welcome = lazy(() => import('./_root/pages/Welcome'));
 
 const App = () => {
   useEffect(() => {
@@ -112,6 +113,7 @@ const App = () => {
               <Route path="/album/:id/add-review" element={<AddReviewAlbum />}/>
               <Route path="/create-playlist" element={<CreatePlaylist />}/>
               <Route path="/settings" element={<Settings />}/>
+              <Route path="/welcome" element={<Welcome />}/>
             </Route>
         </Routes>
         </Suspense>

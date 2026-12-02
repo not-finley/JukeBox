@@ -75,7 +75,7 @@ const SignupForm = () => {
       }
 
       form.reset();
-      navigate(redirectTo, { replace: true });
+      navigate("/welcome", { replace: true, state: { next: redirectTo } });
     } catch (error) {
       console.error("Signup error:", error);
       toast({ title: "Sign up failed", description: friendlyAuthError(error) });

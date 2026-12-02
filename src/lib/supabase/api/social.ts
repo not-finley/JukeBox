@@ -1,24 +1,26 @@
-import { IFollow, ISearchUser } from "@/types";
+import { ISearchUser } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileUrl } from "./users";
 
-export async function addFollow(followingId: string, followerId: string): Promise<IFollow | null> {
-    const now = new Date();
-    const isoString = now.toISOString();
+// Resolves true on success. (An insert without .select() returns data: null even when it worked, so callers must not read that as failure.)
+export async function addFollow(followingId: string, followerId: string): Promise<boolean> {
     try {
-        const { data, error } = await supabase
+        // A repeated click must not add a second row for the same pair.
+        if (await checkIfFollowing(followingId, followerId)) return true;
+
+        const { error } = await supabase
             .from("followers")
             .insert({
                 following_id: followingId,
                 follower_id: followerId,
-                follow_date: isoString,
+                follow_date: new Date().toISOString(),
             });
         if (error) throw error;
-        return data;
+        return true;
     }
     catch (error) {
-        console.log(error);
-        return null;
+        console.error("Failed to follow:", error);
+        return false;
     }
 }
 
