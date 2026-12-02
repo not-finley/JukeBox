@@ -1,18 +1,16 @@
-import { parseTimestamp } from "@/lib/supabase/api/utils/format";
 import { useState, useEffect } from "react";
 import { useUserContext } from "@/lib/AuthContext";
 import { Link, useParams } from "react-router-dom";
-import { getListened, getRated, getReviewed, getUserById, updateUser, addFollow, removeFollow, checkIfFollowing, getFollowersList, getPlaylists } from "@/lib/supabase/api";
-import { Listened, RatingGeneral, Review, IUser, Playlist } from "@/types";
-import {
-    FollowerColumnSkeleton,
-    ProfileFullPageSkeleton,
-    ProfileTabContentSkeleton,
-} from "@/components/shared/PageSkeletons";
+import { getProfileCounts, getUserById, updateUser, addFollow, removeFollow, checkIfFollowing, getFollowersList, type ProfileCounts } from "@/lib/supabase/api";
+import { IUser } from "@/types";
+import { FollowerColumnSkeleton, ProfileFullPageSkeleton } from "@/components/shared/PageSkeletons";
 import AuthModal from "@/components/shared/AuthModal";
-import { Edit2, Star, Disc, Music, Settings } from "lucide-react";
+import { Edit2, Disc, Settings } from "lucide-react";
 import NotificationDropdown from "@/components/NotificationDropdown";
-import StarIcon from '@/components/shared/StarIcon';
+import ListensTab from "@/components/profile/ListensTab";
+import ReviewsTab from "@/components/profile/ReviewsTab";
+import RatingsTab from "@/components/profile/RatingsTab";
+import PlaylistsTab from "@/components/profile/PlaylistsTab";
 import NotFound from "@/components/shared/NotFound";
 
 type profileProps = {
@@ -22,14 +20,8 @@ type profileProps = {
     activeTab: string;
     setActiveTab: React.Dispatch<React.SetStateAction<string>>;
     isCurrentUser: boolean;
-    listened: Listened[];
-    reviews: Review[];
-    ratings: RatingGeneral[];
-    playlists: Playlist[];
+    counts: ProfileCounts | null;
     following: boolean;
-    loadingListens: boolean;
-    loadingReviews: boolean;
-    loadingRatings: boolean;
 };
 
 const TABS = ["Listens", "Reviews", "Ratings", "Playlists"];
@@ -41,14 +33,8 @@ const ProfileComponent = ({
     activeTab,
     setActiveTab,
     isCurrentUser,
-    listened,
-    reviews,
-    ratings,
-    playlists,
+    counts,
     following,
-    loadingListens,
-    loadingReviews,
-    loadingRatings
 }: profileProps) => {
 
     const fallbackImage = "/assets/icons/profile-placeholder.svg";
@@ -65,6 +51,12 @@ const ProfileComponent = ({
         show: false,
         type: 'followers'
     });
+    // A tab loads the first time it is opened, then stays loaded.
+    const [visitedTabs, setVisitedTabs] = useState<Set<string>>(() => new Set([activeTab]));
+    const openTab = (tab: string) => {
+        setVisitedTabs((current) => (current.has(tab) ? current : new Set(current).add(tab)));
+        setActiveTab(tab);
+    };
     const [list, setList] = useState<any[]>([]);
     const [loadingList, setLoadingList] = useState(false);
 
@@ -311,8 +303,8 @@ const ProfileComponent = ({
             )}
 
             <div className="flex gap-8 justify-center md:justify-start border-t border-gray-800/50 pt-6">
-                <StatItem label="Listens" value={listened.length} />
-                <StatItem label="Reviews" value={reviews.length} />
+                <StatItem label="Listens" value={counts ? counts.listens : "–"} />
+                <StatItem label="Reviews" value={counts ? counts.reviews : "–"} />
                 <div 
                     className="cursor-pointer hover:opacity-70" 
                     onClick={() => setShowFollowModal({ show: true, type: 'followers' })}
@@ -339,7 +331,7 @@ const ProfileComponent = ({
                 </div>
                 
                 <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                    {[...Array(5)].map((_, i) => {
+                    {[...Array(editing ? 5 : topFive.length)].map((_, i) => {
                         const item = topFive[i];
                         const containerStyles = `relative aspect-square rounded-lg border-2 transition-all overflow-hidden ${
                             editing ? 'border-emerald-500/30 border-dashed' : 'border-gray-800'
@@ -388,228 +380,53 @@ const ProfileComponent = ({
         {/* --- MAIN CONTENT & SIDEBAR --- */}
             <div className="grid grid-cols-1 gap-12">
                 <div className="lg:col-span-3">
-                <nav className="flex gap-8 border-b border-gray-800 mb-6 overflow-scroll">
-                    {TABS.map(tab => (
+                <nav className="flex gap-8 border-b border-gray-800 mb-6 overflow-x-auto" role="tablist">
+                    {TABS.map(tab => {
+                    const count = counts ? { Listens: counts.listens, Reviews: counts.reviews, Ratings: counts.ratings }[tab] : undefined;
+                    return (
                     <button 
                         key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={`pb-4 text-sm font-bold tracking-widest uppercase transition-colors ${activeTab === tab ? 'text-accent-400 border-b-2 border-emerald-400' : 'text-gray-500 hover:text-gray-300'}`}
+                        role="tab"
+                        aria-selected={activeTab === tab}
+                        onClick={() => openTab(tab)}
+                        className={`pb-4 text-sm font-bold tracking-widest uppercase whitespace-nowrap transition-colors ${activeTab === tab ? 'text-accent-400 border-b-2 border-emerald-400' : 'text-gray-500 hover:text-gray-300'}`}
                     >
                         {tab}
+                        {count !== undefined && <span className="ml-1.5 text-[10px] font-medium text-gray-500">{count}</span>}
                     </button>
-                    ))}
+                    );
+                    })}
                 </nav>
 
-                <div className="space-y-6">
-                    {activeTab === "Reviews" && (
-                    loadingReviews ? <ProfileTabContentSkeleton variant="reviews" /> : (reviews.length === 0? 
-                    (<div className="flex flex-col items-center justify-center py-20 text-center">
-                    <div className="bg-dark-3 p-6 rounded-full mb-4">
-                        <img src="/assets/icons/pen-nib.svg" className="w-10 h-10 opacity-20 invert" alt="No reviews" />
-                    </div>
-                    <p className="text-gray-400 font-medium">{isCurrentUser? "You haven't" : profileuser.username + " hasn't"} written any reviews yet.</p>
-                    </div>):
-                    (reviews.map((review) => (
-                        <Link to={`/review/${review.reviewId}`} key={review.reviewId} className="flex gap-6 p-4 rounded-xl bg-gray-900/40 border border-gray-800/50 hover:bg-gray-700/60 transition group">
-                        <Link to={review.type === "song" ? `/song/${review.id}` : `/album/${review.id}`}><img src={review.album_cover_url || ""} className="w-20 h-20 rounded shadow-lg object-cover" /></Link>
-                        <div className="flex-1">
-                            <div className="flex justify-between items-start">
-                            <Link to={review.type === "song" ? `/song/${review.id}` : `/album/${review.id}`} className="font-bold text-lg hover:text-accent-400 transition">{review.name} • {review.type === "song"? "Song" : "Album"}</Link>
-                            </div>
-                            <p className="text-md font-bold text-white italic mt-2">{review.title}</p>
-                            <p className="text-gray-300 text-sm line-clamp-2">{review.text}</p>
-                            <p className="text-xs text-gray-500 mt-1">
-                                {parseTimestamp(review.createdAt).toLocaleDateString(undefined, {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                                })}
-                            </p>
+                {/* Each tab loads when first opened and stays mounted, so switching back is instant. */}
+                <div role="tabpanel">
+                    {visitedTabs.has("Listens") && (
+                        <div hidden={activeTab !== "Listens"}>
+                            <ListensTab
+                                userId={profileuser.accountId}
+                                username={profileuser.username}
+                                isCurrentUser={isCurrentUser}
+                                editing={editing}
+                                topFive={topFive}
+                                onTogglePick={toggleTopFive}
+                            />
                         </div>
-                        </Link>
-                    ))))
                     )}
-
-                    {activeTab === "Ratings" && (
-                    loadingRatings ? <ProfileTabContentSkeleton variant="ratings" /> : (ratings.length === 0? 
-                    (<div className="flex flex-col items-center justify-center py-20 text-center">
-                    <div className="bg-dark-3 p-6 rounded-full mb-4">
-                    <span className="text-4xl opacity-20">★</span>
-                    </div>
-                    <p className="text-gray-400 font-medium">{isCurrentUser? "You haven't" : profileuser.username + " hasn't"} rated anything yet.</p>
-                    </div>) : (ratings.map((rating, idx) => (
-                        <div
-                            key={idx}
-                            className="flex gap-6 p-4 rounded-xl bg-gray-900/40 border border-gray-800/50 hover:bg-gray-900/60 transition group"
-                        >
-                            {/* Album or song cover */}
-                            <Link to={rating.type === "song" ? `/song/${rating.id}` : `/album/${rating.id}`}className="flex-shrink-0">
-                            <img src={rating.album_cover_url || "/assets/icons/music-placeholder.png"} alt={rating.title} className="w-20 h-20 rounded shadow-lg object-cover"/>
-                            </Link>
-                            <div className="flex-1">
-                                <div className="flex justify-between items-start">
-                                <Link to={rating.type === "song" ? `/song/${rating.id}` : `/album/${rating.id}`} className="font-bold text-lg hover:text-accent-400 transition">{rating.title} • {rating.type === "song"? "Song" : "Album"}</Link>
-                                </div>
-                                <div className="flex items-center gap-1 mt-1">
-                                    {[...Array(5)].map((_, i) => {
-                                        const starValue = i + 1;
-                                        const fillLevel = rating.rating >= starValue 
-                                            ? 1 
-                                            : rating.rating >= starValue - 0.5 
-                                                ? 0.5 
-                                                : 0;
-
-                                        return (
-                                            <div key={i} className="w-4 h-4 md:w-5 md:h-5">
-                                                <StarIcon fillLevel={fillLevel} sizeClass="w-4 h-4 md:w-5 md:h-5" />
-                                            </div>
-                                        );
-                                    })}
-                                    {/* Optional: Add the numeric value next to stars like Letterboxd */}
-                                    <span className="text-xs text-gray-500 ml-1 font-medium">
-                                        {Number(rating.rating).toFixed(1)}
-                                    </span>
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                    {parseTimestamp(rating.rating_date).toLocaleDateString(undefined, {
-                                    year: "numeric",
-                                    month: "short",
-                                    day: "numeric",
-                                    })}
-                                </p>
-                            </div>
+                    {visitedTabs.has("Reviews") && (
+                        <div hidden={activeTab !== "Reviews"}>
+                            <ReviewsTab userId={profileuser.accountId} username={profileuser.username} isCurrentUser={isCurrentUser} />
                         </div>
-                    )))
-                    ))}
-
-
-                {activeTab === "Listens" && (
-                loadingListens ? (
-                    <ProfileTabContentSkeleton variant="listens" />
-                ) : (listened.length === 0? 
-                    (<div className="flex flex-col items-center justify-center py-20 text-center">
-                    <div className="bg-dark-3 p-6 rounded-full mb-4">
-                        <img src="/assets/icons/headphones.svg" className="w-10 h-10 opacity-20 invert" alt="No listens" />
-                    </div>
-                    <p className="text-gray-400 font-medium">{isCurrentUser? "You haven't" : profileuser.username + " hasn't"} listened to anything yet.</p>
-                    </div>) : (
-                    <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
-                    {listened.map((item, idx) => {
-                        const isSelected = topFive.find((a) => a.id === item.id);
-                        const isSong = item.type === 'song';
-                        
-                        // 1. Logic for Styles
-                        const itemStyles = `relative group transition-all rounded-md overflow-hidden ${
-                        editing 
-                            ? isSong 
-                            ? 'opacity-30 cursor-not-allowed'
-                            : `cursor-pointer ${isSelected ? 'ring-4 ring-emerald-500 scale-[0.95]' : 'hover:scale-105 hover:ring-2 hover:ring-emerald-500/50'}` 
-                            : 'hover:opacity-80'
-                        }`;
-
-                        const itemContent = (
-                        <>
-                            <div className={`relative aspect-square rounded-lg overflow-hidden border border-gray-800 
-                            }`}>
-                                <img 
-                                    src={item.album_cover_url || "/assets/icons/music-placeholder.png"} 
-                                    className="w-full h-full object-cover" 
-                                />
-                                {editing && isSelected && (
-                                    <div className="absolute inset-0 bg-emerald-500/20 flex items-center justify-center">
-                                        <Star size={20} fill="#10b981" className="text-accent-500" />
-                                    </div>
-                                )}
-                                {editing && !isSong && !isSelected && (
-                                    <div className="theme-dark absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                        <Star size={20} className="text-white/70" />
-                                    </div>
-                                )}
-                            </div>
-                            <div className="flex flex-col leading-tight">
-                                <p className="text-[10px] md:text-xs font-bold text-gray-100 truncate">
-                                    {item.name} • {isSong? "Song" : "Album"}
-                                </p>
-                            </div>
-                            
-                        </>
-                        );
-
-                        // 2. Logic for Rendering (Link vs Div)
-                        return !editing ? (
-                        <Link 
-                            key={idx} 
-                            to={isSong ? `/song/${item.id}` : `/album/${item.id}`} 
-                            className={itemStyles}
-                        >
-                            {itemContent}
-                        </Link>
-                        ) : (
-                        <div 
-                            key={idx} 
-                            onClick={() => !isSong && toggleTopFive(item)} 
-                            className={itemStyles}
-                        >
-                            {itemContent}
+                    )}
+                    {visitedTabs.has("Ratings") && (
+                        <div hidden={activeTab !== "Ratings"}>
+                            <RatingsTab userId={profileuser.accountId} username={profileuser.username} isCurrentUser={isCurrentUser} />
                         </div>
-                        );
-                    })}
-                    </div>
-                )
-                ))}
-
-                {activeTab === "Playlists" && (
-                loadingListens ? (
-                    <ProfileTabContentSkeleton variant="playlists" />
-                ) : (playlists.length === 0? 
-                    (<div className="flex flex-col items-center justify-center py-20 text-center">
-                    <div className="bg-dark-3 p-6 rounded-full mb-4">
-                        <img src="/assets/icons/music.svg" className="w-10 h-10 opacity-20 grayscale" alt="No listens" />
-                    </div>
-                    <p className="text-gray-400 font-medium">{isCurrentUser? "You haven't" : profileuser.username + " hasn't"} made any playlists yet.</p>
-                    {isCurrentUser && <Link to={`/create-playlist`}>Create one now</Link>}
-                    </div>) : (
-                    <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
-                    {playlists.map((item) => {
-                        return(<Link
-                            key={item.playlistId}
-                            to={`/playlist/${item.playlistId}`}
-                            className="flex flex-col gap-3 group"
-                            >
-                            <div className="relative overflow-hidden rounded-2xl aspect-square bg-gray-800">
-                                {item.coverUrl ? (
-                                <img
-                                    src={item.coverUrl}
-                                    className="w-full h-full object-cover shadow-lg group-hover:scale-105 transition-transform duration-300"
-                                />
-                                ) : (
-                                <div className="w-full h-full flex items-center justify-center opacity-20">
-                                    <Music size={48} />
-                                </div>
-                                )}
-                                <div className="theme-dark absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors" />
-                            </div>
-                            <div>
-                                <p className="text-white text-sm font-semibold truncate group-hover:text-accent-400 transition-colors">
-                                {item.name}
-                                </p>
-                                <span className="text-sm text-gray-400 ">
-                                    {item.albumCount > 0 ? (
-                                        <>
-                                            {item.albumCount} {item.albumCount === 1 ? 'album' : 'albums'}, {item.totalTracks} tracks
-                                        </>
-                                    ) : (
-                                        <>
-                                            {item.totalTracks} {item.totalTracks === 1 ? 'track' : 'tracks'}
-                                        </>
-                                    )}
-                                </span>
-                            </div>
-                            </Link>)
-                    })}
-                    </div>
-                )
-                ))}
+                    )}
+                    {visitedTabs.has("Playlists") && (
+                        <div hidden={activeTab !== "Playlists"}>
+                            <PlaylistsTab userId={profileuser.accountId} username={profileuser.username} isCurrentUser={isCurrentUser} />
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -680,14 +497,8 @@ const NewProfile = () => {
     const { user } = useUserContext();
     const { id } = useParams();
     const [activeTab, setActiveTab] = useState("Listens");
-    const [listened, setListened] = useState<Listened[]>([]);
-    const [reviewed, setReviewed] = useState<Review[]>([]);
-    const [playlists, setPlaylists] = useState<Playlist[]>([]);
+    const [counts, setCounts] = useState<ProfileCounts | null>(null);
     const [loading, setLoading] = useState(true);
-    const [loadingListens, setLoadingListens] = useState(false);
-    const [loadingReviews, setLoadingReviews] = useState(false);
-    const [loadingRatings, setLoadingRatings] = useState(false);
-    const [rated, setRated] = useState<RatingGeneral[]>([]);
     const [profileUser, setProfileUser] = useState<IUser | null>(null);
     const [following, setFollowing] = useState<boolean>(false);
     const isCurrentUser = user?.accountId === id;
@@ -713,34 +524,17 @@ const NewProfile = () => {
         fetchProfileUser();
     }, [id, user, isCurrentUser]);
 
-
+    // Only the totals are fetched up front; each tab loads its own list when it is opened.
+    const profileAccountId = profileUser?.accountId;
     useEffect(() => {
-        if (!profileUser?.accountId) return;
-
-        const fetchAllData = async () => {
-        setLoadingListens(true);
-        setLoadingReviews(true);
-        setLoadingRatings(true);
-
-        const [newListens, newReviews, newRatings, newPlaylists] = await Promise.all([
-            getListened(profileUser.accountId),
-            getReviewed(profileUser.accountId),
-            getRated(profileUser.accountId), 
-            getPlaylists(profileUser.accountId)
-        ]);
-
-        setListened(newListens);
-        setReviewed(newReviews);
-        setRated(newRatings);
-        setPlaylists(newPlaylists);
-
-        setLoadingListens(false);
-        setLoadingReviews(false);
-        setLoadingRatings(false);
+        if (!profileAccountId) return;
+        let cancelled = false;
+        setCounts(null);
+        getProfileCounts(profileAccountId).then((result) => !cancelled && setCounts(result));
+        return () => {
+            cancelled = true;
         };
-
-        fetchAllData();
-    }, [profileUser])
+    }, [profileAccountId]);
 
     if (loading) {
         return <ProfileFullPageSkeleton />;
@@ -754,7 +548,17 @@ const NewProfile = () => {
 
     return (
         <div className=" flex">
-        <ProfileComponent userid={user.accountId} profileuser={profileUser} setProfileUser={setProfileUser} activeTab={activeTab} setActiveTab={setActiveTab} isCurrentUser={isCurrentUser} reviews={reviewed} ratings={rated} listened={listened} playlists={playlists} loadingListens={loadingListens} loadingReviews={loadingReviews} loadingRatings={loadingRatings} following={following} />
+        <ProfileComponent
+            key={profileUser.accountId}
+            userid={user.accountId}
+            profileuser={profileUser}
+            setProfileUser={setProfileUser}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            isCurrentUser={isCurrentUser}
+            counts={counts}
+            following={following}
+        />
         </div>
     );
 };

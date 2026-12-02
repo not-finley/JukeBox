@@ -346,3 +346,20 @@ export async function getReviewed(userId: string): Promise<Review[]> {
         return [];
     }
 }
+
+export type ProfileCounts = { listens: number; reviews: number; ratings: number };
+
+// Totals for the profile header and tabs. Counting is cheap, so the lists themselves can load a page at a time.
+export async function getProfileCounts(userId: string): Promise<ProfileCounts> {
+    const count = async (table: "user_history_view" | "searchable_reviews" | "user_ratings_view"): Promise<number> => {
+        const { count: total, error } = await supabase.from(table).select("*", { count: "exact", head: true }).eq("user_id", userId);
+        if (error) {
+            console.error(`Failed to count ${table}:`, error);
+            return 0;
+        }
+        return total ?? 0;
+    };
+
+    const [listens, reviews, ratings] = await Promise.all([count("user_history_view"), count("searchable_reviews"), count("user_ratings_view")]);
+    return { listens, reviews, ratings };
+}
