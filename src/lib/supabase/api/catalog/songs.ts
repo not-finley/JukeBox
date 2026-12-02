@@ -30,11 +30,11 @@ export async function getSongById(songId: string): Promise<Song | null> {
         const song: Song = {
             songId: songData.song_id,
             title: songData.title,
-            album: albumData.titel,
-            release_date: albumData.release_date,
-            spotify_url: songData.spotify_url,
-            album_cover_url: albumData.album_cover_url,
-            popularity: songData.popularity
+            album: albumData.title,
+            release_date: albumData.release_date ?? "",
+            spotify_url: songData.spotify_url ?? "",
+            album_cover_url: albumData.album_cover_url ?? "",
+            popularity: songData.pop ?? 0
         };
 
         return song;
@@ -114,15 +114,25 @@ export async function getSongDetailsById(songId: string): Promise<SongDetails | 
         if (reviewError) throw reviewError;
 
         // Build song object (pulling preview_url straight from DB cache)
+        const songSummary: Song = {
+            songId: songData.song_id,
+            title: songData.title,
+            album: albumData.title,
+            spotify_url: songData.spotify_url ?? "",
+            album_cover_url: albumData.album_cover_url ?? "",
+            release_date: albumData.release_date ?? "",
+            popularity: songData.pop ?? 0,
+        };
+
         const song: SongDetails = {
             songId: songData.song_id,
             title: songData.title,
             album: albumData.title,
             album_id: albumData.album_id,
-            release_date: albumData.release_date,
-            spotify_url: songData.spotify_url,
-            album_cover_url: albumData.album_cover_url,
-            popularity: songData.popularity,
+            release_date: albumData.release_date ?? "",
+            spotify_url: songData.spotify_url ?? "",
+            album_cover_url: albumData.album_cover_url ?? "",
+            popularity: songData.pop ?? 0,
             artists: artistList,
             ratings: [],
             reviews: await Promise.all(
@@ -138,14 +148,14 @@ export async function getSongDetailsById(songId: string): Promise<SongDetails | 
                         imageUrl: await getProfileUrl(r.creator.user_id, r.creator.avatar_url),
                         bio: r.creator.bio ?? "",
                     },
-                    song: songData,
+                    song: songSummary,
                     likes: r.likes.length,
                     createdAt: r.created_at,
                     updatedAt: r.created_at,
                 }))
             ),
-            isrc: songData.isrc,
-            preview_url: songData.preview_url || null // Pull from cache, fallback to null
+            isrc: songData.isrc ?? "",
+            preview_url: songData.preview_url || "" // Pull from cache, fallback to empty
         };
 
         return song;
@@ -433,7 +443,7 @@ export async function getRatingSong(songId: string, userId: string): Promise<num
         if (!rating) return 0;
 
 
-        return rating.rating;
+        return rating.rating ?? 0;
     } catch (error) {
         console.error('Failed to fetch raiting:', error);
         return 0;

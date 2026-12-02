@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { INewUser, IUser, ISearchUser } from "@/types";
+import { Album, INewUser, IUser, ISearchUser } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { processProfileImage } from "./utils/images";
 
@@ -114,24 +114,6 @@ export async function createUserAccount(user: INewUser) {
     } catch (error) {
         console.error("createUserAccount error:", error);
         return null;
-    }
-}
-
-export async function saveUserToDB(user: {
-    accountId: string;
-    email: string;
-    name: string;
-    username?: string;
-}) {
-    try {
-
-        const { data: newUser } = await supabase
-            .from("users")
-            .insert(user)
-
-        return newUser
-    } catch (error) {
-        console.log(error);
     }
 }
 
@@ -256,14 +238,14 @@ export async function getUserById(userId: string): Promise<IUser | null> {
 
         const user: IUser = {
             accountId: userData.user_id,
-            name: userData.name,
+            name: userData.name ?? "",
             username: userData.username,
-            email: userData.email,
+            email: userData.email ?? "",
             imageUrl: await getProfileUrl(userId, userData.avatar_url),
-            bio: userData.bio,
+            bio: userData.bio ?? "",
             followersCount,
             followingCount, 
-            top_five: userData.top_five
+            top_five: (userData.top_five as unknown as Album[] | null) ?? undefined
         };
 
         return user;

@@ -162,20 +162,20 @@ export async function getReviewById(reviewId: string): Promise<Review | null> {
 
         return {
             reviewId: reviewData.review_id,
-            text: reviewData.review_text,
-            title: reviewData.review_title,
-            id: reviewData.song_id ?? reviewData.album_id,
+            text: reviewData.review_text ?? "",
+            title: reviewData.review_title ?? undefined,
+            id: reviewData.song_id ?? reviewData.album_id ?? "",
             type: reviewType,
-            createdAt: reviewData.created_at,
+            createdAt: reviewData.created_at ?? "",
             name: name,
             album_cover_url: coverUrl,
             likes: reviewData.likes.length,
             comments: comments,
             creator: {
                 accountId: reviewData.creator.user_id,
-                name: reviewData.creator.name,
+                name: reviewData.creator.name ?? "",
                 username: reviewData.creator.username,
-                email: reviewData.creator.email,
+                email: reviewData.creator.email ?? "",
                 imageUrl: await getProfileUrl(reviewData.creator.user_id, reviewData.creator.avatar_url),
                 bio: reviewData.creator.bio ?? "",
             }

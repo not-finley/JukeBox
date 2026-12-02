@@ -1,4 +1,4 @@
-import { AlbumDetails, SpotifyAlbum, SpotifyAlbumWithTracks, SpotifyTrack } from "@/types";
+import { Album, AlbumDetails, SpotifyAlbum, SpotifyAlbumWithTracks, SpotifyTrack } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { normalizeReleaseDate } from "../utils/dates";
 
@@ -40,12 +40,21 @@ export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails
 
         if (reviewError) throw reviewError;
 
+        const albumSummary: Album = {
+            albumId: albumData.album_id,
+            title: albumData.title,
+            spotify_url: albumData.spotify_url ?? "",
+            album_cover_url: albumData.album_cover_url ?? "",
+            release_date: albumData.release_date ?? "",
+            album_type: albumData.album_type ?? "",
+        };
+
         const album: AlbumDetails = {
             albumId: albumData.album_id,
             title: albumData.title,
-            spotify_url: albumData.spotify_url,
-            album_cover_url: albumData.album_cover_url,
-            release_date: albumData.release_date,
+            spotify_url: albumData.spotify_url ?? "",
+            album_cover_url: albumData.album_cover_url ?? "",
+            release_date: albumData.release_date ?? "",
             tracks: songData.map((s: any) => ({
                 songId: s.song_id,
                 title: s.title,
@@ -55,13 +64,13 @@ export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails
                 ratings: [],
                 artists: [],
                 spotify_url: s.spotify_url,
-                album_cover_url: albumData.album_cover_url,
-                release_date: albumData.release_date,
+                album_cover_url: albumData.album_cover_url ?? "",
+                release_date: albumData.release_date ?? "",
                 popularity: s.pop,
                 isrc: s.isrc,  
                 preview_url: s.preview_url || null, // Pull straight from DB if cached, or null
             })),
-            album_type: albumData.album_type,
+            album_type: albumData.album_type ?? "",
             artists: artistList,
             reviews: await Promise.all(
                 reviews.map(async (r: any) => {
@@ -87,7 +96,7 @@ export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails
                             imageUrl,
                             bio: r.creator.bio ?? ""
                         },
-                        album: albumData,
+                        album: albumSummary,
                         likes: r.likes.length,
                         createdAt: r.created_at,
                         updatedAt: r.created_at,
@@ -146,7 +155,7 @@ export async function getAlbumTrackRatings(
     // Simplify the structure to just song_id and rating
     return data.map((t) => ({
         songId: t.song_id,
-        rating: t.rating,
+        rating: t.rating ?? 0,
     }));
 }
 
@@ -225,7 +234,7 @@ export async function addAlbumComplex(album: SpotifyAlbumWithTracks) {
         } else {
             const { error: albumUpdate } = await supabase
                 .from("albums")
-                .update([{
+                .update({
                     title: album.name,
                     spotify_url: album.external_urls.spotify,
                     album_cover_url: album.images[0]?.url,
@@ -233,7 +242,7 @@ export async function addAlbumComplex(album: SpotifyAlbumWithTracks) {
                     total_tracks: album.total_tracks,
                     fully_loaded: true,
                     album_type: album.album_type
-                }])
+                })
                 .eq("album_id", album.id);
             if (albumUpdate) throw albumUpdate;
         }
@@ -348,7 +357,7 @@ export async function getRatingAlbum(albumId: string, userId: string): Promise<n
         if (!rating) return 0;
 
 
-        return rating.rating;
+        return rating.rating ?? 0;
     } catch (error) {
         console.error('Failed to fetch raiting:', error);
         return 0;

@@ -31,9 +31,8 @@ export async function getArtistDetailsById(artistId: string): Promise<ArtistDeta
         return {
             artistId: artistData.artist_id,
             name: artistData.name,
-            spotify_url: artistData.spotify_url,
-            image_url: artistData.image_url,
-            followers: artistData.followers,
+            spotify_url: artistData.spotify_url ?? "",
+            image_url: artistData.image_url ?? "",
             genres: [],
             albums
         };

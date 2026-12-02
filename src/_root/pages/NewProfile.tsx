@@ -107,14 +107,14 @@ const ProfileComponent = ({
 
     const handleSave = async () => {
         try {
-            const updatedUserData = await updateUser({
+            await updateUser({
                 accountId: profileuser.accountId,
                 bio,
                 imageFile,
                 topFive
             });
 
-            const newBaseUrl = updatedUserData.profile_url || profileuser.imageUrl || fallbackImage;
+            const newBaseUrl = profileuser.imageUrl || fallbackImage;
             
             const cacheBustedUrl = imageFile 
                 ? `${newBaseUrl.split('?')[0]}?t=${new Date().getTime()}`

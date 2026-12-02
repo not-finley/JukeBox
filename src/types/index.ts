@@ -216,7 +216,7 @@ export type ArtistDetails = {
   name: string;
   spotify_url: string;
   image_url: string;
-  followers: number;
+  followers?: number;
   genres: string[];
   albums: Album[];
 }
