@@ -18,6 +18,7 @@ import ListenNextButton from "@/components/shared/ListenNextButton";
 import Suggestions from '@/components/Suggestions';
 import StarIcon from '@/components/shared/StarIcon';
 import NotFound from '@/components/shared/NotFound';
+import EmptyState from '@/components/shared/EmptyState';
 
 
 const Album = () => {
@@ -402,9 +403,18 @@ const Album = () => {
                                 </div>
 
                                 {globalTotal <= 0 && (
-                                    <div className='w-full p-6 text-center bg-gray-900/40 rounded-2xl border border-white/5 mb-4'>
-                                        <p className='text-sm text-gray-400'>No ratings yet — be the first!</p>
-                                    </div>
+                                    <EmptyState className="mb-4" title="Nobody has rated this yet" description="Your rating gets it started.">
+                                        <button
+                                            type="button"
+                                            onClick={() => document.getElementById("rate-this")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                                            className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all active:scale-95"
+                                        >
+                                            Rate it
+                                        </button>
+                                        <Link to={`/album/${album?.albumId}/add-review`} className="px-4 h-9 inline-flex items-center rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider border border-white/10 transition-all active:scale-95">
+                                            Write a review
+                                        </Link>
+                                    </EmptyState>
                                 )}
 
                                 {globalTotal > 0 && (
@@ -453,7 +463,7 @@ const Album = () => {
                                         </Link>
                                     </div>
 
-                                    <div className="flex items-center justify-between px-4 h-12 bg-black/40 border border-white/5 rounded-xl">
+                                    <div id="rate-this" className="flex items-center justify-between px-4 h-12 bg-black/40 border border-white/5 rounded-xl">
                                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tight">Your Rating</span>
                                         <div className="flex gap-1">
                                             {[...Array(5)].map((_, starIndex) => {
@@ -483,9 +493,11 @@ const Album = () => {
                         <section className="mt-8">
                             <h2 className="text-xl sm:text-2xl font-bold mb-4 text-white">Reviews</h2>
                             {album?.reviews.length === 0 ? (
-                                <p className="text-center text-gray-400 text-sm py-6 bg-gray-900/20 rounded-2xl border border-white/5">
-                                    No reviews yet - be the first to start the conversation!
-                                </p>
+                                <EmptyState title="No reviews yet" description="Say what you think of it.">
+                                    <Link to={`/album/${album?.albumId}/add-review`} className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all active:scale-95">
+                                        Write the first review
+                                    </Link>
+                                </EmptyState>
                             ) : null}
                             <div className="space-y-3">
                                 {album?.reviews.map((r) => (

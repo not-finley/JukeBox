@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { timeAgo } from "@/lib/supabase/api";
+import EmptyState from "@/components/shared/EmptyState";
+import { listenersLabel, playsLabel } from "@/lib/activityLabel";
 
 interface TrendingListProps {
     title: string;
@@ -19,6 +21,12 @@ const TrendingList = ({ title, items, type }: TrendingListProps) => {
             </h1>
         </div>
 
+        {items.length === 0 && (
+            <EmptyState title={`No ${type} yet`} description="Be the first to put something here.">
+                <Link to="/search" className="px-4 h-9 inline-flex items-center rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold uppercase tracking-wider transition-all active:scale-95">Search Jukeboxd</Link>
+            </EmptyState>
+        )}
+
         {/* Dynamic Layouts */}
         {type === "songs" && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -29,7 +37,7 @@ const TrendingList = ({ title, items, type }: TrendingListProps) => {
                 <img src={song.albumCoverUrl} className="w-16 h-16 rounded-lg object-cover" />
                 <div className="flex-1 min-w-0">
                     <p className="text-white font-bold truncate group-hover:text-accent-400">{song.title}</p>
-                    <p className="text-gray-500 text-sm">{song.playCount} plays</p>
+                    {playsLabel(song.playCount, null) && <p className="text-gray-500 text-sm">{playsLabel(song.playCount, null)}</p>}
                 </div>
                 </Link>
             ))}
@@ -44,7 +52,7 @@ const TrendingList = ({ title, items, type }: TrendingListProps) => {
                     <img src={album.albumCoverUrl} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 </div>
                 <p className="text-white font-bold truncate">{album.title}</p>
-                <p className="text-gray-500 text-xs">{album.playCount} listeners</p>
+                {listenersLabel(album.playCount) && <p className="text-gray-500 text-xs">{listenersLabel(album.playCount)}</p>}
                 </Link>
             ))}
             </div>
