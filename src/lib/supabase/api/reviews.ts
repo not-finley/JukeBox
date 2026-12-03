@@ -3,6 +3,7 @@ import { Review, Comment } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileUrl } from "./users";
 import { clearFromListenNext } from "./listenNext";
+import { trackEvent } from "@/lib/analytics";
 
 export async function addReviewSong(songId: string, userId: string, reviewText: string, reviewTitle?: string) {
     const id = nanoid();
@@ -43,6 +44,7 @@ export async function addReviewSong(songId: string, userId: string, reviewText: 
         if (!review) throw new Error("Failed to add review");
 
         await clearFromListenNext(userId, songId);
+        trackEvent("review_posted", { type: "song" });
 
         return review;
     } catch (error) {
@@ -92,6 +94,7 @@ export async function addReviewAlbum(albumId: string, userId: string, reviewText
         if (!review) throw new Error("Failed to add review");
 
         await clearFromListenNext(userId, albumId);
+        trackEvent("review_posted", { type: "album" });
 
         return review;
     } catch (error) {

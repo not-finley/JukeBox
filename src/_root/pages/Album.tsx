@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { getSpotifyToken, SpotifyAlbumById } from '@/lib/integrations/spotify';
 import { AlbumDetailSkeleton } from '@/components/shared/PageSkeletons';
 import { useUserContext } from '@/lib/AuthContext';
+import ShareButton from '@/components/shared/ShareButton';
 import { filterBlocked, useBlockedUsers } from '@/lib/blockedUsers';
 
 import { FaSpotify } from "react-icons/fa";
@@ -303,6 +304,8 @@ const Album = () => {
                                             refreshKey={listenVersion}
                                             onRequireAuth={() => setShowAuthModal(true)}
                                         />
+
+                                        <ShareButton kind="album" variant="pill" path={`/album/${album.albumId}`} title={album.title} />
 
                                         {album.spotify_url && (
                                             <a

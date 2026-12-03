@@ -13,6 +13,7 @@ import RatingsTab from "@/components/profile/RatingsTab";
 import PlaylistsTab from "@/components/profile/PlaylistsTab";
 import NotFound from "@/components/shared/NotFound";
 import ReportButton from "@/components/shared/ReportButton";
+import ShareButton from "@/components/shared/ShareButton";
 import BlockUserButton from "@/components/shared/BlockUserButton";
 import { useBlockedUsers } from "@/lib/blockedUsers";
 
@@ -289,6 +290,9 @@ const ProfileComponent = ({
                     {isFollowing ? "Following" : "Follow"}
                     </button>
                 )}
+                <div className="flex items-center gap-4 self-center">
+                    <ShareButton kind="profile" path={`/profile/${profileuser.accountId}`} title={`@${profileuser.username} on Jukeboxd`} />
+                </div>
                 {!isCurrentUser && (
                     <div className="flex items-center gap-4 self-center">
                         <ReportButton targetType="user" targetId={profileuser.accountId} reportedUserId={profileuser.accountId} snapshot={`@${profileuser.username}: ${profileuser.bio ?? ""}`} />

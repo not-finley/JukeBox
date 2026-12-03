@@ -19,6 +19,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useSignInAccount } from "@/lib/react-query/queriesAndMutations";
 import { createUserAccount, isUsernameTaken } from "@/lib/supabase/api";
+import { trackEvent } from "@/lib/analytics";
 import { friendlyAuthError } from "@/lib/auth/errors";
 import OAuthButtons from "@/components/shared/OAuthButtons";
 
@@ -66,6 +67,7 @@ const SignupForm = () => {
         name: values.name,
         username: values.username,
       });
+      trackEvent("sign_up", { method: "email" });
 
       const session = await signInAccount({ email: values.email, password: values.password });
 

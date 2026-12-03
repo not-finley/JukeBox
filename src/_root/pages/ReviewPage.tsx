@@ -27,6 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ReviewPageSkeleton } from "@/components/shared/PageSkeletons";
 import { Comment } from "@/types";
 import ReportButton from "@/components/shared/ReportButton";
+import ShareButton from "@/components/shared/ShareButton";
 import BlockUserButton from "@/components/shared/BlockUserButton";
 import { filterBlocked, useBlockedUsers } from "@/lib/blockedUsers";
 import AuthModal from "@/components/shared/AuthModal";
@@ -348,6 +349,12 @@ export default function ReviewPage() {
               </button>
             )}
             {isOwn && !editing && <ConfirmDeleteButton message="Delete this review? Its comments and likes go too." onDelete={handleDelete} />}
+            <ShareButton
+              kind="review"
+              path={`/review/${review.reviewId}`}
+              title={`@${review.creator.username}'s review`}
+              text={review.title || undefined}
+            />
             <ReportButton
               targetType="review"
               targetId={review.reviewId}
