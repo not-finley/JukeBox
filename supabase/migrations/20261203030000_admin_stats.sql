@@ -1,5 +1,6 @@
 -- Numbers for the admin stats page (/admin/stats). Only admins can call it.
 -- Everything is computed from tables that already exist, so there is nothing to track in the app.
+-- Ids are compared as text: people's ids are text in the app's tables and uuid in auth.users.
 -- "Active" means the person logged a listen, wrote a review or followed someone that day.
 -- Safe to run more than once.
 
@@ -19,13 +20,13 @@ begin
   end if;
 
   with activity as (
-    select user_id, listen_date::date as day from public.album_listens
-    union all select user_id, listen_date::date from public.song_listens
-    union all select user_id, created_at::date from public.reviews
-    union all select follower_id, follow_date::date from public.followers
+    select user_id::text as user_id, listen_date::date as day from public.album_listens
+    union all select user_id::text, listen_date::date from public.song_listens
+    union all select user_id::text, created_at::date from public.reviews
+    union all select follower_id::text, follow_date::date from public.followers
   ),
   signups as (
-    select id as user_id, created_at from auth.users
+    select id::text as user_id, created_at from auth.users
   ),
   series as (
     select generate_series(current_date - (days - 1), current_date, interval '1 day')::date as day
@@ -56,11 +57,11 @@ begin
       ) as came_back,
       exists (
         select 1 from public.reviews r
-        where r.user_id = c.user_id and r.created_at >= c.created_at and r.created_at < c.created_at + interval '7 days'
+        where r.user_id::text = c.user_id and r.created_at >= c.created_at and r.created_at < c.created_at + interval '7 days'
       ) as reviewed,
       exists (
         select 1 from public.followers f
-        where f.follower_id = c.user_id and f.follow_date >= c.created_at and f.follow_date < c.created_at + interval '7 days'
+        where f.follower_id::text = c.user_id and f.follow_date >= c.created_at and f.follow_date < c.created_at + interval '7 days'
       ) as followed
     from cohort c
   )
