@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabaseClient";
 import { removeFollow } from "./social";
-import { deleteReview } from "./reviews";
+import { deleteComment, deleteReview } from "./reviews";
 
 export type ReportTargetType = "review" | "comment" | "user";
 export type ReportStatus = "open" | "resolved" | "dismissed";
@@ -164,8 +164,8 @@ export async function removeReportedContent(report: Pick<ReportRow, "targetType"
             // Also clears the review's comments, likes and notifications, which a plain delete would trip over.
             if (!(await deleteReview(report.targetId))) return false;
         } else if (report.targetType === "comment") {
-            const { error } = await supabase.from("reviewcomment").delete().eq("comment_id", report.targetId);
-            if (error) throw error;
+            // Also takes the replies down with it, which a plain delete would trip over.
+            if (!(await deleteComment(report.targetId))) return false;
         } else {
             return false;
         }

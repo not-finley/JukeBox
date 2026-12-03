@@ -1313,6 +1313,10 @@ export type Database = {
       }
     }
     Functions: {
+      delete_comment: {
+        Args: { p_comment_id: string }
+        Returns: boolean
+      }
       delete_review: {
         Args: { p_review_id: string }
         Returns: boolean

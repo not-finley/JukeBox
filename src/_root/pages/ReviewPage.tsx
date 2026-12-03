@@ -15,11 +15,12 @@ import {
   addCommentToReview,
   updateReview,
   updateComment,
+  deleteComment,
   deleteReview,
   timeAgo,
 } from "@/lib/supabase/api";
 import ReviewEditForm from "@/components/ReviewEditForm";
-import DeleteReviewButton from "@/components/DeleteReviewButton";
+import ConfirmDeleteButton from "@/components/ConfirmDeleteButton";
 import CommentEditForm from "@/components/CommentEditForm";
 import { commentWasEdited } from "@/lib/commentEdits";
 import { useToast } from "@/hooks/use-toast";
@@ -79,6 +80,18 @@ export default function ReviewPage() {
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const [savingComment, setSavingComment] = useState(false);
   const isOwnComment = (c: Comment) => isAuthenticated && c.creator?.accountId === user.accountId;
+
+  const handleDeleteComment = async (commentId: string) => {
+    const ok = await deleteComment(commentId);
+    if (!ok) {
+      toast({ title: "Couldn't delete the comment", description: "Please try again.", variant: "destructive" });
+      return false;
+    }
+    // Replies go with their comment.
+    setComments((list) => list.filter((c) => c.commentId !== commentId && c.parentId !== commentId));
+    toast({ title: "Comment deleted" });
+    return true;
+  };
 
   const handleSaveComment = async (commentId: string, text: string) => {
     setSavingComment(true);
@@ -334,7 +347,7 @@ export default function ReviewPage() {
                 Edit review
               </button>
             )}
-            {isOwn && !editing && <DeleteReviewButton onDelete={handleDelete} />}
+            {isOwn && !editing && <ConfirmDeleteButton message="Delete this review? Its comments and likes go too." onDelete={handleDelete} />}
             <ReportButton
               targetType="review"
               targetId={review.reviewId}
@@ -411,6 +424,12 @@ export default function ReviewPage() {
                             Edit
                           </button>
                         )}
+                        {isOwnComment(c) && editingCommentId !== c.commentId && (
+                          <ConfirmDeleteButton
+                            message={replies.length > 0 ? "Delete this comment and its replies?" : "Delete this comment?"}
+                            onDelete={() => handleDeleteComment(c.commentId)}
+                          />
+                        )}
                         <ReportButton targetType="comment" targetId={c.commentId} reportedUserId={c.creator?.accountId} snapshot={c.text} />
                         <BlockUserButton userId={c.creator.accountId} username={c.creator.username} />
                       </div>
@@ -486,6 +505,9 @@ export default function ReviewPage() {
                             <button className="hover:text-gray-300 transition cursor-pointer" onClick={() => setEditingCommentId(reply.commentId)}>
                               Edit
                             </button>
+                          )}
+                          {isOwnComment(reply) && editingCommentId !== reply.commentId && (
+                            <ConfirmDeleteButton message="Delete this reply?" onDelete={() => handleDeleteComment(reply.commentId)} />
                           )}
                           <ReportButton targetType="comment" targetId={reply.commentId} reportedUserId={reply.creator?.accountId} snapshot={reply.text} />
                           <BlockUserButton userId={reply.creator.accountId} username={reply.creator.username} />

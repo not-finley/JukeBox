@@ -7,7 +7,7 @@ Required by Google Play for apps with user-generated content.
 - **Block** someone (from their profile, or from a review or comment, with a confirmation tap). Blocked people's reviews, comments and profile are hidden from the blocker, and the blocker stops following them. Blocked users are listed under **Settings → Blocked users**, where they can be unblocked.
 
 ## One-time setup
-1. Run `supabase/migrations/20261203000000_reports_and_blocks.sql` and `20261203020000_delete_review.sql` (the second is what lets moderators remove a review along with its comments and likes) (SQL editor, or `supabase db push`). It creates `content_reports`, `user_blocks` and `admins`, with row-level security so people can only see their own blocks and nobody but admins can read reports.
+1. Run `supabase/migrations/20261203000000_reports_and_blocks.sql` and `20261203020000_delete_review.sql` (the second is what lets moderators remove a review or comment along with what hangs off it) (SQL editor, or `supabase db push`). It creates `content_reports`, `user_blocks` and `admins`, with row-level security so people can only see their own blocks and nobody but admins can read reports.
 2. Make yourself a moderator, in the SQL editor:
    ```sql
    insert into public.admins (user_id) values ('<your user id from Authentication → Users>');

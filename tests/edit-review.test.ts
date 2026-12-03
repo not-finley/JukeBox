@@ -22,7 +22,7 @@ vi.mock("@/lib/supabaseClient", () => ({
 }));
 
 import ReviewEditForm from "@/components/ReviewEditForm";
-import { deleteReview, updateComment, updateReview } from "@/lib/supabase/api/reviews";
+import { deleteComment, deleteReview, updateComment, updateReview } from "@/lib/supabase/api/reviews";
 import CommentEditForm from "@/components/CommentEditForm";
 import { commentWasEdited } from "@/lib/commentEdits";
 
@@ -112,11 +112,11 @@ describe("ReviewEditForm", () => {
     });
 });
 
-describe("DeleteReviewButton", () => {
+describe("ConfirmDeleteButton", () => {
     it("needs a second tap and only then deletes", async () => {
-        const { default: DeleteReviewButton } = await import("@/components/DeleteReviewButton");
+        const { default: ConfirmDeleteButton } = await import("@/components/ConfirmDeleteButton");
         const onDelete = vi.fn().mockResolvedValue(true);
-        render(createElement(DeleteReviewButton, { onDelete }));
+        render(createElement(ConfirmDeleteButton, { onDelete, message: "Delete this review?" }));
 
         fireEvent.click(screen.getByRole("button", { name: "Delete" }));
         expect(onDelete).not.toHaveBeenCalled();
@@ -127,9 +127,9 @@ describe("DeleteReviewButton", () => {
     });
 
     it("can be cancelled, and stays usable after a failed delete", async () => {
-        const { default: DeleteReviewButton } = await import("@/components/DeleteReviewButton");
+        const { default: ConfirmDeleteButton } = await import("@/components/ConfirmDeleteButton");
         const onDelete = vi.fn().mockResolvedValue(false);
-        render(createElement(DeleteReviewButton, { onDelete }));
+        render(createElement(ConfirmDeleteButton, { onDelete, message: "Delete this review?" }));
 
         fireEvent.click(screen.getByRole("button", { name: "Delete" }));
         fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -226,5 +226,27 @@ describe("CommentEditForm", () => {
         expect(screen.getByText("A comment can't be empty.")).toBeTruthy();
         fireEvent.keyDown(screen.getByLabelText("Edit your comment"), { key: "Escape" });
         expect(onCancel).toHaveBeenCalled();
+    });
+});
+
+describe("deleteComment", () => {
+    afterEach(() => {
+        rpcResult.calls.length = 0;
+        rpcResult.data = true;
+        rpcResult.error = null;
+    });
+
+    it("asks the database to delete the comment and its replies", async () => {
+        expect(await deleteComment("c1")).toBe(true);
+        expect(rpcResult.calls).toEqual([["delete_comment", { p_comment_id: "c1" }]]);
+    });
+
+    it("reports false when it's gone or the database refuses", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        rpcResult.data = false;
+        expect(await deleteComment("c1")).toBe(false);
+        rpcResult.data = null;
+        rpcResult.error = { message: "You can only delete your own comments" };
+        expect(await deleteComment("c1")).toBe(false);
     });
 });

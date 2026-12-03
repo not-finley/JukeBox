@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 
-interface DeleteReviewButtonProps {
-    // Resolves true once the review is gone.
+interface ConfirmDeleteButtonProps {
+    // Resolves true once the thing is gone.
     onDelete: () => Promise<boolean>;
+    // Shown while confirming, e.g. "Delete this comment?"
+    message: string;
 }
 
-// Two taps on purpose: deleting a review also removes its comments and likes, and can't be undone.
-const DeleteReviewButton = ({ onDelete }: DeleteReviewButtonProps) => {
+// Two taps on purpose: deleting can't be undone.
+const ConfirmDeleteButton = ({ onDelete, message }: ConfirmDeleteButtonProps) => {
     const [confirming, setConfirming] = useState(false);
     const [busy, setBusy] = useState(false);
 
@@ -22,7 +24,7 @@ const DeleteReviewButton = ({ onDelete }: DeleteReviewButtonProps) => {
     if (confirming) {
         return (
             <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" role="alertdialog" aria-label="Confirm delete">
-                <span className="text-gray-300">Delete this review? Its comments and likes go too.</span>
+                <span className="text-gray-300">{message}</span>
                 <button type="button" onClick={confirm} disabled={busy} className="font-bold text-danger-400 hover:text-danger-300 disabled:opacity-50">
                     {busy ? "Deleting…" : "Delete"}
                 </button>
@@ -45,4 +47,4 @@ const DeleteReviewButton = ({ onDelete }: DeleteReviewButtonProps) => {
     );
 };
 
-export default DeleteReviewButton;
+export default ConfirmDeleteButton;

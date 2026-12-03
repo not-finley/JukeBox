@@ -157,6 +157,18 @@ export async function updateComment(
     }
 }
 
+// Deletes a comment and any replies to it. Allowed for its author (and moderators); the database enforces that.
+export async function deleteComment(commentId: string): Promise<boolean> {
+    try {
+        const { data, error } = await supabase.rpc("delete_comment", { p_comment_id: commentId });
+        if (error) throw error;
+        return data === true;
+    } catch (error) {
+        console.error("Failed to delete comment:", error);
+        return false;
+    }
+}
+
 // Deletes a review along with its comments and likes. Allowed for its author (and moderators); the database enforces that.
 export async function deleteReview(reviewId: string): Promise<boolean> {
     try {
