@@ -22,7 +22,9 @@ vi.mock("@/lib/supabaseClient", () => ({
 }));
 
 import ReviewEditForm from "@/components/ReviewEditForm";
-import { deleteReview, updateReview } from "@/lib/supabase/api/reviews";
+import { deleteReview, updateComment, updateReview } from "@/lib/supabase/api/reviews";
+import CommentEditForm from "@/components/CommentEditForm";
+import { commentWasEdited } from "@/lib/commentEdits";
 
 afterEach(() => {
     cleanup();
@@ -159,5 +161,70 @@ describe("deleteReview", () => {
         rpcResult.data = null;
         rpcResult.error = { message: "You can only delete your own reviews" };
         expect(await deleteReview("r1")).toBe(false);
+    });
+});
+
+describe("updateComment", () => {
+    it("saves trimmed text, stamps the edit time, and only touches your own comment", async () => {
+        db.result.data = { content: "Fixed", updated_at: "2026-12-03T11:00:00Z" };
+        const saved = await updateComment("c1", "me", "  Fixed ");
+
+        expect(saved).toEqual({ text: "Fixed", updatedAt: "2026-12-03T11:00:00Z" });
+        expect(db.calls.table).toBe("reviewcomment");
+        expect(db.calls.eq).toEqual([["comment_id", "c1"], ["user_id", "me"]]);
+        expect(db.calls.update).toMatchObject({ content: "Fixed" });
+    });
+
+    it("refuses an empty comment, and returns null when nothing was saved", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        expect(await updateComment("c1", "me", "  ")).toBeNull();
+        db.result.data = null;
+        db.result.error = { message: "no rows" };
+        expect(await updateComment("c1", "me", "hello")).toBeNull();
+    });
+});
+
+describe("commentWasEdited", () => {
+    it("is false for never-edited comments, including ones whose updated time was set when posted", () => {
+        expect(commentWasEdited("2026-12-03T10:00:00Z", null)).toBe(false);
+        expect(commentWasEdited("2026-12-03T10:00:00Z", undefined)).toBe(false);
+        expect(commentWasEdited("2026-12-03T10:00:00Z", "2026-12-03T10:00:00Z")).toBe(false);
+        expect(commentWasEdited("2026-12-03T10:00:00Z", "2026-12-03T10:00:04Z")).toBe(false);
+    });
+
+    it("is true when the edit came well after posting", () => {
+        expect(commentWasEdited("2026-12-03T10:00:00Z", "2026-12-03T10:05:00Z")).toBe(true);
+    });
+
+    it("ignores unreadable dates", () => {
+        expect(commentWasEdited("nope", "2026-12-03T10:05:00Z")).toBe(false);
+    });
+});
+
+describe("CommentEditForm", () => {
+    const setup = (props = {}) => {
+        const onSave = vi.fn();
+        const onCancel = vi.fn();
+        render(createElement(CommentEditForm, { initialText: "first draft", saving: false, onSave, onCancel, ...props }));
+        return { onSave, onCancel };
+    };
+    const save = () => screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+
+    it("only offers Save once the text has changed, then saves it", () => {
+        const { onSave } = setup();
+        expect(save().disabled).toBe(true);
+        fireEvent.change(screen.getByLabelText("Edit your comment"), { target: { value: "second draft" } });
+        expect(save().disabled).toBe(false);
+        fireEvent.click(save());
+        expect(onSave).toHaveBeenCalledWith("second draft");
+    });
+
+    it("won't save an empty comment, and Escape cancels", () => {
+        const { onCancel } = setup();
+        fireEvent.change(screen.getByLabelText("Edit your comment"), { target: { value: " " } });
+        expect(save().disabled).toBe(true);
+        expect(screen.getByText("A comment can't be empty.")).toBeTruthy();
+        fireEvent.keyDown(screen.getByLabelText("Edit your comment"), { key: "Escape" });
+        expect(onCancel).toHaveBeenCalled();
     });
 });

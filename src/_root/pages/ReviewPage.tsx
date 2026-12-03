@@ -14,11 +14,14 @@ import {
   getReviewById,
   addCommentToReview,
   updateReview,
+  updateComment,
   deleteReview,
   timeAgo,
 } from "@/lib/supabase/api";
 import ReviewEditForm from "@/components/ReviewEditForm";
 import DeleteReviewButton from "@/components/DeleteReviewButton";
+import CommentEditForm from "@/components/CommentEditForm";
+import { commentWasEdited } from "@/lib/commentEdits";
 import { useToast } from "@/hooks/use-toast";
 import { ReviewPageSkeleton } from "@/components/shared/PageSkeletons";
 import { Comment } from "@/types";
@@ -71,6 +74,22 @@ export default function ReviewPage() {
     toast({ title: "Review deleted" });
     navigate(`/${review.type === "song" ? "song" : "album"}/${review.id}`, { replace: true });
     return true;
+  };
+
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [savingComment, setSavingComment] = useState(false);
+  const isOwnComment = (c: Comment) => isAuthenticated && c.creator?.accountId === user.accountId;
+
+  const handleSaveComment = async (commentId: string, text: string) => {
+    setSavingComment(true);
+    const saved = await updateComment(commentId, user.accountId, text);
+    setSavingComment(false);
+    if (!saved) {
+      toast({ title: "Couldn't save your comment", description: "Please try again.", variant: "destructive" });
+      return;
+    }
+    setComments((list) => list.map((c) => (c.commentId === commentId ? { ...c, text: saved.text, updatedAt: saved.updatedAt } : c)));
+    setEditingCommentId(null);
   };
 
   const handleSaveEdit = async ({ title, text }: { title: string; text: string }) => {
@@ -364,12 +383,17 @@ export default function ReviewPage() {
                             {c.creator?.username}
                           </span>{" "}
                         </Link>
-                        {c.text}
+                        {editingCommentId !== c.commentId && c.text}
                       </p>
+                      {editingCommentId === c.commentId && (
+                        <div className="mt-2">
+                          <CommentEditForm initialText={c.text} saving={savingComment} onSave={(t) => handleSaveComment(c.commentId, t)} onCancel={() => setEditingCommentId(null)} />
+                        </div>
+                      )}
 
                       {/* Meta Row */}
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-gray-500">
-                        <span className="whitespace-nowrap">{timeAgo(c.createdAt)}</span>
+                        <span className="whitespace-nowrap">{timeAgo(c.createdAt)}{commentWasEdited(c.createdAt, c.updatedAt) && " · edited"}</span>
                         <button
                           className="hover:text-gray-300 transition cursor-pointer"
                           onClick={() => {
@@ -382,6 +406,11 @@ export default function ReviewPage() {
                         >
                           Reply
                         </button>
+                        {isOwnComment(c) && editingCommentId !== c.commentId && (
+                          <button className="hover:text-gray-300 transition cursor-pointer" onClick={() => setEditingCommentId(c.commentId)}>
+                            Edit
+                          </button>
+                        )}
                         <ReportButton targetType="comment" targetId={c.commentId} reportedUserId={c.creator?.accountId} snapshot={c.text} />
                         <BlockUserButton userId={c.creator.accountId} username={c.creator.username} />
                       </div>
@@ -444,10 +473,20 @@ export default function ReviewPage() {
                               {reply.creator?.username}
                             </span>
                           </Link>{" "}
-                          {reply.text}
+                          {editingCommentId !== reply.commentId && reply.text}
                         </p>
-                        <div className="flex items-center gap-4 mt-1 text-xs text-gray-500">
-                          <span>{timeAgo(reply.createdAt)}</span>
+                        {editingCommentId === reply.commentId && (
+                          <div className="mt-2">
+                            <CommentEditForm initialText={reply.text} saving={savingComment} onSave={(t) => handleSaveComment(reply.commentId, t)} onCancel={() => setEditingCommentId(null)} />
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-gray-500">
+                          <span className="whitespace-nowrap">{timeAgo(reply.createdAt)}{commentWasEdited(reply.createdAt, reply.updatedAt) && " · edited"}</span>
+                          {isOwnComment(reply) && editingCommentId !== reply.commentId && (
+                            <button className="hover:text-gray-300 transition cursor-pointer" onClick={() => setEditingCommentId(reply.commentId)}>
+                              Edit
+                            </button>
+                          )}
                           <ReportButton targetType="comment" targetId={reply.commentId} reportedUserId={reply.creator?.accountId} snapshot={reply.text} />
                           <BlockUserButton userId={reply.creator.accountId} username={reply.creator.username} />
                         </div>

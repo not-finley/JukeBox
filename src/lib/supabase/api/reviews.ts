@@ -131,6 +131,32 @@ export async function updateReview(
     }
 }
 
+// Edits your own comment. Resolves the saved text and edit time, or null if it wasn't saved.
+export async function updateComment(
+    commentId: string,
+    userId: string,
+    text: string
+): Promise<{ text: string; updatedAt: string } | null> {
+    const trimmed = text.trim();
+    if (!trimmed || trimmed.length > REVIEW_TEXT_MAX) return null;
+
+    try {
+        const updatedAt = new Date().toISOString();
+        const { data, error } = await supabase
+            .from("reviewcomment")
+            .update({ content: trimmed, updated_at: updatedAt })
+            .eq("comment_id", commentId)
+            .eq("user_id", userId)
+            .select("content, updated_at")
+            .single();
+        if (error) throw error;
+        return { text: data.content, updatedAt: data.updated_at ?? updatedAt };
+    } catch (error) {
+        console.error("Failed to update comment:", error);
+        return null;
+    }
+}
+
 // Deletes a review along with its comments and likes. Allowed for its author (and moderators); the database enforces that.
 export async function deleteReview(reviewId: string): Promise<boolean> {
     try {
