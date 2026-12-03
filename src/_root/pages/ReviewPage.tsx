@@ -26,9 +26,8 @@ import { commentWasEdited } from "@/lib/commentEdits";
 import { useToast } from "@/hooks/use-toast";
 import { ReviewPageSkeleton } from "@/components/shared/PageSkeletons";
 import { Comment } from "@/types";
-import ReportButton from "@/components/shared/ReportButton";
+import ModerationMenu from "@/components/shared/ModerationMenu";
 import ShareButton from "@/components/shared/ShareButton";
-import BlockUserButton from "@/components/shared/BlockUserButton";
 import { filterBlocked, useBlockedUsers } from "@/lib/blockedUsers";
 import AuthModal from "@/components/shared/AuthModal";
 import NotFound from "@/components/shared/NotFound";
@@ -355,13 +354,15 @@ export default function ReviewPage() {
               title={`@${review.creator.username}'s review`}
               text={review.title || undefined}
             />
-            <ReportButton
+            <ModerationMenu
+              appearance="inline"
+              align="left"
               targetType="review"
               targetId={review.reviewId}
               reportedUserId={review.creator.accountId}
+              username={review.creator.username}
               snapshot={[review.title, review.text].filter(Boolean).join("\n")}
             />
-            <BlockUserButton userId={review.creator.accountId} username={review.creator.username} />
           </div>
 
 
@@ -437,8 +438,9 @@ export default function ReviewPage() {
                             onDelete={() => handleDeleteComment(c.commentId)}
                           />
                         )}
-                        <ReportButton targetType="comment" targetId={c.commentId} reportedUserId={c.creator?.accountId} snapshot={c.text} />
-                        <BlockUserButton userId={c.creator.accountId} username={c.creator.username} />
+                        <span className="ml-auto">
+                          <ModerationMenu appearance="inline" targetType="comment" targetId={c.commentId} reportedUserId={c.creator.accountId} username={c.creator.username} snapshot={c.text} />
+                        </span>
                       </div>
 
                       {/* Reply Input Field */}
@@ -516,8 +518,9 @@ export default function ReviewPage() {
                           {isOwnComment(reply) && editingCommentId !== reply.commentId && (
                             <ConfirmDeleteButton message="Delete this reply?" onDelete={() => handleDeleteComment(reply.commentId)} />
                           )}
-                          <ReportButton targetType="comment" targetId={reply.commentId} reportedUserId={reply.creator?.accountId} snapshot={reply.text} />
-                          <BlockUserButton userId={reply.creator.accountId} username={reply.creator.username} />
+                          <span className="ml-auto">
+                            <ModerationMenu appearance="inline" targetType="comment" targetId={reply.commentId} reportedUserId={reply.creator.accountId} username={reply.creator.username} snapshot={reply.text} />
+                          </span>
                         </div>
                       </div>
                     </div>

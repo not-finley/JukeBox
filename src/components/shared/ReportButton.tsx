@@ -16,9 +16,11 @@ interface ReportButtonProps {
     snapshot?: string;
     label?: string;
     className?: string;
+    // "menu" is a full-width row for use inside a menu.
+    variant?: "link" | "menu";
 }
 
-const ReportButton = ({ targetType, targetId, reportedUserId, snapshot, label = "Report", className = "" }: ReportButtonProps) => {
+const ReportButton = ({ targetType, targetId, reportedUserId, snapshot, label = "Report", className = "", variant = "link" }: ReportButtonProps) => {
     const { user, isAuthenticated } = useUserContext();
     const { toast } = useToast();
     const [open, setOpen] = useState(false);
@@ -59,10 +61,10 @@ const ReportButton = ({ targetType, targetId, reportedUserId, snapshot, label = 
                     if (isAuthenticated) setOpen(true);
                     else setShowAuth(true);
                 }}
-                className={`inline-flex items-center gap-1 text-xs text-gray-500 hover:text-danger-400 transition-colors ${className}`}
+                className={`${variant === "menu" ? "flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-200 hover:bg-white/5 transition-colors" : "inline-flex items-center gap-1 text-xs text-gray-500 hover:text-danger-400 transition-colors"} ${className}`}
                 aria-label={`${label} ${targetType}`}
             >
-                <Flag size={13} aria-hidden />
+                <Flag size={variant === "menu" ? 16 : 13} aria-hidden />
                 {label}
             </button>
 
