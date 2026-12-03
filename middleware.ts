@@ -46,6 +46,39 @@ async function query<T>(table: string, filter: string, select: string): Promise<
     return (await response.json()) as T[];
 }
 
+// Row count without downloading the rows: PostgREST reports the total in the Content-Range header ("0-0/142").
+async function count(table: string, filter: string): Promise<number | null> {
+    const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (!key) return null;
+
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${filter}&select=*`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}`, Prefer: 'count=exact', Range: '0-0' },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    const total = Number(response.headers.get('content-range')?.split('/')[1]);
+    return response.ok && Number.isFinite(total) ? total : null;
+}
+
+export const stars = (rating: number | null | undefined): string | null => {
+    if (!rating || rating <= 0) return null;
+    return `${'★'.repeat(Math.floor(rating))}${rating % 1 >= 0.5 ? '½' : ''}`;
+};
+
+const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
+
+// The app shows the uploaded photo at a known storage path when avatar_url is empty. Do the same, but check it
+// exists first, because a missing photo would make a broken image in the card.
+async function profilePhoto(userId: string, avatarUrl: string | null): Promise<string | undefined> {
+    if (avatarUrl && avatarUrl.startsWith('https://')) return avatarUrl;
+    const stored = `${SUPABASE_URL}/storage/v1/object/public/profiles/${encodeURIComponent(userId)}/profile.jpg`;
+    try {
+        const response = await fetch(stored, { method: 'HEAD', signal: AbortSignal.timeout(1500) });
+        return response.ok ? stored : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 const artistNames = (rows: { artist: { name: string } | null }[]): string =>
     rows.map((row) => row.artist?.name).filter(Boolean).join(', ');
 
@@ -93,33 +126,72 @@ export async function loadPreview(type: PreviewType, id: string): Promise<Previe
     }
 
     if (type === 'profile') {
-        const users = await query<{ username: string; name: string | null; bio: string | null; avatar_url: string | null }>(
-            'users', eq, 'username,name,bio,avatar_url');
+        const users = await query<{ username: string; name: string | null; bio: string | null; avatar_url: string | null; top_five: unknown }>(
+            'users', eq, 'username,name,bio,avatar_url,top_five');
         const user = users[0];
         if (!user) return null;
+
+        const [listens, reviews, followers, photo] = await Promise.all([
+            count('user_history_view', `user_id=eq.${encodeURIComponent(id)}`).catch(() => null),
+            count('searchable_reviews', `user_id=eq.${encodeURIComponent(id)}`).catch(() => null),
+            count('followers', `following_id=eq.${encodeURIComponent(id)}`).catch(() => null),
+            profilePhoto(id, user.avatar_url),
+        ]);
+
+        const favorites = (Array.isArray(user.top_five) ? user.top_five : []) as { name?: string; album_cover_url?: string }[];
+        const favoriteNames = favorites.map((album) => album.name).filter((name): name is string => !!name).slice(0, 3);
+
+        const facts = [
+            listens !== null && plural(listens, 'listen'),
+            reviews !== null && plural(reviews, 'review'),
+            followers !== null && plural(followers, 'follower'),
+        ].filter(Boolean).join(' · ');
+        const parts = [
+            facts,
+            favoriteNames.length > 0 && `Favorites: ${favoriteNames.join(', ')}`,
+            user.bio && clip(user.bio, 110),
+        ].filter(Boolean);
+
         return {
             title: user.name ? `${user.name} (@${user.username})` : `@${user.username}`,
-            description: clip(user.bio || `See what @${user.username} has been listening to on JukeBoxd.`),
-            image: user.avatar_url ?? undefined,
+            description: clip(parts.join(' · ') || `See what @${user.username} has been listening to on JukeBoxd.`, 260),
+            // No photo: their first favorite album's cover is a better card than the generic site image.
+            image: photo ?? favorites.find((album) => album.album_cover_url)?.album_cover_url,
         };
     }
 
     // The searchable_reviews view already joins the album or song title and the cover.
     const reviews = await query<{
         review_title: string | null; review_text: string | null; user_id: string | null;
+        album_id: string | null; song_id: string | null;
         album_title: string | null; song_title: string | null; effective_cover_url: string | null;
-    }>('searchable_reviews', eq, 'review_title,review_text,user_id,album_title,song_title,effective_cover_url');
+    }>('searchable_reviews', eq, 'review_title,review_text,user_id,album_id,song_id,album_title,song_title,effective_cover_url');
     const review = reviews[0];
     if (!review) return null;
 
-    const users = review.user_id
-        ? await query<{ username: string }>('users', `user_id=eq.${encodeURIComponent(review.user_id)}`, 'username')
-        : [];
-    const about = review.album_title || review.song_title;
+    // The author, their star rating of the same thing, and (for albums) the artist.
+    const who = review.user_id ? encodeURIComponent(review.user_id) : null;
+    const [users, ratings, artists] = await Promise.all([
+        who ? query<{ username: string }>('users', `user_id=eq.${who}`, 'username') : [],
+        who && review.album_id
+            ? query<{ rating: number | null }>('album_rating', `album_id=eq.${encodeURIComponent(review.album_id)}&user_id=eq.${who}`, 'rating')
+            : who && review.song_id
+                ? query<{ rating: number | null }>('song_rating', `song_id=eq.${encodeURIComponent(review.song_id)}&user_id=eq.${who}`, 'rating')
+                : [],
+        review.album_id && !review.song_id
+            ? query<{ artist: { name: string } | null }>('artistalbum', `album_id=eq.${encodeURIComponent(review.album_id)}`, 'artist:artists(name)')
+            : [],
+    ].map((request) => Promise.resolve(request).catch(() => []))) as [{ username: string }[], { rating: number | null }[], { artist: { name: string } | null }[]];
+
+    const about = review.song_title || review.album_title;
+    const by = artistNames(artists);
+    const rating = stars(ratings[0]?.rating);
     const author = users[0]?.username;
+    const text = [review.review_title, review.review_text].filter(Boolean).join(' – ');
+
     return {
-        title: `${author ? `@${author}'s review` : 'A review'}${about ? ` of ${about}` : ''}`,
-        description: clip([review.review_title, review.review_text].filter(Boolean).join(' – ') || 'Read this review on JukeBoxd.'),
+        title: `${rating ? `${rating} ` : ''}${author ? `@${author}'s review` : 'A review'}${about ? ` of ${about}` : ''}${by ? ` by ${by}` : ''}`,
+        description: text ? clip(`“${text}”`) : 'Read this review on JukeBoxd.',
         image: review.effective_cover_url ?? undefined,
     };
 }
