@@ -1313,6 +1313,10 @@ export type Database = {
       }
     }
     Functions: {
+      delete_review: {
+        Args: { p_review_id: string }
+        Returns: boolean
+      }
       get_active_user_stats: {
         Args: { batch_limit: number }
         Returns: {

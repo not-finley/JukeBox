@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const rpcResult = vi.hoisted(() => ({ calls: [] as [string, unknown][], data: true as unknown, error: null as unknown }));
 const db = vi.hoisted(() => {
     const calls: { table?: string; update?: unknown; eq: [string, unknown][] } = { eq: [] };
     const result = { data: null as unknown, error: null as unknown };
@@ -13,10 +14,15 @@ const db = vi.hoisted(() => {
     chain.single = () => Promise.resolve(result);
     return { calls, result, from: (table: string) => ((calls.table = table), chain) };
 });
-vi.mock("@/lib/supabaseClient", () => ({ supabase: { from: db.from } }));
+vi.mock("@/lib/supabaseClient", () => ({
+    supabase: {
+        from: db.from,
+        rpc: (name: string, args: unknown) => (rpcResult.calls.push([name, args]), Promise.resolve({ data: rpcResult.data, error: rpcResult.error })),
+    },
+}));
 
 import ReviewEditForm from "@/components/ReviewEditForm";
-import { updateReview } from "@/lib/supabase/api/reviews";
+import { deleteReview, updateReview } from "@/lib/supabase/api/reviews";
 
 afterEach(() => {
     cleanup();
@@ -101,5 +107,57 @@ describe("ReviewEditForm", () => {
         fireEvent.keyDown(screen.getByLabelText("Review"), { key: "Escape" });
         expect(second.onCancel).not.toHaveBeenCalled();
         expect(screen.getByRole("button", { name: "Saving…" })).toBeTruthy();
+    });
+});
+
+describe("DeleteReviewButton", () => {
+    it("needs a second tap and only then deletes", async () => {
+        const { default: DeleteReviewButton } = await import("@/components/DeleteReviewButton");
+        const onDelete = vi.fn().mockResolvedValue(true);
+        render(createElement(DeleteReviewButton, { onDelete }));
+
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        expect(onDelete).not.toHaveBeenCalled();
+        expect(screen.getByText(/Delete this review\?/)).toBeTruthy();
+
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        expect(onDelete).toHaveBeenCalledTimes(1);
+    });
+
+    it("can be cancelled, and stays usable after a failed delete", async () => {
+        const { default: DeleteReviewButton } = await import("@/components/DeleteReviewButton");
+        const onDelete = vi.fn().mockResolvedValue(false);
+        render(createElement(DeleteReviewButton, { onDelete }));
+
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        expect(onDelete).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+        expect(await screen.findByRole("button", { name: "Delete" })).toBeTruthy();
+        expect((screen.getByRole("button", { name: "Delete" }) as HTMLButtonElement).disabled).toBe(false);
+    });
+});
+
+describe("deleteReview", () => {
+    afterEach(() => {
+        rpcResult.calls.length = 0;
+        rpcResult.data = true;
+        rpcResult.error = null;
+    });
+
+    it("asks the database to delete the review and everything attached to it", async () => {
+        expect(await deleteReview("r1")).toBe(true);
+        expect(rpcResult.calls).toEqual([["delete_review", { p_review_id: "r1" }]]);
+    });
+
+    it("reports false when the review is gone or the database refuses", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        rpcResult.data = false;
+        expect(await deleteReview("r1")).toBe(false);
+        rpcResult.data = null;
+        rpcResult.error = { message: "You can only delete your own reviews" };
+        expect(await deleteReview("r1")).toBe(false);
     });
 });

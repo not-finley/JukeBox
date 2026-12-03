@@ -131,6 +131,18 @@ export async function updateReview(
     }
 }
 
+// Deletes a review along with its comments and likes. Allowed for its author (and moderators); the database enforces that.
+export async function deleteReview(reviewId: string): Promise<boolean> {
+    try {
+        const { data, error } = await supabase.rpc("delete_review", { p_review_id: reviewId });
+        if (error) throw error;
+        return data === true;
+    } catch (error) {
+        console.error("Failed to delete review:", error);
+        return false;
+    }
+}
+
 export async function getReviewById(reviewId: string): Promise<Review | null> {
     try {
         const { data: reviewData, error: reviewError } = await supabase

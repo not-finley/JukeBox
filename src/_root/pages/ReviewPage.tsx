@@ -14,9 +14,11 @@ import {
   getReviewById,
   addCommentToReview,
   updateReview,
+  deleteReview,
   timeAgo,
 } from "@/lib/supabase/api";
 import ReviewEditForm from "@/components/ReviewEditForm";
+import DeleteReviewButton from "@/components/DeleteReviewButton";
 import { useToast } from "@/hooks/use-toast";
 import { ReviewPageSkeleton } from "@/components/shared/PageSkeletons";
 import { Comment } from "@/types";
@@ -59,6 +61,17 @@ export default function ReviewPage() {
     if (isOwn) setEditing(true);
     setSearchParams({}, { replace: true });
   }, [searchParams, review, isOwn, setSearchParams]);
+
+  const handleDelete = async () => {
+    const ok = await deleteReview(review.reviewId);
+    if (!ok) {
+      toast({ title: "Couldn't delete the review", description: "Please try again.", variant: "destructive" });
+      return false;
+    }
+    toast({ title: "Review deleted" });
+    navigate(`/${review.type === "song" ? "song" : "album"}/${review.id}`, { replace: true });
+    return true;
+  };
 
   const handleSaveEdit = async ({ title, text }: { title: string; text: string }) => {
     setSavingEdit(true);
@@ -195,7 +208,7 @@ export default function ReviewPage() {
           {/* Back */}
           <button onClick={() => {
             if (window.history.length > 2) navigate(-1);
-            else navigate(`${review.type == "song" ? `/album/${review.id}` : `/song/${review.id}`}`);
+            else navigate(`${review.type == "song" ? `/song/${review.id}` : `/album/${review.id}`}`);
           }} className="text-gray-400 hover:text-white mb-4 inline-block">
             ← Back
           </button>
@@ -291,7 +304,7 @@ export default function ReviewPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-4 mb-6 -mt-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6 -mt-3">
             {isOwn && !editing && (
               <button
                 type="button"
@@ -302,6 +315,7 @@ export default function ReviewPage() {
                 Edit review
               </button>
             )}
+            {isOwn && !editing && <DeleteReviewButton onDelete={handleDelete} />}
             <ReportButton
               targetType="review"
               targetId={review.reviewId}
