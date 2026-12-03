@@ -842,6 +842,7 @@ export type Database = {
           review_title: string | null
           review_type: string | null
           song_id: string | null
+          updated_at: string | null
           user_id: string
         }
         ComputedFields: never
@@ -853,6 +854,7 @@ export type Database = {
           review_title?: string | null
           review_type?: string | null
           song_id?: string | null
+          updated_at?: string | null
           user_id: string
         }
         Update: {
@@ -863,6 +865,7 @@ export type Database = {
           review_title?: string | null
           review_type?: string | null
           song_id?: string | null
+          updated_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1310,6 +1313,14 @@ export type Database = {
       }
     }
     Functions: {
+      delete_comment: {
+        Args: { p_comment_id: string }
+        Returns: boolean
+      }
+      delete_review: {
+        Args: { p_review_id: string }
+        Returns: boolean
+      }
       get_active_user_stats: {
         Args: { batch_limit: number }
         Returns: {

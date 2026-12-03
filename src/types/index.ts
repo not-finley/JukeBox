@@ -260,6 +260,8 @@ export type Review = {
   name: string;
   album_cover_url: string | null;
   createdAt: string;
+  // Set when the review has been edited after posting.
+  updatedAt?: string;
   likes: number;
   rating?: number | null;
   type: "song" | "album";

@@ -1,8 +1,8 @@
 import { useEffect, useState, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import defaultAvatar from "/assets/icons/profile-placeholder.svg";
 import { useUserContext } from "@/lib/AuthContext";
-import { Heart } from "lucide-react";
+import { Heart, Pencil } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 
@@ -13,8 +13,17 @@ import {
   checkIfUserLikedReview,
   getReviewById,
   addCommentToReview,
+  updateReview,
+  updateComment,
+  deleteComment,
+  deleteReview,
   timeAgo,
 } from "@/lib/supabase/api";
+import ReviewEditForm from "@/components/ReviewEditForm";
+import ConfirmDeleteButton from "@/components/ConfirmDeleteButton";
+import CommentEditForm from "@/components/CommentEditForm";
+import { commentWasEdited } from "@/lib/commentEdits";
+import { useToast } from "@/hooks/use-toast";
 import { ReviewPageSkeleton } from "@/components/shared/PageSkeletons";
 import { Comment } from "@/types";
 import ReportButton from "@/components/shared/ReportButton";
@@ -44,6 +53,70 @@ export default function ReviewPage() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { blocked, isBlocked, unblock } = useBlockedUsers();
+  const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [editing, setEditing] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const isOwn = !!review && isAuthenticated && review.creator?.accountId === user.accountId;
+
+  // "Edit" links from other pages arrive as ?edit=1: open the editor once, then tidy the address.
+  useEffect(() => {
+    if (searchParams.get("edit") !== "1" || !review) return;
+    if (isOwn) setEditing(true);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, review, isOwn, setSearchParams]);
+
+  const handleDelete = async () => {
+    const ok = await deleteReview(review.reviewId);
+    if (!ok) {
+      toast({ title: "Couldn't delete the review", description: "Please try again.", variant: "destructive" });
+      return false;
+    }
+    toast({ title: "Review deleted" });
+    navigate(`/${review.type === "song" ? "song" : "album"}/${review.id}`, { replace: true });
+    return true;
+  };
+
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [savingComment, setSavingComment] = useState(false);
+  const isOwnComment = (c: Comment) => isAuthenticated && c.creator?.accountId === user.accountId;
+
+  const handleDeleteComment = async (commentId: string) => {
+    const ok = await deleteComment(commentId);
+    if (!ok) {
+      toast({ title: "Couldn't delete the comment", description: "Please try again.", variant: "destructive" });
+      return false;
+    }
+    // Replies go with their comment.
+    setComments((list) => list.filter((c) => c.commentId !== commentId && c.parentId !== commentId));
+    toast({ title: "Comment deleted" });
+    return true;
+  };
+
+  const handleSaveComment = async (commentId: string, text: string) => {
+    setSavingComment(true);
+    const saved = await updateComment(commentId, user.accountId, text);
+    setSavingComment(false);
+    if (!saved) {
+      toast({ title: "Couldn't save your comment", description: "Please try again.", variant: "destructive" });
+      return;
+    }
+    setComments((list) => list.map((c) => (c.commentId === commentId ? { ...c, text: saved.text, updatedAt: saved.updatedAt } : c)));
+    setEditingCommentId(null);
+  };
+
+  const handleSaveEdit = async ({ title, text }: { title: string; text: string }) => {
+    setSavingEdit(true);
+    const saved = await updateReview(review.reviewId, user.accountId, { title, text });
+    setSavingEdit(false);
+    if (!saved) {
+      toast({ title: "Couldn't save your changes", description: "Please try again.", variant: "destructive" });
+      return;
+    }
+    setReview((r: typeof review) => ({ ...r, text: saved.text, title: saved.title, updatedAt: saved.updatedAt }));
+    setEditing(false);
+    toast({ title: "Review updated" });
+  };
 
 
   useEffect(() => {
@@ -167,7 +240,7 @@ export default function ReviewPage() {
           {/* Back */}
           <button onClick={() => {
             if (window.history.length > 2) navigate(-1);
-            else navigate(`${review.type == "song" ? `/album/${review.id}` : `/song/${review.id}`}`);
+            else navigate(`${review.type == "song" ? `/song/${review.id}` : `/album/${review.id}`}`);
           }} className="text-gray-400 hover:text-white mb-4 inline-block">
             ← Back
           </button>
@@ -222,14 +295,26 @@ export default function ReviewPage() {
             </div>
           </Link>
 
-          {review.title && (
-            <h1 className="text-2xl font-bold text-white mb-2 italic">
-              {review.title}
-            </h1>
-          )}
+          {editing ? (
+            <ReviewEditForm
+              initialTitle={review.title ?? ""}
+              initialText={review.text}
+              saving={savingEdit}
+              onSave={handleSaveEdit}
+              onCancel={() => setEditing(false)}
+            />
+          ) : (
+            <>
+              {review.title && (
+                <h1 className="text-2xl font-bold text-white mb-2 italic">
+                  {review.title}
+                </h1>
+              )}
 
-          {/* Review Text */}
-          <p className="text-gray-100 text-lg mb-4">{review.text}</p>
+              {/* Review Text */}
+              <p className="text-gray-100 text-lg mb-4 whitespace-pre-wrap break-words">{review.text}</p>
+            </>
+          )}
 
           {/* Like Section */}
           <div className="flex items-center gap-2 mb-6 w-full">
@@ -247,10 +332,22 @@ export default function ReviewPage() {
 
             <span className="text-gray-500 text-sm ml-auto">
               {timeAgo(review.createdAt)}
+              {review.updatedAt && <span title={`Edited ${timeAgo(review.updatedAt)}`}> · edited</span>}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 mb-6 -mt-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6 -mt-3">
+            {isOwn && !editing && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-white transition-colors"
+              >
+                <Pencil size={13} aria-hidden />
+                Edit review
+              </button>
+            )}
+            {isOwn && !editing && <ConfirmDeleteButton message="Delete this review? Its comments and likes go too." onDelete={handleDelete} />}
             <ReportButton
               targetType="review"
               targetId={review.reviewId}
@@ -299,12 +396,17 @@ export default function ReviewPage() {
                             {c.creator?.username}
                           </span>{" "}
                         </Link>
-                        {c.text}
+                        {editingCommentId !== c.commentId && c.text}
                       </p>
+                      {editingCommentId === c.commentId && (
+                        <div className="mt-2">
+                          <CommentEditForm initialText={c.text} saving={savingComment} onSave={(t) => handleSaveComment(c.commentId, t)} onCancel={() => setEditingCommentId(null)} />
+                        </div>
+                      )}
 
                       {/* Meta Row */}
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-gray-500">
-                        <span className="whitespace-nowrap">{timeAgo(c.createdAt)}</span>
+                        <span className="whitespace-nowrap">{timeAgo(c.createdAt)}{commentWasEdited(c.createdAt, c.updatedAt) && " · edited"}</span>
                         <button
                           className="hover:text-gray-300 transition cursor-pointer"
                           onClick={() => {
@@ -317,6 +419,17 @@ export default function ReviewPage() {
                         >
                           Reply
                         </button>
+                        {isOwnComment(c) && editingCommentId !== c.commentId && (
+                          <button className="hover:text-gray-300 transition cursor-pointer" onClick={() => setEditingCommentId(c.commentId)}>
+                            Edit
+                          </button>
+                        )}
+                        {isOwnComment(c) && editingCommentId !== c.commentId && (
+                          <ConfirmDeleteButton
+                            message={replies.length > 0 ? "Delete this comment and its replies?" : "Delete this comment?"}
+                            onDelete={() => handleDeleteComment(c.commentId)}
+                          />
+                        )}
                         <ReportButton targetType="comment" targetId={c.commentId} reportedUserId={c.creator?.accountId} snapshot={c.text} />
                         <BlockUserButton userId={c.creator.accountId} username={c.creator.username} />
                       </div>
@@ -379,10 +492,23 @@ export default function ReviewPage() {
                               {reply.creator?.username}
                             </span>
                           </Link>{" "}
-                          {reply.text}
+                          {editingCommentId !== reply.commentId && reply.text}
                         </p>
-                        <div className="flex items-center gap-4 mt-1 text-xs text-gray-500">
-                          <span>{timeAgo(reply.createdAt)}</span>
+                        {editingCommentId === reply.commentId && (
+                          <div className="mt-2">
+                            <CommentEditForm initialText={reply.text} saving={savingComment} onSave={(t) => handleSaveComment(reply.commentId, t)} onCancel={() => setEditingCommentId(null)} />
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-gray-500">
+                          <span className="whitespace-nowrap">{timeAgo(reply.createdAt)}{commentWasEdited(reply.createdAt, reply.updatedAt) && " · edited"}</span>
+                          {isOwnComment(reply) && editingCommentId !== reply.commentId && (
+                            <button className="hover:text-gray-300 transition cursor-pointer" onClick={() => setEditingCommentId(reply.commentId)}>
+                              Edit
+                            </button>
+                          )}
+                          {isOwnComment(reply) && editingCommentId !== reply.commentId && (
+                            <ConfirmDeleteButton message="Delete this reply?" onDelete={() => handleDeleteComment(reply.commentId)} />
+                          )}
                           <ReportButton targetType="comment" targetId={reply.commentId} reportedUserId={reply.creator?.accountId} snapshot={reply.text} />
                           <BlockUserButton userId={reply.creator.accountId} username={reply.creator.username} />
                         </div>

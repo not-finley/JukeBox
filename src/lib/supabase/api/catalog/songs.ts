@@ -152,7 +152,7 @@ export async function getSongDetailsById(songId: string): Promise<SongDetails | 
                     song: songSummary,
                     likes: r.likes.length,
                     createdAt: r.created_at,
-                    updatedAt: r.created_at,
+                    updatedAt: r.updated_at ?? r.created_at,
                 }))
             ),
             isrc: songData.isrc ?? "",
