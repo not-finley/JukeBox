@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SongDetailSkeleton } from "@/components/shared/PageSkeletons";
 import { getSpotifyToken, SpotifyTrackById } from "@/lib/integrations/spotify";
 import { useUserContext } from "@/lib/AuthContext";
+import { filterBlocked, useBlockedUsers } from "@/lib/blockedUsers";
 import ReviewItem from "@/components/ReviewItem";
 import { BarChart, Bar, XAxis } from 'recharts';
 import { FaSpotify } from "react-icons/fa";
@@ -27,6 +28,7 @@ const SongDetailsSection = () => {
   const [listened, setListened] = useState(true);
   const [songNotFound, setNotFound] = useState(false);
   const { user, isAuthenticated } = useUserContext();
+  const { blocked } = useBlockedUsers();
   const [rating, setRating] = useState(0);
   const [globalRatings, setGlobalRatings] = useState<{ rating: number; count: number }[]>([]);
   const [globalAverage, setGlobalAverage] = useState(0);
@@ -414,7 +416,7 @@ const SongDetailsSection = () => {
                 </EmptyState>
               ) : null}
               <div className="space-y-3">
-                {song?.reviews.map((r) => (
+                {filterBlocked(song?.reviews ?? [], blocked, (r) => r.creator.accountId).map((r) => (
                   <ReviewItem reviewId={r.reviewId} text={r.text} creator={r.creator} song={r.song} likes={r.likes} createdAt={r.createdAt} updatedAt={r.updatedAt} title={r.title} key={r.reviewId} />
                 ))}
               </div>

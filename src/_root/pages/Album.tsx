@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { getSpotifyToken, SpotifyAlbumById } from '@/lib/integrations/spotify';
 import { AlbumDetailSkeleton } from '@/components/shared/PageSkeletons';
 import { useUserContext } from '@/lib/AuthContext';
+import { filterBlocked, useBlockedUsers } from '@/lib/blockedUsers';
+
 import { FaSpotify } from "react-icons/fa";
 import ReviewItem from '@/components/ReviewItem';
 import { Play, Pause, Plus } from 'lucide-react';
@@ -24,6 +26,7 @@ import EmptyState from '@/components/shared/EmptyState';
 const Album = () => {
     const { id } = useParams();
     const { user, isAuthenticated } = useUserContext();
+    const { blocked } = useBlockedUsers();
     const [album, setAlbum] = useState<AlbumDetails | null>(null);
     const [notFound, setNotFound] = useState<boolean>(false);
     const [loading, setLoading] = useState(true);
@@ -500,7 +503,7 @@ const Album = () => {
                                 </EmptyState>
                             ) : null}
                             <div className="space-y-3">
-                                {album?.reviews.map((r) => (
+                                {filterBlocked(album?.reviews ?? [], blocked, (r) => r.creator.accountId).map((r) => (
                                     <ReviewItem reviewId={r.reviewId} text={r.text} creator={r.creator} album={r.album} likes={r.likes} createdAt={r.createdAt} updatedAt={r.updatedAt} title={r.title} key={r.reviewId} />
                                 ))}
                             </div>

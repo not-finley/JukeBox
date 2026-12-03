@@ -1,3 +1,4 @@
+import { filterBlocked, useBlockedUsers } from "@/lib/blockedUsers";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getTrendingData, timeAgo } from "@/lib/supabase/api";
@@ -32,6 +33,7 @@ const TrendingPage = () => {
   const navigate = useNavigate();
   const [trending, setTrending] = useState<TrendingResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const { blocked } = useBlockedUsers();
 
   useEffect(() => {
     const fetchTrending = async () => {
@@ -46,7 +48,7 @@ const TrendingPage = () => {
   }, []);
 
   const balancedReviews = useMemo<ReviewActivity[]>(() => {
-    const list = [...(trending?.recentReviews || [])];
+    const list = filterBlocked(trending?.recentReviews || [], blocked, (r) => r.userId);
     if (list.length <= 2) return list;
 
     const result: ReviewActivity[] = [];
@@ -60,7 +62,7 @@ const TrendingPage = () => {
       remaining.splice(pickIdx, 1);
     }
     return result;
-  }, [trending?.recentReviews]);
+  }, [trending?.recentReviews, blocked]);
 
   if (loading) {
     return <TrendingHubSkeleton />;
@@ -97,7 +99,7 @@ const TrendingPage = () => {
             </div>
 
             <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-              {trending.liveActivity.map((item: LiveActivityItem) => (
+              {filterBlocked(trending.liveActivity, blocked, (item: LiveActivityItem) => item.userId).map((item: LiveActivityItem) => (
                 <div
                   key={item.id}
                   onClick={() => navigate(`/${item.targetType}/${item.targetId}`)}

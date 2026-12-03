@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUserContext, } from "@/lib/AuthContext";
-import { ChevronLeft, User, Lock, LogOut, Moon, Monitor, Sun, X, HelpCircle, Trash2 } from "lucide-react";
+import { ChevronLeft, User, Lock, LogOut, Moon, Monitor, Sun, X, HelpCircle, Trash2, Flag } from "lucide-react";
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabaseClient";
-import { updateUsername, deleteUserAccount } from "@/lib/supabase/api";
+import { updateUsername, deleteUserAccount, checkIsAdmin } from "@/lib/supabase/api";
 import {
     AlertDialog,
     AlertDialogContent,
@@ -15,6 +15,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import SupportModal from "@/components/shared/SupportModal";
+import BlockedUsers from "@/components/settings/BlockedUsers";
 import { getPasswordResetUrl } from "@/lib/auth/oauth";
 import { useTheme } from "@/context/themeContext";
 import type { ThemePreference } from "@/lib/theme";
@@ -68,6 +69,10 @@ const SettingsPage = () => {
     const { mutate: signOut } = useSignOutAccount();
     const [modalType, setModalType] = useState<"username" | "password"| null>(null);
     const [isSupportOpen, setIsSupportOpen] = useState(false);
+    const [isAdmin, setIsAdmin] = useState(false);
+    useEffect(() => {
+        if (user.accountId) checkIsAdmin(user.accountId).then(setIsAdmin);
+    }, [user.accountId]);
     const [newUsername, setNewUsername] = useState(user.username);
     const [isUpdating, setIsUpdating] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -200,6 +205,19 @@ const SettingsPage = () => {
                             </div>
                         </div>
                     </section>
+
+                    <BlockedUsers />
+
+                    {isAdmin && (
+                        <section>
+                            <h2 className="text-xs uppercase tracking-[0.2em] font-bold text-gray-500 mb-4 px-2">Moderation</h2>
+                            <div className="bg-gray-900/40 border border-gray-800 rounded-2xl overflow-hidden">
+                                <Link to="/admin/reports">
+                                    <SettingsItem icon={<Flag size={18}/>} label="Reports" description="Review what people have reported" isLast />
+                                </Link>
+                            </div>
+                        </section>
+                    )}
 
                     {/* Section: Privacy (Static for now) */}
                     <section>
