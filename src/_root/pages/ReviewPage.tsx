@@ -17,6 +17,9 @@ import {
 } from "@/lib/supabase/api";
 import { ReviewPageSkeleton } from "@/components/shared/PageSkeletons";
 import { Comment } from "@/types";
+import ReportButton from "@/components/shared/ReportButton";
+import BlockUserButton from "@/components/shared/BlockUserButton";
+import { filterBlocked, useBlockedUsers } from "@/lib/blockedUsers";
 import AuthModal from "@/components/shared/AuthModal";
 import NotFound from "@/components/shared/NotFound";
 
@@ -40,6 +43,7 @@ export default function ReviewPage() {
   const [replyText, setReplyText] = useState("");
   const [showAuthModal, setShowAuthModal] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { blocked, isBlocked, unblock } = useBlockedUsers();
 
 
   useEffect(() => {
@@ -139,6 +143,22 @@ export default function ReviewPage() {
     return <NotFound />;
   }
 
+  // A blocked person's review is replaced by a notice, and their comments (and replies) are left out.
+  if (isBlocked(review.creator.accountId)) {
+    return (
+      <div className="min-h-[calc(100dvh-145px)] w-full max-w-2xl mx-auto px-4 py-10 text-center">
+        <p className="text-white font-semibold mb-1">You blocked @{review.creator.username}</p>
+        <p className="text-gray-400 text-sm mb-4">Their review is hidden. Unblock them to read it.</p>
+        <div className="flex justify-center gap-3">
+          <button onClick={() => unblock(review.creator.accountId)} className="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-bold text-white">Unblock</button>
+          <button onClick={() => navigate(-1)} className="px-4 py-2 rounded-lg text-sm text-gray-400 hover:text-white">Go back</button>
+        </div>
+      </div>
+    );
+  }
+
+  const visibleComments = filterBlocked(comments, blocked, (c) => c.creator?.accountId);
+
   return (
 
     <div className=" min-h-[calc(100dvh-145px)] w-full max-w-2xl mx-auto px-4 py-6">
@@ -230,20 +250,30 @@ export default function ReviewPage() {
             </span>
           </div>
 
+          <div className="flex items-center gap-4 mb-6 -mt-3">
+            <ReportButton
+              targetType="review"
+              targetId={review.reviewId}
+              reportedUserId={review.creator.accountId}
+              snapshot={[review.title, review.text].filter(Boolean).join("\n")}
+            />
+            <BlockUserButton userId={review.creator.accountId} username={review.creator.username} />
+          </div>
+
 
           <h2 className="text-white font-semibold mb-3">Comments</h2>
 
           <div className="space-y-4 mb-6">
-            {comments.length === 0 && (
+            {visibleComments.length === 0 && (
               <p className="text-gray-500">No comments yet. Be the first!</p>
             )}
 
 
 
-            {comments
+            {visibleComments
               .filter((r) => !r.parentId)
               .map((c) => {
-                const replies = comments.filter(r => r.parentId === c.commentId);
+                const replies = visibleComments.filter(r => r.parentId === c.commentId);
                 return (<div>
                   <div key={c.commentId} className="flex items-start gap-3">
                     {/* Avatar */}
@@ -273,8 +303,8 @@ export default function ReviewPage() {
                       </p>
 
                       {/* Meta Row */}
-                      <div className="flex items-center gap-4 mt-1 text-xs text-gray-500">
-                        <span>{timeAgo(c.createdAt)}</span>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-gray-500">
+                        <span className="whitespace-nowrap">{timeAgo(c.createdAt)}</span>
                         <button
                           className="hover:text-gray-300 transition cursor-pointer"
                           onClick={() => {
@@ -287,6 +317,8 @@ export default function ReviewPage() {
                         >
                           Reply
                         </button>
+                        <ReportButton targetType="comment" targetId={c.commentId} reportedUserId={c.creator?.accountId} snapshot={c.text} />
+                        <BlockUserButton userId={c.creator.accountId} username={c.creator.username} />
                       </div>
 
                       {/* Reply Input Field */}
@@ -349,9 +381,11 @@ export default function ReviewPage() {
                           </Link>{" "}
                           {reply.text}
                         </p>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {timeAgo(reply.createdAt)}
-                        </p>
+                        <div className="flex items-center gap-4 mt-1 text-xs text-gray-500">
+                          <span>{timeAgo(reply.createdAt)}</span>
+                          <ReportButton targetType="comment" targetId={reply.commentId} reportedUserId={reply.creator?.accountId} snapshot={reply.text} />
+                          <BlockUserButton userId={reply.creator.accountId} username={reply.creator.username} />
+                        </div>
                       </div>
                     </div>
                   ))}

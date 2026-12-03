@@ -11,6 +11,7 @@ import {
 } from "@/lib/supabase/api";
 import { Heart } from "lucide-react";
 import AuthModal from "@/components/shared/AuthModal";
+import ReportButton from "@/components/shared/ReportButton";
 
 const ReviewItem = (review: SongReview | AlbumReview) => {
   const [showFull, setShowFull] = useState(false);
@@ -107,6 +108,7 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
                   </>
                 )}
               </div>
+              <ReportButton targetType="review" targetId={review.reviewId} reportedUserId={review.creator.accountId} snapshot={[review.title, review.text].filter(Boolean).join("\n")} />
             </div>
 
             {/* Review Title */}

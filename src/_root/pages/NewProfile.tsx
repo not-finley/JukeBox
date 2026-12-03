@@ -12,6 +12,9 @@ import ReviewsTab from "@/components/profile/ReviewsTab";
 import RatingsTab from "@/components/profile/RatingsTab";
 import PlaylistsTab from "@/components/profile/PlaylistsTab";
 import NotFound from "@/components/shared/NotFound";
+import ReportButton from "@/components/shared/ReportButton";
+import BlockUserButton from "@/components/shared/BlockUserButton";
+import { useBlockedUsers } from "@/lib/blockedUsers";
 
 type profileProps = {
     userid: string;
@@ -286,6 +289,12 @@ const ProfileComponent = ({
                     {isFollowing ? "Following" : "Follow"}
                     </button>
                 )}
+                {!isCurrentUser && (
+                    <div className="flex items-center gap-4 self-center">
+                        <ReportButton targetType="user" targetId={profileuser.accountId} reportedUserId={profileuser.accountId} snapshot={`@${profileuser.username}: ${profileuser.bio ?? ""}`} />
+                        <BlockUserButton userId={profileuser.accountId} username={profileuser.username} />
+                    </div>
+                )}
                 </div>
             </div>
             
@@ -502,6 +511,7 @@ const NewProfile = () => {
     const [profileUser, setProfileUser] = useState<IUser | null>(null);
     const [following, setFollowing] = useState<boolean>(false);
     const isCurrentUser = user?.accountId === id;
+    const { isBlocked, unblock } = useBlockedUsers();
 
     useEffect(() => {
         const fetchProfileUser = async () => {
@@ -543,6 +553,18 @@ const NewProfile = () => {
 
     if (!profileUser) {
         return <NotFound/>;
+    }
+
+    if (!isCurrentUser && isBlocked(profileUser.accountId)) {
+        return (
+            <div className="w-full max-w-md mx-auto py-16 px-4 text-center">
+                <p className="text-white font-semibold mb-1">You blocked @{profileUser.username}</p>
+                <p className="text-gray-400 text-sm mb-5">Their profile, reviews and comments are hidden from you.</p>
+                <button onClick={() => unblock(profileUser.accountId)} className="px-5 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm font-bold text-white">
+                    Unblock
+                </button>
+            </div>
+        );
     }
 
 

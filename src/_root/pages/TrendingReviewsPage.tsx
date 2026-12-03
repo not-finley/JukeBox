@@ -3,10 +3,12 @@ import { getTrendingReviews } from "@/lib/supabase/api";
 import { useEffect, useState } from "react";
 import { TrendingListSkeleton } from "@/components/shared/PageSkeletons";
 import { ReviewActivity } from "@/types";
+import { filterBlocked, useBlockedUsers } from "@/lib/blockedUsers";
 
 const TrendingReviewsPage = () => {
     const [reviews, setReviews] = useState<ReviewActivity[]>([]);
     const [loading, setLoading] = useState(true);
+    const { blocked } = useBlockedUsers();
 
     const fetchTrendingReviews = async () => {
         const data = await getTrendingReviews(100);
@@ -25,7 +27,7 @@ const TrendingReviewsPage = () => {
             </div>
         );
 
-    return <TrendingList title="Top Reviews" items={reviews} type="reviews" />;
+    return <TrendingList title="Top Reviews" items={filterBlocked(reviews, blocked, (r) => r.userId)} type="reviews" />;
 };
 
 export default TrendingReviewsPage;

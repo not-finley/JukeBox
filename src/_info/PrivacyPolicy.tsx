@@ -29,7 +29,8 @@ const sections: { title: string; body: ReactNode }[] = [
         body: list([
             <><strong>Account details:</strong> your email address, name and username. If you sign up with email, you also choose a password; we never see it, and our sign-in provider stores only a secure hash. If you sign in with Google, we receive your email, name, profile picture and Google ID.</>,
             <><strong>Profile:</strong> your bio, profile photo and favorite albums.</>,
-            <><strong>What you do in {APP_NAME}:</strong> the albums and songs you log as listened, your ratings, reviews, comments, likes, playlists, who you follow, and your notifications.</>,
+            <><strong>What you do in {APP_NAME}:</strong> the albums and songs you log as listened, your ratings, reviews, comments, likes, playlists, who you follow, who you block, and your notifications.</>,
+            <><strong>Reports:</strong> if you report a review, comment or profile, we keep your report, the reported text, and who made it. Reports are private to our moderators.</>,
             <><strong>Support messages:</strong> if you send feedback, we keep your message, your email and username, and the page you were on.</>,
             <><strong>Usage data:</strong> page views and basic device and browser information, collected through Vercel Analytics.</>,
             <><strong>Browser storage:</strong> small items in your browser that keep you signed in, remember recent searches and speed up music data. We do not use advertising or cross-site tracking cookies.</>,
