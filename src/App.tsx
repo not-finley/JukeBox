@@ -50,6 +50,7 @@ const CreatePlaylist = lazy(() => import('./_root/pages/CreatePlaylist'));
 const Settings = lazy(() => import('./_root/pages/Settings'));
 const Welcome = lazy(() => import('./_root/pages/Welcome'));
 const AdminReports = lazy(() => import('./_root/pages/AdminReports'));
+const AdminStats = lazy(() => import('./_root/pages/AdminStats'));
 
 const App = () => {
   const { resolved } = useTheme();
@@ -120,6 +121,7 @@ const App = () => {
               <Route path="/settings" element={<Settings />}/>
               <Route path="/welcome" element={<Welcome />}/>
               <Route path="/admin/reports" element={<AdminReports />}/>
+              <Route path="/admin/stats" element={<AdminStats />}/>
             </Route>
         </Routes>
         </Suspense>

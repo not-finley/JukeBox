@@ -1317,6 +1317,10 @@ export type Database = {
         Args: { p_comment_id: string }
         Returns: boolean
       }
+      admin_stats: {
+        Args: { p_days?: number }
+        Returns: Json
+      }
       delete_review: {
         Args: { p_review_id: string }
         Returns: boolean
