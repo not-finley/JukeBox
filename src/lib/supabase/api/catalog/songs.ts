@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { normalizeReleaseDate } from "../utils/dates";
 import { getProfileUrl } from "../users";
 import { clearFromListenNext } from "../listenNext";
+import { trackEvent } from "@/lib/analytics";
 
 export async function getSongById(songId: string): Promise<Song | null> {
     try {
@@ -291,6 +292,7 @@ export async function addListenedSong(songId: string, userId: string) {
         if (addListen) throw addListen;
 
         await clearFromListenNext(userId, songId);
+        trackEvent("listen_logged", { type: "song" });
 
     } catch (error) {
         console.log(error);
@@ -312,6 +314,7 @@ export async function addListenedAlbum(albumId: string, userId: string) {
         if (addListen) throw addListen;
 
         await clearFromListenNext(userId, albumId);
+        trackEvent("listen_logged", { type: "album" });
 
     } catch (error) {
         console.log(error);

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useUserContext } from "@/lib/AuthContext";
 import { markWelcomeDone } from "@/lib/onboarding";
+import { trackEvent } from "@/lib/analytics";
 import { resetScroll } from "@/lib/scroll";
 import { getSpotifyToken, searchSpotifyByType } from "@/lib/integrations/spotify";
 import type { SearchResult } from "@/lib/integrations/spotifyApi";
@@ -79,6 +80,7 @@ const Welcome = () => {
 
     const finish = () => {
         if (user.accountId) markWelcomeDone(user.accountId);
+        trackEvent("onboarding_done", { picked: picks.length, followed: following.size });
         navigate(next, { replace: true });
     };
 

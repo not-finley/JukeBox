@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUserContext, } from "@/lib/AuthContext";
-import { ChevronLeft, User, Lock, LogOut, Moon, Monitor, Sun, X, HelpCircle, Trash2, Flag } from "lucide-react";
+import { ChevronLeft, User, Lock, LogOut, Moon, Monitor, Sun, X, HelpCircle, Trash2, Flag, BarChart3 } from "lucide-react";
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabaseClient";
@@ -213,7 +213,10 @@ const SettingsPage = () => {
                             <h2 className="text-xs uppercase tracking-[0.2em] font-bold text-gray-500 mb-4 px-2">Moderation</h2>
                             <div className="bg-gray-900/40 border border-gray-800 rounded-2xl overflow-hidden">
                                 <Link to="/admin/reports">
-                                    <SettingsItem icon={<Flag size={18}/>} label="Reports" description="Review what people have reported" isLast />
+                                    <SettingsItem icon={<Flag size={18}/>} label="Reports" description="Review what people have reported" />
+                                </Link>
+                                <Link to="/admin/stats">
+                                    <SettingsItem icon={<BarChart3 size={18}/>} label="Stats" description="Sign-ups, activity and who comes back" isLast />
                                 </Link>
                             </div>
                         </section>

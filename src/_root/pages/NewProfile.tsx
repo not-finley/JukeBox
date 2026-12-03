@@ -12,8 +12,8 @@ import ReviewsTab from "@/components/profile/ReviewsTab";
 import RatingsTab from "@/components/profile/RatingsTab";
 import PlaylistsTab from "@/components/profile/PlaylistsTab";
 import NotFound from "@/components/shared/NotFound";
-import ReportButton from "@/components/shared/ReportButton";
-import BlockUserButton from "@/components/shared/BlockUserButton";
+import ShareButton from "@/components/shared/ShareButton";
+import ModerationMenu from "@/components/shared/ModerationMenu";
 import { useBlockedUsers } from "@/lib/blockedUsers";
 
 type profileProps = {
@@ -251,12 +251,13 @@ const ProfileComponent = ({
                 <p className="text-light-3 text-sm">@{profileuser.username}</p>
                 </div>
                 
-                <div className="flex gap-2 justify-center">
+                {/* Main action fills the row on a phone; the rest are matching icon buttons. */}
+                <div className="flex gap-2 justify-center w-full max-w-xs mx-auto md:mx-0 md:w-auto md:max-w-none">
                 {isCurrentUser ? (
                     <>
                         <button 
                             onClick={() => editing ? handleSave() : setEditing(true)}
-                            className={`px-4 py-1.5 rounded-md text-sm font-bold transition ${
+                            className={`flex-1 md:flex-none h-[34px] px-4 rounded-md text-sm font-bold transition ${
                                 editing ? 'bg-emerald-500 text-on-accent hover:bg-emerald-400' : 'bg-gray-800 hover:bg-gray-700'
                             }`}
                         >
@@ -266,7 +267,7 @@ const ProfileComponent = ({
                         {editing && (
                             <button 
                                 onClick={handleCancel}
-                                className="px-4 py-1.5 bg-gray-800 hover:bg-red-500/20 hover:text-danger-500 rounded-md text-sm font-bold transition border border-transparent hover:border-red-500/50"
+                                className="h-[34px] px-4 bg-gray-800 hover:bg-red-500/20 hover:text-danger-500 rounded-md text-sm font-bold transition border border-transparent hover:border-red-500/50"
                             >
                                 Cancel
                             </button>
@@ -275,7 +276,8 @@ const ProfileComponent = ({
                         {!editing && (
                             <Link 
                                 to="/settings"
-                                className="p-2 bg-gray-800 hover:bg-gray-700 rounded-md transition text-gray-400 hover:text-white"
+                                aria-label="Settings"
+                                className="inline-flex items-center justify-center h-[34px] w-[34px] shrink-0 bg-gray-800 hover:bg-gray-700 rounded-md transition text-gray-400 hover:text-white"
                             >
                                 <Settings size={18} />
                             </Link>
@@ -284,16 +286,14 @@ const ProfileComponent = ({
                 ) : (
                     <button 
                     onClick={handleFollowToggle}
-                    className={`px-6 py-1.5 rounded-md text-sm font-bold transition ${isFollowing ? 'bg-gray-800 text-white' : 'bg-emerald-500 text-on-accent hover:bg-emerald-400'}`}
+                    className={`flex-1 md:flex-none h-[34px] md:px-6 rounded-md text-sm font-bold transition ${isFollowing ? 'bg-gray-800 text-white' : 'bg-emerald-500 text-on-accent hover:bg-emerald-400'}`}
                     >
                     {isFollowing ? "Following" : "Follow"}
                     </button>
                 )}
+                {!editing && <ShareButton kind="profile" variant="icon" path={`/profile/${profileuser.accountId}`} title={`@${profileuser.username} on Jukeboxd`} />}
                 {!isCurrentUser && (
-                    <div className="flex items-center gap-4 self-center">
-                        <ReportButton targetType="user" targetId={profileuser.accountId} reportedUserId={profileuser.accountId} snapshot={`@${profileuser.username}: ${profileuser.bio ?? ""}`} />
-                        <BlockUserButton userId={profileuser.accountId} username={profileuser.username} />
-                    </div>
+                    <ModerationMenu targetType="user" targetId={profileuser.accountId} reportedUserId={profileuser.accountId} username={profileuser.username} snapshot={`@${profileuser.username}: ${profileuser.bio ?? ""}`} />
                 )}
                 </div>
             </div>

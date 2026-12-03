@@ -1,6 +1,7 @@
 import { ISearchUser } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileUrl } from "./users";
+import { trackEvent } from "@/lib/analytics";
 
 // Resolves true on success. (An insert without .select() returns data: null even when it worked, so callers must not read that as failure.)
 export async function addFollow(followingId: string, followerId: string): Promise<boolean> {
@@ -16,6 +17,7 @@ export async function addFollow(followingId: string, followerId: string): Promis
                 follow_date: new Date().toISOString(),
             });
         if (error) throw error;
+        trackEvent("follow");
         return true;
     }
     catch (error) {
