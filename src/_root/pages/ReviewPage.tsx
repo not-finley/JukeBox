@@ -1,8 +1,8 @@
 import { useEffect, useState, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import defaultAvatar from "/assets/icons/profile-placeholder.svg";
 import { useUserContext } from "@/lib/AuthContext";
-import { Heart } from "lucide-react";
+import { Heart, Pencil } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 
@@ -13,8 +13,11 @@ import {
   checkIfUserLikedReview,
   getReviewById,
   addCommentToReview,
+  updateReview,
   timeAgo,
 } from "@/lib/supabase/api";
+import ReviewEditForm from "@/components/ReviewEditForm";
+import { useToast } from "@/hooks/use-toast";
 import { ReviewPageSkeleton } from "@/components/shared/PageSkeletons";
 import { Comment } from "@/types";
 import ReportButton from "@/components/shared/ReportButton";
@@ -44,6 +47,31 @@ export default function ReviewPage() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { blocked, isBlocked, unblock } = useBlockedUsers();
+  const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [editing, setEditing] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const isOwn = !!review && isAuthenticated && review.creator?.accountId === user.accountId;
+
+  // "Edit" links from other pages arrive as ?edit=1: open the editor once, then tidy the address.
+  useEffect(() => {
+    if (searchParams.get("edit") !== "1" || !review) return;
+    if (isOwn) setEditing(true);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, review, isOwn, setSearchParams]);
+
+  const handleSaveEdit = async ({ title, text }: { title: string; text: string }) => {
+    setSavingEdit(true);
+    const saved = await updateReview(review.reviewId, user.accountId, { title, text });
+    setSavingEdit(false);
+    if (!saved) {
+      toast({ title: "Couldn't save your changes", description: "Please try again.", variant: "destructive" });
+      return;
+    }
+    setReview((r: typeof review) => ({ ...r, text: saved.text, title: saved.title, updatedAt: saved.updatedAt }));
+    setEditing(false);
+    toast({ title: "Review updated" });
+  };
 
 
   useEffect(() => {
@@ -222,14 +250,26 @@ export default function ReviewPage() {
             </div>
           </Link>
 
-          {review.title && (
-            <h1 className="text-2xl font-bold text-white mb-2 italic">
-              {review.title}
-            </h1>
-          )}
+          {editing ? (
+            <ReviewEditForm
+              initialTitle={review.title ?? ""}
+              initialText={review.text}
+              saving={savingEdit}
+              onSave={handleSaveEdit}
+              onCancel={() => setEditing(false)}
+            />
+          ) : (
+            <>
+              {review.title && (
+                <h1 className="text-2xl font-bold text-white mb-2 italic">
+                  {review.title}
+                </h1>
+              )}
 
-          {/* Review Text */}
-          <p className="text-gray-100 text-lg mb-4">{review.text}</p>
+              {/* Review Text */}
+              <p className="text-gray-100 text-lg mb-4 whitespace-pre-wrap break-words">{review.text}</p>
+            </>
+          )}
 
           {/* Like Section */}
           <div className="flex items-center gap-2 mb-6 w-full">
@@ -247,10 +287,21 @@ export default function ReviewPage() {
 
             <span className="text-gray-500 text-sm ml-auto">
               {timeAgo(review.createdAt)}
+              {review.updatedAt && <span title={`Edited ${timeAgo(review.updatedAt)}`}> · edited</span>}
             </span>
           </div>
 
           <div className="flex items-center gap-4 mb-6 -mt-3">
+            {isOwn && !editing && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-white transition-colors"
+              >
+                <Pencil size={13} aria-hidden />
+                Edit review
+              </button>
+            )}
             <ReportButton
               targetType="review"
               targetId={review.reviewId}

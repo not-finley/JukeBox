@@ -100,7 +100,7 @@ export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails
                         album: albumSummary,
                         likes: r.likes.length,
                         createdAt: r.created_at,
-                        updatedAt: r.created_at,
+                        updatedAt: r.updated_at ?? r.created_at,
                     };
                 })
             ),

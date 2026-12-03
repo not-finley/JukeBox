@@ -12,6 +12,7 @@ import {
 import { Heart } from "lucide-react";
 import AuthModal from "@/components/shared/AuthModal";
 import ReportButton from "@/components/shared/ReportButton";
+import { Pencil } from "lucide-react";
 
 const ReviewItem = (review: SongReview | AlbumReview) => {
   const [showFull, setShowFull] = useState(false);
@@ -57,6 +58,9 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
       }
     }
   };
+
+  // updatedAt falls back to createdAt for reviews that were never edited.
+  const edited = !!review.updatedAt && !!review.createdAt && review.updatedAt !== review.createdAt;
 
   // Optional: format date nicely if review.createdAt exists
   const formattedDate = review.createdAt
@@ -107,7 +111,18 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
                     <span className="text-xs text-gray-400">{formattedDate}</span>
                   </>
                 )}
+                {edited && <span className="text-xs text-gray-500">(edited)</span>}
               </div>
+              {isAuthenticated && review.creator.accountId === user.accountId && (
+                <Link
+                  to={`/review/${review.reviewId}?edit=1`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-white transition-colors"
+                >
+                  <Pencil size={13} aria-hidden />
+                  Edit
+                </Link>
+              )}
               <ReportButton targetType="review" targetId={review.reviewId} reportedUserId={review.creator.accountId} snapshot={[review.title, review.text].filter(Boolean).join("\n")} />
             </div>
 

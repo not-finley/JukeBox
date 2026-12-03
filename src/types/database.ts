@@ -842,6 +842,7 @@ export type Database = {
           review_title: string | null
           review_type: string | null
           song_id: string | null
+          updated_at: string | null
           user_id: string
         }
         ComputedFields: never
@@ -853,6 +854,7 @@ export type Database = {
           review_title?: string | null
           review_type?: string | null
           song_id?: string | null
+          updated_at?: string | null
           user_id: string
         }
         Update: {
@@ -863,6 +865,7 @@ export type Database = {
           review_title?: string | null
           review_type?: string | null
           song_id?: string | null
+          updated_at?: string | null
           user_id?: string
         }
         Relationships: [

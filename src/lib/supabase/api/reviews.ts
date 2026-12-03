@@ -100,6 +100,37 @@ export async function addReviewAlbum(albumId: string, userId: string, reviewText
     }
 }
 
+export const REVIEW_TITLE_MAX = 100;
+export const REVIEW_TEXT_MAX = 10000;
+
+// Edits your own review. Resolves the new values, or null if it wasn't saved (not yours, or no longer there).
+export async function updateReview(
+    reviewId: string,
+    userId: string,
+    changes: { text: string; title?: string }
+): Promise<{ text: string; title?: string; updatedAt: string } | null> {
+    const text = changes.text.trim();
+    const title = changes.title?.trim() || null;
+    if (!text || text.length > REVIEW_TEXT_MAX || (title && title.length > REVIEW_TITLE_MAX)) return null;
+
+    try {
+        const updatedAt = new Date().toISOString();
+        const { data, error } = await supabase
+            .from("reviews")
+            .update({ review_text: text, review_title: title, updated_at: updatedAt })
+            .eq("review_id", reviewId)
+            // Belt and braces: the database policy also only lets you edit your own.
+            .eq("user_id", userId)
+            .select("review_text, review_title, updated_at")
+            .single();
+        if (error) throw error;
+        return { text: data.review_text ?? text, title: data.review_title ?? undefined, updatedAt: data.updated_at ?? updatedAt };
+    } catch (error) {
+        console.error("Failed to update review:", error);
+        return null;
+    }
+}
+
 export async function getReviewById(reviewId: string): Promise<Review | null> {
     try {
         const { data: reviewData, error: reviewError } = await supabase
@@ -172,6 +203,7 @@ export async function getReviewById(reviewId: string): Promise<Review | null> {
             id: reviewData.song_id ?? reviewData.album_id ?? "",
             type: reviewType,
             createdAt: reviewData.created_at ?? "",
+            updatedAt: reviewData.updated_at ?? undefined,
             name: name,
             album_cover_url: coverUrl,
             likes: reviewData.likes.length,
