@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 
 
 import './globals.css';
@@ -16,6 +16,9 @@ import { Helmet } from 'react-helmet';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { Suspense, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
+import { nativeCallbackToRoute } from '@/lib/auth/oauth';
 import { lazyWithReload as lazy } from '@/lib/lazyWithReload';
 import { useTheme } from '@/context/themeContext';
 
@@ -53,6 +56,19 @@ const AdminReports = lazy(() => import('./_root/pages/AdminReports'));
 
 const App = () => {
   const { resolved } = useTheme();
+  const navigate = useNavigate();
+
+  // Google sign-in runs in the system browser and comes back as a ca.jukeboxd.app:// link.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const handle = CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+      const route = nativeCallbackToRoute(url);
+      if (!route) return;
+      Browser.close().catch(() => {});
+      navigate(route, { replace: true });
+    });
+    return () => { handle.then((h) => h.remove()); };
+  }, [navigate]);
 
   useEffect(() => {
     const initializeApp = async () => {
