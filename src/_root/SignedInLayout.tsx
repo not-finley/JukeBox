@@ -5,14 +5,12 @@ import LeftSidebar from '@/components/shared/LeftSidebar'
 import Topbar from '@/components/shared/Topbar'
 
 import { Navigate, Outlet } from 'react-router-dom'
-import { PreviewPlayer } from '@/components/shared/PreviewPlayer'
+import PlayerDock from '@/components/shared/PlayerDock'
 import { useUserContext } from '@/lib/AuthContext';
-import { usePlayerContext } from '@/context/PlayerContext';
 import { AppShellSkeleton } from '@/components/shared/PageSkeletons';
 
 const SignedInLayout = () => {
   const { isAuthenticated, isLoading } = useUserContext();
-  const { currentTrack } = usePlayerContext();
   
   if (isLoading) return <AppShellSkeleton />;
   if (!isAuthenticated) return <Navigate to="/auth-select" replace />;
@@ -40,14 +38,7 @@ const SignedInLayout = () => {
           </section>
         </div>
 
-        {/* Desktop/Mobile Player Wrapper */}
-          {currentTrack && (
-            <div className="fixed bottom-16 md:bottom-6 left-0 w-full z-40 pointer-events-none">
-              <div className="pointer-events-auto">
-                  <PreviewPlayer />
-              </div>
-            </div>
-          )}
+        <PlayerDock />
       </main>
 
       <div className="md:hidden">
