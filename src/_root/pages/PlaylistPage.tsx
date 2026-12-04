@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
+import Avatar from "@/components/shared/Avatar";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -544,7 +545,7 @@ const PlaylistPage = () => {
                                 <div className="flex -space-x-2">
                                     {playlist.creators.map((creator: any) => (
                                         <Link key={creator.accountId} to={`/profile/${creator.accountId}`}>
-                                            <img src={creator.imageUrl} className="w-7 h-7 rounded-full border-2 border-dark-1" />
+                                            <Avatar src={creator.imageUrl} className="w-7 h-7 rounded-full border-2 border-dark-1" />
                                         </Link>
                                     ))}
                                 </div>

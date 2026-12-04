@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
+import Avatar from "@/components/shared/Avatar";
 import { Capacitor } from "@capacitor/core";
 import { useUserContext } from '@/lib/AuthContext';
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
-import defaultAvatar from "/assets/icons/profile-placeholder.svg";
 import { ChevronLeft, LogOut } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 
@@ -81,14 +81,7 @@ const InfoHeader = () => {
                                 to={`/profile/${user.accountId}`} 
                                 className="p-0.5 rounded-full border-2 border-transparent hover:border-emerald-500 transition active:scale-90"
                             >
-                                <img
-                                    src={user.imageUrl || defaultAvatar}
-                                    alt="profile"
-                                    className="h-9 w-9 rounded-full object-cover border border-white/10"
-                                    onError={(e) => {
-                                        (e.target as HTMLImageElement).src = defaultAvatar;
-                                    }}
-                                />
+                                <Avatar src={user.imageUrl} alt="profile" className="h-9 w-9 rounded-full object-cover border border-white/10" />
                             </Link>
                         </div>
                     ) : (

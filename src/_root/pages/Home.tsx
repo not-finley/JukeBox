@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from "react";
+import Avatar from "@/components/shared/Avatar";
 import { Link, useNavigate } from "react-router-dom";
 import { FeedCard } from "@/components/FeedCard";
 import { ChevronDown, TrendingUp } from "lucide-react";
@@ -483,16 +484,7 @@ const Home = () => {
             {followerSuggestions.map((u) => (
               <div key={u.id} className="flex items-center gap-3">
                 <Link to={`/profile/${u.id}`}>
-                  <img
-                    src={u.avatar_url || "/assets/icons/profile-placeholder.svg"}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="w-10 h-10 rounded-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.src = "/assets/icons/profile-placeholder.svg";
-                    }}
-                  />
+                  <Avatar src={u.avatar_url} alt="" className="w-10 h-10 rounded-full object-cover" />
                 </Link>
                 <div className="flex-1 min-w-0">
                   <Link to={`/profile/${u.id}`}>

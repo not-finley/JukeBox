@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
+import Avatar from "@/components/shared/Avatar";
 import { Activity } from "@/types";
 import { timeAgo } from "@/lib/supabase/api";
 import StarIcon from '@/components/shared/StarIcon';
-import defaultAvatar from "/assets/icons/profile-placeholder.svg";
-
 interface FeedCardProps {
   activity: Activity;
   isExpanded: boolean;
@@ -38,16 +37,7 @@ export const FeedCard = ({
       <div className="flex items-center justify-between mb-3 text-xs">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link to={`/profile/${activity.userId}`} onClick={(e) => e.stopPropagation()} className="shrink-0">
-            <img
-              src={activity.profileUrl || defaultAvatar}
-              loading="lazy"
-              decoding="async"
-              alt={activity.username}
-              className="w-8 h-8 rounded-full object-cover border border-gray-700"
-              onError={(e) => {
-                  (e.target as HTMLInputElement).src = defaultAvatar;
-              }}
-            />
+            <Avatar src={activity.profileUrl} alt={activity.username} className="w-8 h-8 rounded-full object-cover border border-gray-700" />
           </Link>
           <div className="flex items-center gap-1.5 min-w-0 truncate">
             <Link

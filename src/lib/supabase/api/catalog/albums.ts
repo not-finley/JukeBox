@@ -2,6 +2,7 @@ import { Album, AlbumDetails, SpotifyAlbum, SpotifyAlbumWithTracks, SpotifyTrack
 import { supabase } from "@/lib/supabaseClient";
 import { normalizeReleaseDate } from "../utils/dates";
 import { clearFromListenNext } from "../listenNext";
+import { getProfileUrl } from "../users";
 
 export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails | null> {
     try {
@@ -75,15 +76,8 @@ export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails
             artists: artistList,
             reviews: await Promise.all(
                 reviews.map(async (r: any) => {
-                    let imageUrl = "";
-                    try {
-                        const { data: signedData } = await supabase.storage
-                            .from("profiles")
-                            .createSignedUrl(`${r.creator.user_id}/profile.jpg`, 60 * 60);
-                        if (signedData?.signedUrl) imageUrl = signedData.signedUrl;
-                    } catch (err) {
-                        console.error("Failed to generate signed URL:", err);
-                    }
+                    // The profiles bucket is public, so no signed URL is needed. Missing photos fall back in the Avatar component.
+                    const imageUrl = getProfileUrl(r.creator.user_id, r.creator.avatar_url);
 
                     return {
                         reviewId: r.review_id,

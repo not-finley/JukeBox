@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
+import Avatar from "@/components/shared/Avatar";
 import { useParams, useSearchParams, Link } from "react-router-dom";
-import defaultAvatar from "/assets/icons/profile-placeholder.svg";
 import { useUserContext } from "@/lib/AuthContext";
 import { Heart, Pencil } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -248,18 +248,7 @@ export default function ReviewPage() {
           {/* Review Header */}
           <div className="flex items-center gap-3 mb-4">
             <Link to={`/profile/${review.creator.accountId}`}>
-              <img
-                src={review.creator?.imageUrl || defaultAvatar}
-                key={review.creator?.imageUrl} // Force reset on change
-                alt=""
-                className="h-12 w-12 rounded-full object-cover border border-gray-700"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (target.src !== window.location.origin + defaultAvatar) {
-                    target.src = defaultAvatar;
-                  }
-                }}
-              />
+              <Avatar src={review.creator?.imageUrl} key={review.creator?.imageUrl} alt="" className="h-12 w-12 rounded-full object-cover border border-gray-700" />
             </Link>
             <div>
               <Link
@@ -383,17 +372,7 @@ export default function ReviewPage() {
                   <div key={c.commentId} className="flex items-start gap-3">
                     {/* Avatar */}
                     <Link to={`/profile/${c.creator.accountId}`}>
-                      <img
-                        src={c.creator?.imageUrl || defaultAvatar}
-                        key={c.creator?.imageUrl}
-                        className="h-9 w-9 rounded-full object-cover border border-gray-700"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          if (target.src !== window.location.origin + defaultAvatar) {
-                            target.src = defaultAvatar;
-                          }
-                        }}
-                      />
+                      <Avatar src={c.creator?.imageUrl} key={c.creator?.imageUrl} className="h-9 w-9 rounded-full object-cover border border-gray-700" />
                     </Link>
 
                     {/* Comment Bubble */}
@@ -482,17 +461,7 @@ export default function ReviewPage() {
                   {openRepliesFor === c.commentId && replies.map((reply) => (
                     <div key={reply.commentId} className="flex gap-3 mt-3 ml-10">
                       <Link to={`/profile/${c.creator.accountId}`}>
-                        <img
-                          src={reply.creator?.imageUrl || defaultAvatar}
-                          key={reply.creator?.imageUrl}
-                          className="h-7 w-7 rounded-full border border-gray-700"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            if (target.src !== window.location.origin + defaultAvatar) {
-                              target.src = defaultAvatar;
-                            }
-                          }}
-                          />
+                        <Avatar src={reply.creator?.imageUrl} key={reply.creator?.imageUrl} className="h-7 w-7 rounded-full border border-gray-700" />
                       </Link>
                       <div className="bg-gray-800/30 border border-gray-700 p-2 rounded-xl">
                         <p className="text-sm text-gray-300">
@@ -535,17 +504,7 @@ export default function ReviewPage() {
           {showCommentInput ? (
             <div className="sticky bottom-4 mt-6 p-4 bg-gray-900/80 backdrop-blur-lg border border-gray-700 rounded-2xl shadow-2xl transition-all">
               <div className="flex items-start gap-3">
-                <img
-                  src={user.imageUrl || defaultAvatar}
-                  key={user.imageUrl}
-                  className="h-9 w-9 rounded-full object-cover hidden sm:block border border-gray-700"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    if (target.src !== window.location.origin + defaultAvatar) {
-                      target.src = defaultAvatar;
-                    }
-                  }}
-                />
+                <Avatar src={user.imageUrl} key={user.imageUrl} className="h-9 w-9 rounded-full object-cover hidden sm:block border border-gray-700" />
                 
                 <div className="flex-1 flex flex-col gap-2">
                   <textarea

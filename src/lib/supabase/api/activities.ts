@@ -1,6 +1,6 @@
 import { Activity } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
-import { getProfileUrl } from "./users";
+import { getProfileUrls } from "./avatars";
 import { parseTimestamp } from "./utils/format";
 
 export type FollowFeedCursor = { ts: string; key: string };
@@ -25,13 +25,12 @@ type RpcFeedRow = {
     song_album_title: string | null;
 };
 
-function attachProfileUrlsToActivities(activities: Activity[]): Activity[] {
-    const uniqueUserIds = Array.from(new Set(activities.map((a) => a.userId)));
-    const avatarMap = Object.fromEntries(uniqueUserIds.map((id) => [id, getProfileUrl(id)]));
+async function attachProfileUrlsToActivities(activities: Activity[]): Promise<Activity[]> {
+    const avatarMap = await getProfileUrls(activities.map((a) => a.userId));
 
     const mapOne = (a: Activity): Activity => ({
         ...a,
-        profileUrl: avatarMap[a.userId] || "/assets/default-avatar.png",
+        profileUrl: avatarMap[a.userId] || "/assets/icons/profile-placeholder.svg",
         groupedActivities: (a.groupedActivities || []).map(mapOne),
     });
 
@@ -164,7 +163,7 @@ export async function fetchFollowFeedRpcBatch(
 
     const rows = (data || []) as RpcFeedRow[];
     const rawActivities = rows.map(mapRpcFeedRowToActivity);
-    const withUrls = attachProfileUrlsToActivities(rawActivities);
+    const withUrls = await attachProfileUrlsToActivities(rawActivities);
 
     const nextCursor: FollowFeedCursor | null =
         rows.length >= batchSize && rows.length > 0
@@ -412,19 +411,11 @@ export async function fetchFollowedActivitiesLegacyPage(
 
     const paginated = aggregatedActivities.slice(offset, offset + limit);
 
-    const uniqueUserIds = Array.from(new Set(paginated.map((a) => a.userId)));
-
-    const avatarPromises = await Promise.all(
-        uniqueUserIds.map(async (id) => ({
-            id,
-            avatarUrl: await getProfileUrl(id),
-        }))
-    );
-    const avatarMap = Object.fromEntries(avatarPromises.map((a) => [a.id, a.avatarUrl]));
+    const avatarMap = await getProfileUrls(paginated.map((a) => a.userId));
 
     return paginated.map((a) => ({
         ...a,
-        profileUrl: avatarMap[a.userId] || "/assets/default-avatar.png",
+        profileUrl: avatarMap[a.userId] || "/assets/icons/profile-placeholder.svg",
     }));
 }
 

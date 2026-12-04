@@ -1,7 +1,7 @@
 import { parseTimestamp } from "@/lib/supabase/api/utils/format";
+import Avatar from "@/components/shared/Avatar";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import defaultAvatar from "/assets/icons/profile-placeholder.svg";
 import { AlbumReview, SongReview } from "@/types";
 import { useUserContext } from "@/lib/AuthContext";
 import {
@@ -82,15 +82,7 @@ const ReviewItem = (review: SongReview | AlbumReview) => {
             onClick={(e) => e.stopPropagation()} 
             className="shrink-0"
           >
-            <img
-              src={review.creator.imageUrl || defaultAvatar}
-              alt={review.creator.username}
-              className="h-11 w-11 rounded-full object-cover border border-white/10 group-hover:border-emerald-500/50 transition-colors"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = defaultAvatar;
-              }}
-            />
+            <Avatar src={review.creator.imageUrl} alt={review.creator.username} className="h-11 w-11 rounded-full object-cover border border-white/10 group-hover:border-emerald-500/50 transition-colors" />
           </Link>
 
           {/* Review Content Area */}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Avatar from "@/components/shared/Avatar";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Check, Disc, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -156,7 +157,7 @@ const Welcome = () => {
                             const isFollowing = following.has(person.userId);
                             return (
                                 <li key={person.userId} className="flex items-center gap-3 p-3 rounded-xl bg-gray-900/40 border border-gray-800">
-                                    <img src={person.avatarUrl} alt="" className="w-11 h-11 rounded-full object-cover bg-gray-800 shrink-0" />
+                                    <Avatar src={person.avatarUrl} alt="" className="w-11 h-11 rounded-full object-cover bg-gray-800 shrink-0" />
                                     <div className="min-w-0 flex-1">
                                         <p className="text-sm font-semibold text-white truncate">{person.name}</p>
                                         <p className="text-xs text-gray-500 truncate">@{person.username} · {person.reason}</p>
