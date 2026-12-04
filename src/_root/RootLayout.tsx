@@ -5,16 +5,14 @@ import LeftSidebar from '@/components/shared/LeftSidebar'
 import Topbar from '@/components/shared/Topbar'
 
 import { Outlet } from 'react-router-dom'
-import { PreviewPlayer } from '@/components/shared/PreviewPlayer'
+import PlayerDock from '@/components/shared/PlayerDock'
 import { useUserContext } from '@/lib/AuthContext';
-import { usePlayerContext } from '@/context/PlayerContext';
 import { AppShellSkeleton } from '@/components/shared/PageSkeletons';
 
 
 
 const RootLayout = () => {
   const { isLoading } = useUserContext();
-  const { currentTrack } = usePlayerContext();
   
   if (isLoading) return <AppShellSkeleton />;
 
@@ -38,14 +36,7 @@ const RootLayout = () => {
           </section>
         </div>
 
-        {/* Desktop/Mobile Player Wrapper. On a phone it floats above the bottom bar and its round + button, which sit higher by the phone's bottom inset. */}
-        {currentTrack && (
-            <div className="fixed bottom-[calc(5.5rem+var(--safe-bottom))] md:bottom-6 left-0 w-full z-40 pointer-events-none">
-              <div className="pointer-events-auto">
-                  <PreviewPlayer />
-              </div>
-            </div>
-          )}
+        <PlayerDock />
       </main>
 
       <div className="md:hidden">
