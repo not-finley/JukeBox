@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { usePlayerContext } from "@/context/PlayerContext";
 import { PreviewPlayer } from "@/components/shared/PreviewPlayer";
 
@@ -7,10 +8,32 @@ import { PreviewPlayer } from "@/components/shared/PreviewPlayer";
 // fallback is only for the instant before the bar has measured itself. On larger screens there is no bottom bar.
 const PlayerDock = () => {
     const { currentTrack } = usePlayerContext();
+    const dock = useRef<HTMLDivElement>(null);
+    const playing = !!currentTrack;
+
+    // Toasts sit above whatever is lowest on screen, so they never cover the player's buttons.
+    useEffect(() => {
+        const element = dock.current;
+        if (!playing || !element) return;
+        const publish = () => {
+            const reach = window.innerHeight - element.getBoundingClientRect().top;
+            document.documentElement.style.setProperty("--player-reach", `${Math.round(reach)}px`);
+        };
+        publish();
+        const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(publish);
+        observer?.observe(element);
+        window.addEventListener("resize", publish);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener("resize", publish);
+            document.documentElement.style.removeProperty("--player-reach");
+        };
+    }, [playing]);
+
     if (!currentTrack) return null;
 
     return (
-        <div className="fixed bottom-[calc(var(--bottombar-reach,4rem)+0.75rem)] md:bottom-6 left-0 w-full z-40 pointer-events-none">
+        <div ref={dock} className="fixed bottom-[calc(var(--bottombar-reach,4rem)+0.75rem)] md:bottom-6 left-0 w-full z-40 pointer-events-none">
             <div className="pointer-events-auto">
                 <PreviewPlayer />
             </div>
