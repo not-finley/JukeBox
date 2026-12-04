@@ -1,4 +1,5 @@
 import { Navigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { useUserContext } from "@/lib/AuthContext";
 import About from "./About";
 
@@ -15,6 +16,11 @@ const LandingRedirect = () => {
 
     if (isAuthenticated) {
         return <Navigate to="/home" replace />;
+    }
+
+    // The installed app opens straight to signing in. The marketing page is for people arriving from a browser.
+    if (Capacitor.isNativePlatform()) {
+        return <Navigate to="/auth-select" replace />;
     }
 
     return <About />;
