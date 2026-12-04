@@ -38,9 +38,9 @@ const RootLayout = () => {
           </section>
         </div>
 
-        {/* Desktop/Mobile Player Wrapper */}
+        {/* Desktop/Mobile Player Wrapper. On a phone it floats above the bottom bar and its round + button, which sit higher by the phone's bottom inset. */}
         {currentTrack && (
-            <div className="fixed bottom-16 md:bottom-6 left-0 w-full z-40 pointer-events-none">
+            <div className="fixed bottom-[calc(5rem+var(--safe-bottom))] md:bottom-6 left-0 w-full z-40 pointer-events-none">
               <div className="pointer-events-auto">
                   <PreviewPlayer />
               </div>

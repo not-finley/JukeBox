@@ -1,17 +1,42 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { useUserContext } from '@/lib/AuthContext';
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
 import defaultAvatar from "/assets/icons/profile-placeholder.svg";
-import { LogOut } from 'lucide-react';
+import { ChevronLeft, LogOut } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 
 import Logo from "@/components/shared/Logo";
 const InfoHeader = () => {
     const { user, isAuthenticated } = useUserContext();
     const { mutate: signOut } = useSignOutAccount();
+    const navigate = useNavigate();
+    const inApp = Capacitor.isNativePlatform();
+
+    // The app draws under the status bar, so the header pads for it (pt-safe) or the logo sits behind the clock.
+    // The marketing buttons don't fit a phone and lead to pages the app doesn't use, so the app gets a plain back header.
+    if (inApp) {
+        return (
+            <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-black/80 backdrop-blur-lg pt-safe">
+                <div className="flex items-center gap-2 px-3 py-3">
+                    <button
+                        type="button"
+                        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/", { replace: true }))}
+                        aria-label="Back"
+                        className="inline-flex items-center justify-center h-10 w-10 -ml-1 rounded-full text-gray-300 hover:bg-white/10 active:scale-95 transition"
+                    >
+                        <ChevronLeft size={24} aria-hidden />
+                    </button>
+                    <Link to="/" className="flex items-center hover:opacity-80 transition">
+                        <Logo width={110} className="h-auto" />
+                    </Link>
+                </div>
+            </header>
+        );
+    }
 
     return (
-        <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-dark-1/80 backdrop-blur-lg">
+        <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-dark-1/80 backdrop-blur-lg pt-safe">
             <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4">
                 
                 {/* Logo */}

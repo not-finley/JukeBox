@@ -27,8 +27,11 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
     useEffect(() => {
         if (!isOpen) return;
 
+        // Pinning the body would send the page behind the sheet back to the top, so remember where it was and put it back.
+        const scrollY = window.scrollY;
         document.body.style.overflow = 'hidden';
         document.body.style.position = 'fixed';
+        document.body.style.top = `-${scrollY}px`;
         document.body.style.width = '100%';
 
         const handleVisualResize = () => {
@@ -50,9 +53,23 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
         return () => {
             document.body.style.overflow = '';
             document.body.style.position = '';
+            document.body.style.top = '';
             document.body.style.width = '';
+            // The page has smooth scrolling on, which would animate the jump back. "instant" puts it straight back.
+            window.scrollTo({ top: scrollY, behavior: 'instant' });
             window.visualViewport?.removeEventListener("resize", handleVisualResize);
         };
+    }, [isOpen]);
+
+    // Start empty every time it opens, so a finished entry isn't still sitting there the next time.
+    useEffect(() => {
+        if (isOpen) return;
+        setSearchQuery("");
+        setSearchResults([]);
+        setSelectedItem(null);
+        setRating(0);
+        setReview("");
+        setKeyboardHeight(0);
     }, [isOpen]);
 
     // 2. Debounced Search Logic
@@ -78,6 +95,11 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
         return () => clearTimeout(delayDebounce);
     }, [searchQuery]);
+
+    const keepInView = (e: React.FocusEvent) => {
+        const field = e.currentTarget;
+        setTimeout(() => field.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+    };
 
     const handleSelect = (item: any) => {
         setSelectedItem(item);
@@ -111,6 +133,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                 await addUpdateRatingSong(selectedItem.id, user.accountId, rating);
                 if (review.trim()) await addReviewSong(selectedItem.id, user.accountId, review);
             }
+            toast({ title: "Logged", description: `${selectedItem.title}: ${rating} ${rating === 1 ? "star" : "stars"}` });
             onClose();
         } catch {
             toast({ title: "Failed to log entry", variant: "destructive" });
@@ -178,6 +201,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                     placeholder="Search songs or albums..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
+                                    onFocus={keepInView}
                                     className="bg-white/10 border-none pl-12 pr-12 h-14 rounded-full text-md focus:bg-white/25 transition-all w-full text-white"
                                 />
                                 {isSearching && (
@@ -186,6 +210,10 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                     </div>
                                 )}
                             </div>
+
+                            {searchResults.length === 0 && !isSearching && (
+                                <p className="text-center text-xs text-gray-400 mt-3">Pick a song or album, then rate it.</p>
+                            )}
 
                             {/* FIX: Constrained dropdown box with its own scroll to stop layout shifts */}
                             {searchResults.length > 0 && (
@@ -206,7 +234,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                         <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
                             <img src={selectedItem.album_cover_url || '/assets/icons/music-placeholder.png'} className="w-16 h-16 rounded-xl object-cover shrink-0" alt="" />
                             <div className="flex flex-col flex-1 min-w-0">
-                                <span className="text-white font-black truncate text-lg">{selectedItem.title}</span>
+                                <span className="text-white font-black text-lg leading-tight break-words line-clamp-2">{selectedItem.title}</span>
                                 <span className="text-accent-500 font-bold text-sm truncate uppercase">{selectedItem.artists?.[0]?.name}</span>
                             </div>
                             <button onClick={() => setSelectedItem(null)} className="p-2 bg-white/10 hover:bg-white/20 rounded-full text-white shrink-0"><Edit2 size={16} /></button>
@@ -214,7 +242,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     )}
 
                     {/* Rating Section */}
-                    <div className={`flex flex-col items-center gap-3 transition-all ${!selectedItem ? 'opacity-25 blur-sm pointer-events-none' : ''}`}>
+                    <div className={`flex flex-col items-center gap-3 transition-all ${!selectedItem ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!selectedItem}>
                         <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Your Rating</p>
                         <div className="flex gap-2">
                             {[1, 2, 3, 4, 5].map((star) => {
@@ -229,11 +257,12 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     </div>
 
                     {/* Review Section */}
-                    <div className={`transition-all ${!selectedItem ? 'opacity-25 blur-sm pointer-events-none' : ''}`}>
+                    <div className={`transition-all ${!selectedItem ? 'opacity-40 pointer-events-none' : ''}`}>
                         <Textarea
                             placeholder="Add a review..."
                             value={review}
                             onChange={(e) => setReview(e.target.value)}
+                            onFocus={keepInView}
                             className="w-full bg-white/5 border-white/10 rounded-2xl p-4 text-white min-h-[100px] focus:ring-emerald-500/50 resize-none"
                         />
                     </div>
