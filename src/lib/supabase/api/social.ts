@@ -1,6 +1,7 @@
 import { ISearchUser } from "@/types";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileUrl } from "./users";
+import { getProfileUrls } from "./avatars";
 import { trackEvent } from "@/lib/analytics";
 
 // Resolves true on success. (An insert without .select() returns data: null even when it worked, so callers must not read that as failure.)
@@ -104,23 +105,26 @@ export async function getNotifications(userId: string) {
             is_read,
             entity_id,
             actor_id,
-            actor:users!notifications_actor_id_fkey ( username )
+            actor:users!notifications_actor_id_fkey ( username, avatar_url )
         `)
         .eq('recipient_id', userId)
         .order('created_at', { ascending: false });
 
     if (error) throw error;
 
-    return (data || []).map(n => ({
+    return (data || []).map(n => {
+    const actor = n.actor as { username?: string; avatar_url?: string | null } | null;
+    return {
         id: n.id,
         type: n.type,
         createdAt: n.created_at,
         isRead: n.is_read,
         entityId: n.entity_id,
         actorId: n.actor_id,
-        actorUsername: (n.actor as any)?.username || "Someone",
-        actorAvatar: getProfileUrl(n.actor_id)
-    }));
+        actorUsername: actor?.username || "Someone",
+        actorAvatar: getProfileUrl(n.actor_id, actor?.avatar_url)
+    };
+    });
 }
 
 export async function getFollowerSuggestions(userId: string) {
@@ -142,19 +146,13 @@ export async function getFollowerSuggestions(userId: string) {
 
     if (profError) throw profError;
 
-    const avatarPromises = await Promise.all(
-        ids.map(async (id: string) => ({
-            id,
-            avatar_url: await getProfileUrl(id),
-        }))
-    );
-    const avatarMap = Object.fromEntries(avatarPromises.map((a) => [a.id, a.avatar_url]));
+    const avatarMap = await getProfileUrls(ids);
 
     const profilesWithAvatars = (profiles || []).map((a) => ({
         ...a,
         id: a.user_id,
         name: a.name ?? "",
-        avatar_url: avatarMap[a.user_id] || "/assets/default-avatar.png",
+        avatar_url: avatarMap[a.user_id] || "/assets/icons/profile-placeholder.svg",
     }));
 
     const merged: ISearchUser[] = [];

@@ -1,4 +1,5 @@
 import { Bell } from "lucide-react";
+import Avatar from "@/components/shared/Avatar";
 import { useEffect, useState } from "react";
 import { getNotifications, timeAgo } from "@/lib/supabase/api";
 import { supabase } from "@/lib/supabaseClient";
@@ -103,10 +104,7 @@ return (
                                             n.isRead ? 'bg-transparent' : 'bg-emerald-500/[0.03]'
                                         }`}
                                     >
-                                        <img 
-                                            src={n.actorAvatar || '/assets/icons/profile-placeholder.svg'} 
-                                            className="w-10 h-10 rounded-full object-cover border border-gray-800" 
-                                        />
+                                        <Avatar src={n.actorAvatar} className="w-10 h-10 rounded-full object-cover border border-gray-800" />
                                         <div className="flex-1 min-w-0">
                                             <p className="text-xs text-gray-200 leading-normal">
                                                 <span className="font-bold text-white">{n.actorUsername}</span> 

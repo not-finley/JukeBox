@@ -1,4 +1,5 @@
 import { ISearchUser } from "@/types";
+import Avatar from "@/components/shared/Avatar";
 import { SuggestionsCarouselSkeleton } from "./shared/PageSkeletons";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -6,7 +7,6 @@ import { X } from "lucide-react";
 import { suggestionNote } from "@/lib/suggestions";
 
 const STORAGE_KEY = "hide_suggestions_widget";
-const PLACEHOLDER = "/assets/icons/profile-placeholder.svg";
 
 const SuggestionsList = ({
   suggestions,
@@ -54,18 +54,7 @@ const SuggestionsList = ({
         {suggestions.map((u) => (
           <div key={u.id} className="flex flex-col items-center min-w-[120px] max-w-[120px]">
             <Link to={`/profile/${u.id}`}>
-              <img
-                src={u.avatar_url || PLACEHOLDER}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                width={64}
-                height={64}
-                className="w-16 h-16 rounded-full object-cover border border-gray-700"
-                onError={(e) => {
-                  e.currentTarget.src = PLACEHOLDER;
-                }}
-              />
+              <Avatar src={u.avatar_url} alt="" className="w-16 h-16 rounded-full object-cover border border-gray-700" width={64} height={64} />
             </Link>
 
             <Link to={`/profile/${u.id}`}>

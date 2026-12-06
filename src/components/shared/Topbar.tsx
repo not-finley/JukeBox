@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
+import Avatar from "@/components/shared/Avatar";
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
-import defaultAvatar from "/assets/icons/profile-placeholder.svg"; 
 import { useUserContext } from '@/lib/AuthContext';
 import { Bug, LogOut } from 'lucide-react'; 
 import SupportModal from './SupportModal';
@@ -60,14 +60,7 @@ const Topbar = () => {
                                 to={`/profile/${user.accountId}`} 
                                 className="ml-1 p-0.5 rounded-full border-2 border-transparent hover:border-emerald-500 transition active:scale-90"
                             >
-                                <img
-                                    src={user.imageUrl || defaultAvatar}
-                                    alt="profile"
-                                    className="h-9 w-9 rounded-full object-cover border border-white/10"
-                                    onError={(e) => {
-                                        (e.target as HTMLImageElement).src = defaultAvatar;
-                                    }}
-                                />
+                                <Avatar src={user.imageUrl} alt="profile" className="h-9 w-9 rounded-full object-cover border border-white/10" />
                             </Link>
                         </> 
                     ) : (

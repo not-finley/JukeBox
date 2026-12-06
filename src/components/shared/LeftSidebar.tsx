@@ -1,4 +1,5 @@
 import { sidebarLinks } from '@/constants';
+import Avatar from "@/components/shared/Avatar";
 import { useUserContext } from '@/lib/AuthContext';
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
 import { INavLink } from '@/types';
@@ -34,14 +35,7 @@ const LeftSidebar = () => {
 
           {isAuthenticated ? (
             <Link to={`/profile/${user.accountId}`} className="flex gap-3 items-center">
-              <img
-                src={user.imageUrl || defaultAvatar}
-                alt="profile"
-                className="h-14 w-14 rounded-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = defaultAvatar;
-                }}
-              />
+              <Avatar src={user.imageUrl} alt="profile" className="h-14 w-14 rounded-full object-cover" />
               <div className="flex flex-col text-white">
                 <p className="body-bold">{user.name}</p>
                 <p className="small-regular text-light-3">@{user.username}</p>
