@@ -37,6 +37,7 @@ const NewProfile = lazy(() => import('./_root/pages/NewProfile'));
 const SongDetailsSection = lazy(() => import('./_root/pages/SongDetails'));
 const ReviewPage = lazy(() => import('./_root/pages/ReviewPage'));
 const Artist = lazy(() => import('./_root/pages/Artist'));
+const Genre = lazy(() => import('./_root/pages/Genre'));
 const Discography = lazy(() => import('./_root/pages/Discography'));
 const Album = lazy(() => import('./_root/pages/Album'));
 const Search = lazy(() => import('./_root/pages/Search'));
@@ -116,6 +117,7 @@ const App = () => {
               <Route path="/profile/:id/*" element={<NewProfile />}/>
               <Route path="/song/:id" element={<SongDetailsSection />}/>
               <Route path="/review/:id" element={<ReviewPage />}/>
+              <Route path="/genre/:name" element={<Genre />}/>
               <Route path="/artist/:id" element={<Artist />}/>
               <Route path="/artist/:id/discography" element={<Discography />}/>
               <Route path="/album/:id" element={<Album />}/>

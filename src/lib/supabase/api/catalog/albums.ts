@@ -2,6 +2,7 @@ import { Album, AlbumDetails, SpotifyAlbum, SpotifyAlbumWithTracks, SpotifyTrack
 import { supabase } from "@/lib/supabaseClient";
 import { normalizeReleaseDate } from "../utils/dates";
 import { clearFromListenNext } from "../listenNext";
+import { saveGenresForArtists } from "./artistGenres";
 import { getProfileUrl } from "../users";
 
 export async function getAlbumDetailsById(albumId: string): Promise<AlbumDetails | null> {
@@ -252,6 +253,7 @@ export async function addAlbumComplex(album: SpotifyAlbumWithTracks) {
         await supabase
             .from("artists")
             .upsert(artistInserts);
+        void saveGenresForArtists(album.artists.map(a => a.id));
 
         // --- Link album & artists ---
         const artistAlbumLinks = album.artists.map(a => ({

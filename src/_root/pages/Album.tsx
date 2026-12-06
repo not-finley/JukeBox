@@ -1,10 +1,11 @@
-import { addAlbumComplex, addListenedAlbum, addUpdateRatingAlbum, addUpdateRatingSong, deleteRatingAlbum, deleteRatingSong, getAlbumDetailsById, getAlbumTrackRatings, getAllRatingsOfAlbum, getRatingAlbum, hasListenedAlbum, removeListenedAlbum,backgroundEnrichAlbumPreviews} from '@/lib/supabase/api';
+import { getGenresForArtists, addAlbumComplex, addListenedAlbum, addUpdateRatingAlbum, addUpdateRatingSong, deleteRatingAlbum, deleteRatingSong, getAlbumDetailsById, getAlbumTrackRatings, getAllRatingsOfAlbum, getRatingAlbum, hasListenedAlbum, removeListenedAlbum,backgroundEnrichAlbumPreviews} from '@/lib/supabase/api';
 import { AlbumDetails, Track } from '@/types';
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom';
 import { BarChart, Bar, XAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
 import { getSpotifyToken, SpotifyAlbumById } from '@/lib/integrations/spotify';
+import GenreChips from '@/components/shared/GenreChips';
 import { AlbumDetailSkeleton } from '@/components/shared/PageSkeletons';
 import { useUserContext } from '@/lib/AuthContext';
 import ShareButton from '@/components/shared/ShareButton';
@@ -29,6 +30,7 @@ const Album = () => {
     const { user, isAuthenticated } = useUserContext();
     const { blocked } = useBlockedUsers();
     const [album, setAlbum] = useState<AlbumDetails | null>(null);
+    const [genres, setGenres] = useState<string[]>([]);
     const [notFound, setNotFound] = useState<boolean>(false);
     const [loading, setLoading] = useState(true);
     const [rating, setRating] = useState(0);
@@ -207,6 +209,16 @@ const Album = () => {
         playAlbum(formattedTracks);
     };
 
+    const artistKey = (album?.artists ?? []).map((a) => a.artist_id).join(",");
+    useEffect(() => {
+        let cancelled = false;
+        setGenres([]);
+        if (artistKey) getGenresForArtists(artistKey.split(",")).then((found) => !cancelled && setGenres(found));
+        return () => {
+            cancelled = true;
+        };
+    }, [artistKey]);
+
     useEffect(() => {
         if (id) {
             fetchAlbumData();
@@ -280,6 +292,7 @@ const Album = () => {
                                             ))}
                                         </p>
                                     )}
+                                    <GenreChips genres={genres} className="mt-2 justify-center sm:justify-start" />
 
                                     <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
                                         <Button

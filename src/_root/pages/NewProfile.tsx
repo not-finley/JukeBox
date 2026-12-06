@@ -11,6 +11,7 @@ import ListensTab from "@/components/profile/ListensTab";
 import ReviewsTab from "@/components/profile/ReviewsTab";
 import RatingsTab from "@/components/profile/RatingsTab";
 import PlaylistsTab from "@/components/profile/PlaylistsTab";
+import TasteCard from "@/components/profile/TasteCard";
 import NotFound from "@/components/shared/NotFound";
 import ShareButton from "@/components/shared/ShareButton";
 import ModerationMenu from "@/components/shared/ModerationMenu";
@@ -389,6 +390,8 @@ const ProfileComponent = ({
         {/* --- MAIN CONTENT & SIDEBAR --- */}
             <div className="grid grid-cols-1 gap-12">
                 <div className="lg:col-span-3">
+                <TasteCard userId={profileuser.accountId} isCurrentUser={isCurrentUser} username={profileuser.username} />
+
                 <nav className="flex gap-8 border-b border-gray-800 mb-6 overflow-x-auto" role="tablist">
                     {TABS.map(tab => {
                     const count = counts ? { Listens: counts.listens, Reviews: counts.reviews, Ratings: counts.ratings }[tab] : undefined;

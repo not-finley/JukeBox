@@ -578,3 +578,28 @@ export const getSpotifyPlaylistTracks = async (playlistId: string, token: string
 
     return allTracks;
 };
+// Genres for artists: Map(artist id -> genres). An artist Spotify doesn't answer for is left out, so it can be tried again later.
+export async function getArtistGenres(artistIds: string[], token: string): Promise<Map<string, string[]>> {
+    const found = new Map<string, string[]>();
+    const headers = { Authorization: `Bearer ${token}` };
+
+    for (let i = 0; i < artistIds.length; i += 50) {
+        const ids = artistIds.slice(i, i + 50);
+        const batch = await fetch(`${SPOTIFY_API_BASE_URL}/artists?ids=${ids.join(",")}`, { headers });
+        if (batch.ok) {
+            const { artists } = (await batch.json()) as { artists?: (ApiArtist | null)[] };
+            (artists ?? []).forEach((artist) => {
+                if (artist && Array.isArray(artist.genres)) found.set(artist.id, artist.genres);
+            });
+            continue;
+        }
+        // The batch endpoint isn't open to every Spotify app, so ask one at a time instead.
+        for (const id of ids) {
+            const single = await fetch(`${SPOTIFY_API_BASE_URL}/artists/${id}`, { headers });
+            if (!single.ok) continue;
+            const artist = (await single.json()) as ApiArtist;
+            if (Array.isArray(artist.genres)) found.set(id, artist.genres);
+        }
+    }
+    return found;
+}

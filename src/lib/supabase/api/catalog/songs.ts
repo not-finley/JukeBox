@@ -1,4 +1,5 @@
 import { Song, SongDetails, SpotifySong } from "@/types";
+import { saveGenresForArtists } from "./artistGenres";
 import { supabase } from "@/lib/supabaseClient";
 import { normalizeReleaseDate } from "../utils/dates";
 import { getProfileUrl } from "../users";
@@ -210,6 +211,8 @@ export async function addSongToDatabase(song: SpotifySong) {
                 artist_id: artist.id 
             }, { onConflict: 'song_id, artist_id' });
         }
+        // After the artists exist, since saving genres needs the artist row.
+        void saveGenresForArtists(song.artists.map((artist) => artist.id));
 
         return true;
     } catch (error) {
@@ -266,6 +269,7 @@ export async function batchSyncSongsToDatabase(songs: any[]) {
 
         const { error: artErr } = await supabase.from("artists").upsert(Array.from(artistMap.values()), { onConflict: 'artist_id' });
         if (artErr) throw artErr;
+        void saveGenresForArtists(Array.from(artistMap.keys()));
 
         const { error: linkErr } = await supabase.from("artistsongs").upsert(artistLinks, { onConflict: 'song_id, artist_id' });
         if (linkErr) throw linkErr;
