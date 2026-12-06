@@ -1321,6 +1321,14 @@ export type Database = {
         Args: { p_days?: number }
         Returns: Json
       }
+      admin_taste_stats: {
+        Args: { p_days?: number }
+        Returns: Json
+      }
+      set_artist_genres: {
+        Args: { p_artist_id: string; p_genres: string[] }
+        Returns: number
+      }
       delete_review: {
         Args: { p_review_id: string }
         Returns: boolean

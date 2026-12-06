@@ -1,9 +1,87 @@
 import { useCallback, useEffect, useState } from "react";
 import { useUserContext } from "@/lib/AuthContext";
 import NotFound from "@/components/shared/NotFound";
-import { checkIsAdmin, getAdminStats, type AdminStats as Stats, type DailyStat } from "@/lib/supabase/api";
+import { checkIsAdmin, getAdminStats, getTasteStats, type AdminStats as Stats, type DailyStat, type TasteStats } from "@/lib/supabase/api";
 
 const RANGES = [7, 30, 90];
+
+// A ranked list with a bar behind each row, sized against the biggest.
+const RankList = ({ title, note, rows, empty }: { title: string; note?: string; rows: { key: string; label: string; value: number; detail: string }[]; empty: string }) => {
+    const max = Math.max(1, ...rows.map((row) => row.value));
+    return (
+        <section className="p-4 rounded-2xl border border-gray-800 bg-gray-900/40">
+            <h2 className="text-sm font-semibold text-white">{title}</h2>
+            {note && <p className="text-xs text-gray-500 mt-1">{note}</p>}
+            {rows.length === 0 ? (
+                <p className="text-sm text-gray-500 mt-3">{empty}</p>
+            ) : (
+                <ol className="mt-3 space-y-1.5">
+                    {rows.map((row) => (
+                        <li key={row.key} className="relative rounded-md overflow-hidden">
+                            <div className="absolute inset-y-0 left-0 bg-emerald-500/20" style={{ width: `${(row.value / max) * 100}%` }} aria-hidden />
+                            <div className="relative flex items-baseline justify-between gap-3 px-2 py-1 text-sm">
+                                <span className="text-white truncate">{row.label}</span>
+                                <span className="text-xs text-gray-400 tabular-nums shrink-0">{row.detail}</span>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+            )}
+        </section>
+    );
+};
+
+const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
+
+const TasteSection = ({ taste, error, days }: { taste: TasteStats | null; error: boolean; days: number }) => {
+    if (error) {
+        return <p className="text-sm text-gray-400">Couldn't load the artist and genre numbers. Make sure the genre_artist_stats migration has been run.</p>;
+    }
+    if (!taste) return <p className="text-sm text-gray-500">Loading artists and genres…</p>;
+
+    const coverage = taste.coverage;
+    const listens = coverage?.listens ?? 0;
+    const genreShare = listens > 0 ? Math.round(((coverage?.listens_with_genre ?? 0) / listens) * 100) : 0;
+    const lowCoverage = listens > 0 && genreShare < 70;
+
+    return (
+        <div className="space-y-5">
+            <h2 className="text-lg font-bold text-white pt-2">Artists and genres</h2>
+            {coverage && (
+                <p className="text-xs text-gray-400">
+                    Genres are known for {coverage.artists_with_genres.toLocaleString()} of {coverage.artists.toLocaleString()} artists, which covers {genreShare}% of
+                    the last {days} days of listens.
+                    {lowCoverage && " Genre numbers are incomplete until more artists have genres: run the backfill script."}
+                </p>
+            )}
+            <div className="grid gap-5 md:grid-cols-2">
+                <RankList
+                    title={`Top artists, ${days} days`}
+                    rows={(taste.top_artists ?? []).map((a) => ({ key: a.artist_id, label: a.name, value: a.listens, detail: `${plural(a.listens, "listen")} · ${plural(a.listeners, "person")}` }))}
+                    empty="No listens in this range."
+                />
+                <RankList
+                    title="Rising artists"
+                    note={`Most new listens compared with the ${days} days before. Needs at least 3.`}
+                    rows={(taste.rising_artists ?? []).map((a) => ({ key: a.artist_id, label: a.name, value: a.change, detail: `+${a.change} (${a.before} → ${a.listens})` }))}
+                    empty="No artist has picked up enough listens yet."
+                />
+                <RankList
+                    title={`Top genres, ${days} days`}
+                    note="A listen counts once per genre, even when an album has several artists in it."
+                    rows={(taste.top_genres ?? []).map((g) => ({ key: g.name, label: g.name, value: g.listens, detail: `${plural(g.listens, "listen")} · ${plural(g.listeners, "person")}` }))}
+                    empty="No genres yet. Run the backfill script."
+                />
+                <RankList
+                    title="Highest rated genres"
+                    note="All time, average of the ratings people gave. Only genres with at least 5 ratings."
+                    rows={(taste.rated_genres ?? []).map((g) => ({ key: g.name, label: g.name, value: Number(g.average), detail: `${Number(g.average).toFixed(2)} · ${plural(g.ratings, "rating")}` }))}
+                    empty="Not enough ratings yet."
+                />
+            </div>
+        </div>
+    );
+};
 
 const percent = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)}%` : "–");
 
@@ -61,9 +139,21 @@ const AdminStats = () => {
         checkIsAdmin(user.accountId).then(setAllowed);
     }, [isAuthenticated, user.accountId]);
 
+    const [taste, setTaste] = useState<TasteStats | null>(null);
+    const [tasteError, setTasteError] = useState(false);
+
     const load = useCallback(async () => {
         setError(false);
         setStats(null);
+        setTasteError(false);
+        setTaste(null);
+        // Separate calls: the main page still works if the artist and genre migration hasn't been run.
+        getTasteStats(days)
+            .then(setTaste)
+            .catch((e) => {
+                console.error("Failed to load artist and genre stats:", e);
+                setTasteError(true);
+            });
         try {
             setStats(await getAdminStats(days));
         } catch (e) {
@@ -146,6 +236,8 @@ const AdminStats = () => {
                     <DailyBars title="Active people" rows={stats.daily} pick={(r) => r.active} />
                     <DailyBars title="Listens" rows={stats.daily} pick={(r) => r.listens} />
                     <DailyBars title="Reviews" rows={stats.daily} pick={(r) => r.reviews} />
+
+                    <TasteSection taste={taste} error={tasteError} days={stats.days} />
                 </div>
             )}
         </div>
