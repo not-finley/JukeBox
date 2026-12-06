@@ -101,7 +101,9 @@ async function fetchGenres(ids) {
     return result;
 }
 
-const clean = (genres) => [...new Set(genres.map((g) => g.trim().toLowerCase().slice(0, 60)).filter(Boolean))].slice(0, 20);
+// "unknown" and the like say nothing about the music, and would top the genre charts.
+const PLACEHOLDERS = new Set(["unknown", "n/a", "none", "undefined", "null", "unclassified", "not specified"]);
+const clean = (genres) => [...new Set(genres.map((g) => g.trim().toLowerCase().slice(0, 60)).filter((g) => g && !PLACEHOLDERS.has(g)))].slice(0, 20);
 
 async function main() {
     console.log(dryRun ? "Dry run: nothing will be written.\n" : "");
