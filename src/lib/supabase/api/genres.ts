@@ -32,21 +32,15 @@ export async function getGenreOverview(genre: string): Promise<GenreOverview | n
     return data as unknown as GenreOverview;
 }
 
-// The genres of some artists, most common first. For the genre chips on album pages.
+// The genres of some artists, most common first. For the genre chips on artist and album pages.
 export async function getGenresForArtists(artistIds: string[], limit = 5): Promise<string[]> {
     const ids = Array.from(new Set(artistIds.filter(Boolean)));
     if (ids.length === 0) return [];
 
-    const { data, error } = await supabase.from("artist_genres").select("genres(name)").in("artist_id", ids);
+    const { data, error } = await supabase.rpc("get_genres_for_artists", { p_artist_ids: ids, p_limit: limit });
     if (error) {
         console.error("Failed to load genres:", error);
         return [];
     }
-
-    const counts = new Map<string, number>();
-    for (const row of data ?? []) {
-        const name = (row.genres as { name: string } | null)?.name;
-        if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([name]) => name);
+    return data ?? [];
 }

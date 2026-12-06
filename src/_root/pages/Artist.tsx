@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { addUpdateArtist, getArtistDetailsById } from '@/lib/supabase/api';
+import { addUpdateArtist, getArtistDetailsById, getGenresForArtists } from '@/lib/supabase/api';
 import { ArtistDetails } from '@/types';
 import { Link, useParams } from 'react-router-dom';
 import { getSpotifyToken, SpotifyArtistById } from '@/lib/integrations/spotify';
@@ -12,6 +12,7 @@ const Artist = () => {
   const [artist, setArtist] = useState<ArtistDetails | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [genres, setGenres] = useState<string[]>([]);
 
   // Fetch artist data
   const addArtist = async () => {
@@ -59,6 +60,16 @@ const Artist = () => {
     if (id) fetchArtist(); 
   }, [id]);
 
+  const artistId = artist?.artistId;
+  useEffect(() => {
+    let cancelled = false;
+    setGenres([]);
+    if (artistId) getGenresForArtists([artistId], 6).then((found) => !cancelled && setGenres(found));
+    return () => {
+      cancelled = true;
+    };
+  }, [artistId]);
+
   if (loading) {
     return (
       <div className="common-container">
@@ -101,7 +112,7 @@ const Artist = () => {
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight break-words">
                   {artist.name}
                 </h1>
-                <GenreChips genres={artist.genres.slice(0, 6)} className="mt-3 justify-center sm:justify-start" />
+                <GenreChips genres={genres} className="mt-3 justify-center sm:justify-start" />
               </div>
             </div>
           </div>

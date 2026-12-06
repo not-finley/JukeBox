@@ -71,11 +71,16 @@ describe("saving genres when artists are added", () => {
 });
 
 describe("genre helpers", () => {
-    it("lists the most common genres across artists first", async () => {
-        state.genreRows = [
-            { genres: { name: "folk" } }, { genres: { name: "indie rock" } }, { genres: { name: "indie rock" } }, { genres: null },
-        ];
-        expect(await getGenresForArtists(["a1", "a2"])).toEqual(["indie rock", "folk"]);
+    it("asks for the genres of the artists, once each", async () => {
+        state.rpcResult = { data: ["indie rock", "folk"], error: null };
+        expect(await getGenresForArtists(["a1", "a2", "a1"], 4)).toEqual(["indie rock", "folk"]);
+        expect(state.rpc).toHaveBeenCalledWith("get_genres_for_artists", { p_artist_ids: ["a1", "a2"], p_limit: 4 });
+    });
+
+    it("shows no chips rather than failing when genres can't load", async () => {
+        state.rpcResult = { data: null, error: { message: "missing" } };
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        expect(await getGenresForArtists(["a1"])).toEqual([]);
     });
 
     it("returns nothing for no artists without asking", async () => {
