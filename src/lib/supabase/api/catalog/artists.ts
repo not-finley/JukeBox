@@ -112,6 +112,12 @@ export async function addUpdateArtist(artist: SpotifyArtistDetailed) {
 
         if (finalUpdate) throw finalUpdate;
 
+        // Genres feed the artist and genre stats. Saving them must never stop the artist from loading.
+        if (artist.genres?.length) {
+            const { error: genreError } = await supabase.rpc("set_artist_genres", { p_artist_id: artist.id, p_genres: artist.genres });
+            if (genreError) console.error("Could not save the artist's genres:", genreError);
+        }
+
         return true;
     } catch (error) {
         console.error("Error adding artist to database:", error);
