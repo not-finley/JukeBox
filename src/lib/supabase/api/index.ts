@@ -16,3 +16,4 @@ export * from "./listenNext";
 export * from "./onboarding";
 export * from "./moderation";
 export * from "./adminStats";
+export * from "./genres";

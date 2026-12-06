@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getSpotifyToken, SpotifyArtistById } from '@/lib/integrations/spotify';
 import { ArtistPageSkeleton } from '@/components/shared/PageSkeletons';
 import NotFound from '@/components/shared/NotFound';
+import GenreChips from '@/components/shared/GenreChips';
 
 const Artist = () => {
   const { id } = useParams();
@@ -100,6 +101,7 @@ const Artist = () => {
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-white tracking-tight break-words">
                   {artist.name}
                 </h1>
+                <GenreChips genres={artist.genres.slice(0, 6)} className="mt-3 justify-center sm:justify-start" />
               </div>
             </div>
           </div>

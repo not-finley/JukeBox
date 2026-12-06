@@ -10,7 +10,8 @@ export async function getArtistDetailsById(artistId: string): Promise<ArtistDeta
                 *,
                 artistalbum (
                 albums (*)
-                )
+                ),
+                artist_genres ( genres ( name ) )
             `)
             .eq("artist_id", artistId)
             .single();
@@ -33,7 +34,9 @@ export async function getArtistDetailsById(artistId: string): Promise<ArtistDeta
             name: artistData.name,
             spotify_url: artistData.spotify_url ?? "",
             image_url: artistData.image_url ?? "",
-            genres: [],
+            genres: (artistData.artist_genres ?? [])
+                .map((row: { genres: { name: string } | null }) => row.genres?.name)
+                .filter((name: string | undefined): name is string => !!name),
             albums
         };
 
