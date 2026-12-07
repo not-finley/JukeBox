@@ -2,8 +2,13 @@ import { useEffect, useState } from 'react';
 import type { DiscographyAlbum } from '@/lib/integrations/spotifyApi';
 import { Link, useParams } from 'react-router-dom';
 import { DiscographyGridSkeleton } from '@/components/shared/PageSkeletons';
-import { getSpotifyToken, getArtistDiscographyFromSpotify } from '@/lib/integrations/spotify';
+import { loadDiscography } from '@/lib/discography';
 import DiscographyItem from '@/components/DiscographyItem';
+import { ListenProgress } from '@/components/artist/ArtistSections';
+import AuthModal from '@/components/shared/AuthModal';
+import { useToast } from '@/hooks/use-toast';
+import { useUserContext } from '@/lib/AuthContext';
+import { addToListenNext, ensureAlbumInDatabase, getListenedAlbumIds, getListenNextIds, removeFromListenNext } from '@/lib/supabase/api';
 import { ArrowUp } from 'lucide-react'; // Icon for back to top button
 
 const Discography = () => {
@@ -13,6 +18,16 @@ const Discography = () => {
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<"all" | "album" | "single">("all");
     const [showTopButton, setShowTopButton] = useState(false);
+    const [onlyUnheard, setOnlyUnheard] = useState(false);
+    const { user, isAuthenticated } = useUserContext();
+    const { toast } = useToast();
+    const [listened, setListened] = useState<ReadonlySet<string>>(new Set());
+    const [listenNext, setListenNext] = useState<ReadonlySet<string>>(new Set());
+    const [busyAlbums, setBusyAlbums] = useState<ReadonlySet<string>>(new Set());
+    const [showAuthModal, setShowAuthModal] = useState(false);
+    // Signed in, the buttons wait until we know what has been listened to, so a heard album never flashes a Listen next button.
+    const [personalReady, setPersonalReady] = useState(false);
+    const userId = isAuthenticated ? user.accountId : "";
 
     const CACHE_KEY = `discog_${id}`;
     const STATE_KEY = `state_${id}`;
@@ -22,29 +37,19 @@ const Discography = () => {
             try {
                 setLoading(true);
 
-                // Check Session Storage first
-                const cachedData = sessionStorage.getItem(CACHE_KEY);
-                const cachedState = sessionStorage.getItem(STATE_KEY);
+                const savedState = sessionStorage.getItem(STATE_KEY);
+                const hadCache = !!sessionStorage.getItem(CACHE_KEY);
 
-                if (cachedData) {
-                    setDiscography(JSON.parse(cachedData));
-                    if (cachedState) {
-                        const { filter: savedFilter, scrollY } = JSON.parse(cachedState);
-                        setFilter(savedFilter);
-                        setTimeout(() => window.scrollTo(0, scrollY), 100);
-                    }
-                    setLoading(false);
-                    return;
+                // The same list the artist page uses, kept in session storage, so only the first of the two pages asks Spotify.
+                const discog = await loadDiscography(id || "");
+                setDiscography(discog);
+
+                if (hadCache && savedState) {
+                    const { filter: savedFilter, onlyUnheard: savedUnheard, scrollY } = JSON.parse(savedState);
+                    setFilter(savedFilter);
+                    setOnlyUnheard(!!savedUnheard);
+                    setTimeout(() => window.scrollTo(0, scrollY), 100);
                 }
-
-                const token = await getSpotifyToken();
-                const discog = await getArtistDiscographyFromSpotify(id || "", token);
-                const sorted = discog.sort(
-                    (a, b) => new Date(b.release_date).getTime() - new Date(a.release_date).getTime()
-                );
-
-                setDiscography(sorted);
-                sessionStorage.setItem(CACHE_KEY, JSON.stringify(sorted));
             } catch (error) {
                 console.error("Error:", error);
                 setNotFound(true);
@@ -55,6 +60,56 @@ const Discography = () => {
 
         if (id) fetchArtistDiscog();
     }, [id]);
+
+    // Which releases this person has already listened to, and which are in their Listen next list.
+    useEffect(() => {
+        let cancelled = false;
+        setListened(new Set());
+        setListenNext(new Set());
+        setPersonalReady(!userId);
+        if (!userId || !discography?.length) return;
+
+        const ids = discography.map((album) => album.albumId);
+        Promise.all([getListenedAlbumIds(userId, ids), getListenNextIds(userId, ids)]).then(([heard, queued]) => {
+            if (cancelled) return;
+            setListened(heard);
+            setListenNext(queued);
+            setPersonalReady(true);
+        });
+        return () => {
+            cancelled = true;
+        };
+        // Only when the person or the list of releases changes, not each time a release's tracks load.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userId, discography?.length]);
+
+    const toggleListenNext = async (albumId: string) => {
+        if (!isAuthenticated) {
+            setShowAuthModal(true);
+            return;
+        }
+        if (busyAlbums.has(albumId)) return;
+
+        setBusyAlbums((current) => new Set(current).add(albumId));
+        try {
+            if (listenNext.has(albumId)) {
+                if (!(await removeFromListenNext(user.accountId, albumId))) throw new Error("Remove failed");
+                setListenNext((current) => new Set([...current].filter((value) => value !== albumId)));
+                toast({ title: "Removed from Listen next" });
+            } else {
+                // A release seen only here may not be in the database yet, and the list needs it to be.
+                if (!(await ensureAlbumInDatabase(albumId))) throw new Error("Album not found");
+                const { status } = await addToListenNext(user.accountId, albumId, "album");
+                setListenNext((current) => new Set(current).add(albumId));
+                toast({ title: status === "exists" ? "Already in Listen next" : "Added to Listen next" });
+            }
+        } catch (error) {
+            console.error("Listen next error:", error);
+            toast({ title: "Couldn't update Listen next", description: "Please try again.", variant: "destructive" });
+        } finally {
+            setBusyAlbums((current) => new Set([...current].filter((value) => value !== albumId)));
+        }
+    };
 
     // Track scroll position to toggle Back to Top button
     useEffect(() => {
@@ -91,17 +146,24 @@ const Discography = () => {
     const handleNavigation = () => {
         const state = {
             filter: filter,
+            onlyUnheard,
             scrollY: window.scrollY
         };
         sessionStorage.setItem(STATE_KEY, JSON.stringify(state));
     };
 
-    const filteredDiscog = discography?.filter(a => {
+    const matchesType = (a: DiscographyAlbum) => {
         if (filter === "all") return true;
         if (filter === "album") return a.album_type === "album";
         if (filter === "single") return a.album_type === "single" || a.album_type === "ep";
         return true;
-    });
+    };
+    const filteredDiscog = discography?.filter((a) => matchesType(a) && (!onlyUnheard || !listened.has(a.albumId)));
+
+    // Progress counts full albums only, the same as on the artist page.
+    const albumIds = (discography ?? []).filter((a) => a.album_type === "album").map((a) => a.albumId);
+    const albumsListened = albumIds.filter((albumId) => listened.has(albumId)).length;
+    const unheardCount = (discography ?? []).filter((a) => matchesType(a) && !listened.has(a.albumId)).length;
 
     if (notFound) {
         return (
@@ -150,6 +212,27 @@ const Discography = () => {
                             </button>
                         ))}
                     </div>
+
+                    {userId && !loading && albumIds.length > 0 && (
+                        <div className="w-full max-w-md mt-5 text-left">
+                            <ListenProgress total={albumIds.length} listened={albumsListened} />
+                        </div>
+                    )}
+
+                    {userId && !loading && (
+                        <button
+                            type="button"
+                            onClick={() => setOnlyUnheard((value) => !value)}
+                            aria-pressed={onlyUnheard}
+                            className={`mt-4 px-4 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition-all ${
+                                onlyUnheard
+                                    ? "bg-emerald-500 text-on-accent border-emerald-500 shadow-lg"
+                                    : "text-gray-300 border-white/10 hover:text-white hover:bg-white/5"
+                            }`}
+                        >
+                            Not listened yet ({unheardCount})
+                        </button>
+                    )}
                 </div>
 
                 {/* Content Container */}
@@ -158,7 +241,7 @@ const Discography = () => {
                     
                     {!loading && filteredDiscog?.length === 0 && (
                         <p className="text-center text-gray-400 py-12 bg-gray-900/40 rounded-2xl border border-white/5 text-sm">
-                            No releases found for this filter.
+                            {onlyUnheard ? "You've listened to everything here." : "No releases found for this filter."}
                         </p>
                     )}
 
@@ -168,12 +251,18 @@ const Discography = () => {
                                 album={album} 
                                 onUpdate={updateAlbumTracks}
                                 handleNavigation={handleNavigation}
+                                listened={listened.has(album.albumId)}
+                                inListenNext={listenNext.has(album.albumId)}
+                                listenNextBusy={busyAlbums.has(album.albumId)}
+                                onToggleListenNext={personalReady ? toggleListenNext : undefined}
                             />
                         </div>
                     ))}
                 </div>
 
             </div>
+
+            <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
 
             {/* Floating Back to Top Button (Visible on mobile/all screens when scrolled down) */}
             {showTopButton && (

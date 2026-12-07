@@ -68,6 +68,29 @@ export async function isInListenNext(userId: string, itemId: string): Promise<bo
     }
 }
 
+// Which of these items are already in the person's Listen next list. One request, for pages that show many items.
+export async function getListenNextIds(userId: string, itemIds: string[]): Promise<Set<string>> {
+    const ids = Array.from(new Set(itemIds.filter(Boolean)));
+    const found = new Set<string>();
+    if (!userId || ids.length === 0) return found;
+
+    try {
+        for (let i = 0; i < ids.length; i += 100) {
+            const { data, error } = await supabase
+                .from("playlist_items")
+                .select("id")
+                .eq("playlist_id", listenNextPlaylistId(userId))
+                .in("id", ids.slice(i, i + 100));
+            if (error) throw error;
+            (data ?? []).forEach((row) => found.add(row.id));
+        }
+    } catch (error) {
+        console.error("Failed to check Listen next:", error);
+        return new Set();
+    }
+    return found;
+}
+
 export async function addToListenNext(
     userId: string,
     itemId: string,

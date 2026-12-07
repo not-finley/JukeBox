@@ -3,9 +3,20 @@ import { useState, useEffect } from "react";
 import { Link } from 'react-router-dom';
 import { DiscographyTracksSkeleton } from '@/components/shared/PageSkeletons';
 import { getSpotifyToken } from '@/lib/integrations/spotify';
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, ChevronDown, ChevronUp } from "lucide-react";
 
-const DiscographyItem = ({ album, onUpdate, handleNavigation }: { album: any, onUpdate: (id: string, tracks: any[]) => void, handleNavigation: () => void }) => {
+interface DiscographyItemProps {
+    album: any;
+    onUpdate: (id: string, tracks: any[]) => void;
+    handleNavigation: () => void;
+    // Only passed when the page knows who is looking. An album already listened to gets a badge instead of the Listen next button.
+    listened?: boolean;
+    inListenNext?: boolean;
+    listenNextBusy?: boolean;
+    onToggleListenNext?: (albumId: string) => void;
+}
+
+const DiscographyItem = ({ album, onUpdate, handleNavigation, listened = false, inListenNext = false, listenNextBusy = false, onToggleListenNext }: DiscographyItemProps) => {
     const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '400px' });
     const [loadingTracks, setLoadingTracks] = useState(false);
     const [showTracksMobile, setShowTracksMobile] = useState(false);
@@ -82,6 +93,32 @@ const DiscographyItem = ({ album, onUpdate, handleNavigation }: { album: any, on
                         </div>
                     )}
                 </div>
+
+                {(listened || onToggleListenNext) && (
+                    <div className="mt-4 flex justify-center md:justify-start">
+                        {listened ? (
+                            <span className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-bold uppercase tracking-wider text-accent-300 bg-emerald-500/15 border border-emerald-500/30">
+                                <Check size={14} strokeWidth={3} aria-hidden />
+                                Listened
+                            </span>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => onToggleListenNext?.(album.albumId)}
+                                disabled={listenNextBusy}
+                                aria-pressed={inListenNext}
+                                className={`inline-flex items-center gap-2 h-9 px-3 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all active:scale-95 disabled:opacity-60 ${
+                                    inListenNext
+                                        ? "bg-emerald-500/20 hover:bg-emerald-500/30 text-accent-300 border-emerald-500/40"
+                                        : "bg-white/10 hover:bg-white/20 text-white border-white/10"
+                                }`}
+                            >
+                                {inListenNext ? <BookmarkCheck size={16} aria-hidden /> : <Bookmark size={16} aria-hidden />}
+                                {inListenNext ? "In Listen next" : "Listen next"}
+                            </button>
+                        )}
+                    </div>
+                )}
 
                 {/* Tracklist Toggle for Mobile */}
                 <button 
