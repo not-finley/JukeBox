@@ -1325,6 +1325,10 @@ export type Database = {
         Args: { p_days?: number }
         Returns: Json
       }
+      get_artist_overview: {
+        Args: { p_artist_id: string }
+        Returns: Json
+      }
       get_genres_for_artists: {
         Args: { p_artist_ids: string[]; p_limit?: number }
         Returns: string[]

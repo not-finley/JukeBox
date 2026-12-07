@@ -1,6 +1,6 @@
 // Link previews. The site is a single-page app, so a crawler (Discord, iMessage, Slack, X...) that fetches
 // /album/abc would only see the generic tags in index.html. For known crawlers this middleware answers with
-// tags built from the real album, review, profile, song or playlist. People get the app as usual.
+// tags built from the real album, review, profile, song, playlist or artist. People get the app as usual.
 
 const escapeHtml = (value: string): string =>
     value
@@ -20,8 +20,8 @@ const DEFAULT_TITLE = 'JukeBoxd – Music has a memory. Catalog yours.';
 const DEFAULT_DESCRIPTION = 'JukeBoxd is a music diary. Log albums and songs, rate and review them, build playlists, and see what your friends are listening to.';
 const DEFAULT_IMAGE_PATH = '/assets/images/jukeboxd-preview.png';
 
-type PreviewType = 'profile' | 'review' | 'album' | 'song' | 'playlist';
-const TYPES: PreviewType[] = ['profile', 'review', 'album', 'song', 'playlist'];
+type PreviewType = 'profile' | 'review' | 'album' | 'song' | 'playlist' | 'artist';
+const TYPES: PreviewType[] = ['profile', 'review', 'album', 'song', 'playlist', 'artist'];
 
 export interface Preview {
     title: string;
@@ -98,6 +98,17 @@ export async function loadPreview(type: PreviewType, id: string): Promise<Previe
             title: by ? `${album.title} by ${by}` : album.title,
             description: `${year ? `Album · ${year}. ` : 'Album. '}See ratings and reviews on JukeBoxd.`,
             image: album.album_cover_url ?? undefined,
+        };
+    }
+
+    if (type === 'artist') {
+        const artists = await query<{ name: string; image_url: string | null }>('artists', eq, 'name,image_url');
+        const artist = artists[0];
+        if (!artist) return null;
+        return {
+            title: artist.name,
+            description: 'Artist. See their albums, ratings and reviews on JukeBoxd.',
+            image: artist.image_url ?? undefined,
         };
     }
 
@@ -261,5 +272,5 @@ export default async function middleware(request: Request) {
 }
 
 export const config = {
-    matcher: ['/profile/:id*', '/review/:id*', '/album/:id*', '/song/:id*', '/playlist/:id*'],
+    matcher: ['/profile/:id*', '/review/:id*', '/album/:id*', '/song/:id*', '/playlist/:id*', '/artist/:id*'],
 };
