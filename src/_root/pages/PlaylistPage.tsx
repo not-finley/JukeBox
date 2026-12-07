@@ -19,8 +19,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useEffect, useState } from "react";
-import { Play, Music, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Play, Music, X, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,7 +29,7 @@ import { PlaylistPageSkeleton, PlaylistSearchSkeleton } from "@/components/share
 import PlaylistEntry from "@/components/PlaylistEntry";
 import { usePlayerContext } from "@/context/PlayerContext";
 import { useUserContext } from "@/lib/AuthContext";
-import { getPlaylistById, processPlaylistCover, updatePlaylistMetadata, addItemToPlaylist, updatePlaylistCover, addSongToDatabase, updateItemsOrder, deletePlaylist, removeItemFromPlaylist, addAlbumComplex, batchSyncSongsToDatabase, batchAddItemsToPlaylist, getAlbumTracks, getBatchAlbumTracks} from "@/lib/supabase/api";
+import { getPlaylistById, processPlaylistCover, updatePlaylistMetadata, addItemToPlaylist, updatePlaylistCover, addSongToDatabase, updateItemsOrder, deletePlaylist, removeItemFromPlaylist, addAlbumComplex, batchSyncSongsToDatabase, batchAddItemsToPlaylist, getAlbumTracks, getBatchAlbumTracks, getListenedInPlaylist, type ListenedItems } from "@/lib/supabase/api";
 import { Search } from "lucide-react";
 import { searchSpotify, getSpotifyToken, SpotifyTrackById, getSpotifyPlaylistTracks } from "@/lib/integrations/spotify";
 import { useToast } from "@/hooks/use-toast";
@@ -37,6 +37,12 @@ import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea
 import { Track } from "@/types";
 import AuthModal from "@/components/shared/AuthModal";
 import NotFound from "@/components/shared/NotFound";
+import ShareButton from "@/components/shared/ShareButton";
+import { arrangeResults, countResults, releaseYear, type AddFilter } from "@/lib/playlistSearch";
+
+// The few fields of a playlist item and a search result that the listened and "Added" checks read.
+type EntryRef = { type?: string; albumId?: string; songId?: string };
+type SearchRef = { id: string; type?: string };
 
 const PlaylistPage = () => {
     const { id } = useParams();
@@ -54,12 +60,16 @@ const PlaylistPage = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [searchResults, setSearchResults] = useState<any[]>([]);
     const [isSearching, setIsSearching] = useState(false);
+    const [addFilter, setAddFilter] = useState<AddFilter>("all");
 
     const [loading, setLoading] = useState(true);
 
     const [showAuthModal, setShowAuthModal] = useState(false);
     const [isAddingSongId, setIsAddingSongId] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    const searchInputRef = useRef<HTMLInputElement>(null);
+    const [listened, setListened] = useState<ListenedItems | null>(null);
 
     const [importUrl, setImportUrl] = useState("");
     const [isImporting, setIsImporting] = useState(false);
@@ -90,9 +100,10 @@ const PlaylistPage = () => {
             setIsSearching(true);
             try {
                 const token = await getSpotifyToken();
-                const { sorted } = await searchSpotify(searchQuery, token);
-                
-                setSearchResults(sorted.filter(item => item.type !== 'artist'));
+                // Spotify's own order for each kind: it ranks songs and albums better than popularity does.
+                const { unsorted } = await searchSpotify(searchQuery, token);
+
+                setSearchResults(unsorted.filter(item => item.type !== 'artist'));
             } catch (error) {
                 console.error(error);
                 setSearchResults([]);
@@ -105,6 +116,44 @@ const PlaylistPage = () => {
     }, [searchQuery]);
 
     const isCreator = playlist?.creators?.some((c: any) => c.accountId === user.accountId);
+    // The Listen next list has the person's own id as its id. It is theirs to fill, not to rename or delete.
+    const isListenNext = !!playlist && playlist.playlistId === playlist.creators?.[0]?.accountId;
+    const entries: (EntryRef & { id: string })[] = playlist?.items ?? [];
+
+    // What the signed-in person has already listened to here. The Listen next list is skipped: by definition nothing in it is heard.
+    const itemKey = entries.map((item) => item.id).join(",");
+    useEffect(() => {
+        if (!isAuthenticated || !user.accountId || !playlist || isListenNext) {
+            setListened(null);
+            return;
+        }
+        let cancelled = false;
+        const albums = entries.filter((item) => item.type === "album").map((item) => item.albumId ?? "");
+        const songs = entries.filter((item) => item.type === "song").map((item) => item.songId ?? "");
+        getListenedInPlaylist(user.accountId, albums, songs).then((result) => {
+            if (!cancelled) setListened(result);
+        });
+        return () => {
+            cancelled = true;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAuthenticated, user.accountId, isListenNext, playlist?.playlistId, itemKey]);
+
+    const isItemListened = (item: EntryRef) => !!listened && (item.type === "album" ? listened.albums.has(item.albumId ?? "") : listened.songs.has(item.songId ?? ""));
+    const itemsHeard = listened ? entries.filter(isItemListened).length : 0;
+    const itemTotal = entries.length;
+
+    // Search results call a song a "track".
+    const isInPlaylist = (result: SearchRef) =>
+        entries.some((item) => (result.type === "album" ? item.type === "album" && item.albumId === result.id : item.type === "song" && item.songId === result.id));
+
+    const shownResults = arrangeResults(searchResults, addFilter);
+    const resultCounts = countResults(searchResults);
+
+    const focusSearch = () => {
+        searchInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        searchInputRef.current?.focus({ preventScroll: true });
+    };
 
     const handleSave = async () => {
         if (!editName.trim() || !id) return;
@@ -502,8 +551,8 @@ const PlaylistPage = () => {
                         {/* Text Metadata Wrapper */}
                         <div className="flex flex-col text-center md:text-left flex-1 min-w-0 w-full">
                             <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
-                                <h3 className="text-accent-500 text-xs font-black uppercase tracking-[0.2em]">Playlist</h3>
-                                {isCreator && !isEditing && (
+                                <h3 className="text-accent-500 text-xs font-black uppercase tracking-[0.2em]">{isListenNext ? "Your queue" : "Playlist"}</h3>
+                                {isCreator && !isEditing && !isListenNext && (
                                     <button onClick={() => setIsEditing(true)} className="p-1.5 hover:bg-white/10 rounded-full text-gray-400 hover:text-white">
                                         <Edit2 size={14} />
                                     </button>
@@ -580,6 +629,21 @@ const PlaylistPage = () => {
                         </Button>
 
                         {isCreator && (
+                            <Button
+                                onClick={focusSearch}
+                                variant="ghost"
+                                className="hidden sm:flex items-center gap-2 h-10 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold border border-white/10"
+                            >
+                                <Plus size={18} />
+                                <span className="text-xs uppercase tracking-wider">Add</span>
+                            </Button>
+                        )}
+
+                        {!isListenNext && (
+                            <ShareButton kind="playlist" variant="pill" path={`/playlist/${playlist.playlistId}`} title={playlist.name} text={`${playlist.name} on Jukeboxd`} />
+                        )}
+
+                        {isCreator && (
                             <div className="flex items-center gap-2">
                                 {/* IMPORT/EXPORT MODAL */}
                                 <Dialog>
@@ -646,8 +710,8 @@ const PlaylistPage = () => {
                                     </DialogContent>
                                 </Dialog>
 
-                                {/* DELETE ALERT DIALOG */}
-                                <AlertDialog>
+                                {/* DELETE ALERT DIALOG. The Listen next list can't be deleted: it is made again whenever something is added. */}
+                                {!isListenNext && <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button variant="ghost" className="text-gray-400 hover:text-danger-500 rounded-full p-2">
                                             <Trash2 size={24} />
@@ -667,18 +731,37 @@ const PlaylistPage = () => {
                                             </AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
-                                </AlertDialog>
+                                </AlertDialog>}
                             </div>
                         )}
                     </div>
+
+                    {listened && itemTotal > 0 && (
+                        <div className="hidden sm:flex flex-col items-end gap-1.5 min-w-[9rem]">
+                            <span className="text-xs font-semibold text-gray-400">
+                                {itemsHeard === itemTotal ? "You've listened to all of it" : `${itemsHeard} of ${itemTotal} listened`}
+                            </span>
+                            <div
+                                role="progressbar"
+                                aria-valuemin={0}
+                                aria-valuemax={itemTotal}
+                                aria-valuenow={itemsHeard}
+                                aria-label="Listening progress"
+                                className="h-1.5 w-36 rounded-full bg-white/10 overflow-hidden"
+                            >
+                                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${(itemsHeard / itemTotal) * 100}%` }} />
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* --- SONG LIST --- */}
                 <div className="md:px-10 max-w-7xl mx-auto w-full">
-                    {playlist?.songs?.length === 0 ? (
+                    {itemTotal === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 border-t border-white/5">
                             <Music size={64} className="text-gray-700 mb-4" />
-                            <p className="text-gray-400 text-lg">Your playlist is empty.</p>
+                            <p className="text-gray-400 text-lg">{isListenNext ? "Nothing queued yet." : isCreator ? "Your playlist is empty." : "This playlist is empty."}</p>
+                            {isCreator && <p className="text-sm text-gray-500 mt-1">Search below to add songs and albums.</p>}
                         </div>
                     ) : (
                         <>
@@ -703,6 +786,7 @@ const PlaylistPage = () => {
                                                                 isCreator={isCreator}
                                                                 isCurrent={currentTrack?.songId === item.songId}
                                                                 isPlaying={isPlaying}
+                                                                listened={isItemListened(item)}
                                                                 onPlay={handlePlayPlaylist}
                                                                 onRemove={handleRemoveSong}
                                                                 formatTrack={formatTrack}
@@ -753,7 +837,8 @@ const PlaylistPage = () => {
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-accent-500 transition-colors" size={20} />
                             
                             <Input 
-                                placeholder="Search for songs, albums, or artists..."
+                                ref={searchInputRef}
+                                placeholder="Search for songs or albums..."
                                 className="bg-white/10 border-none pl-12 pr-12 h-14 rounded-full text-lg focus:bg-white/20 transition-all focus-visible:ring-emerald-500/50"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -770,11 +855,31 @@ const PlaylistPage = () => {
                             )}
                         </div>
 
+                        {searchResults.length > 0 && (
+                            <div className="flex gap-2 mb-6" role="tablist" aria-label="Kind of result">
+                                {([["all", "All"], ["song", "Songs"], ["album", "Albums"]] as const).map(([key, label]) => (
+                                    <button
+                                        key={key}
+                                        role="tab"
+                                        aria-selected={addFilter === key}
+                                        onClick={() => setAddFilter(key)}
+                                        className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                                            addFilter === key ? "bg-emerald-500 border-emerald-500 text-on-accent" : "border-white/10 text-gray-400 hover:text-white hover:bg-white/5"
+                                        }`}
+                                    >
+                                        {label} <span className="opacity-70">{resultCounts[key]}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {!isSearching && searchQuery.trim() && searchResults.length === 0 && <p className="text-sm text-gray-500">Nothing found for "{searchQuery.trim()}".</p>}
+
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2">
                             {isSearching ? (
                                 <PlaylistSearchSkeleton />
                             ) : (
-                                searchResults.map((result) => (
+                                shownResults.map((result) => (
                                     <div key={result.id} className="flex items-center justify-between p-3 hover:bg-white/5 rounded-lg group/item transition-colors">
                                         <div className="flex items-center gap-4">
                                             <div className="relative">
@@ -798,20 +903,31 @@ const PlaylistPage = () => {
                                                 <p className="text-sm font-bold text-white truncate max-w-[150px] sm:max-w-[250px]">
                                                     {result.title}
                                                 </p>
-                                                <p className="text-xs text-gray-400 truncate">
+                                                <p className="text-xs text-gray-400 truncate max-w-[150px] sm:max-w-[250px]">
                                                     {result.artists?.map((a: any) => a.name).join(", ")}
+                                                </p>
+                                                <p className="text-[11px] text-gray-500 truncate max-w-[150px] sm:max-w-[250px]">
+                                                    {result.type === "album"
+                                                        ? ["Album", releaseYear(result.release_date), result.total_tracks ? `${result.total_tracks} tracks` : ""].filter(Boolean).join(" · ")
+                                                        : ["Song", result.album].filter(Boolean).join(" · ")}
                                                 </p>
                                             </div>
                                         </div>
-                                        <Button 
-                                            variant="outline" 
-                                            size="sm"
-                                            className="border-white/10 hover:bg-emerald-500 hover:text-on-accent hover:border-emerald-500 transition-all"
-                                            disabled={isAddingSongId === result.id}
-                                            onClick={() => handleAddItem(result)}
-                                        >
-                                            {isAddingSongId === result.id ? <Loader2 className="animate-spin" /> : "Add"}
-                                        </Button>
+                                        {isInPlaylist(result) ? (
+                                            <span className="flex items-center gap-1 text-xs font-bold text-accent-400 px-3">
+                                                <Check size={14} /> Added
+                                            </span>
+                                        ) : (
+                                            <Button 
+                                                variant="outline" 
+                                                size="sm"
+                                                className="border-white/10 hover:bg-emerald-500 hover:text-on-accent hover:border-emerald-500 transition-all"
+                                                disabled={isAddingSongId === result.id}
+                                                onClick={() => handleAddItem(result)}
+                                            >
+                                                {isAddingSongId === result.id ? <Loader2 className="animate-spin" /> : "Add"}
+                                            </Button>
+                                        )}
                                     </div>
                                 ))
                             )}

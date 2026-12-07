@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Play, Pause, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-import { ChevronDown, ChevronRight, Disc, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Disc, Trash2 } from "lucide-react";
 
 import PlayingVisualizer from "@/components/shared/PlayingVisualizer";
 import { GripVertical } from "lucide-react";
@@ -21,6 +21,7 @@ const PlaylistEntry = ({
     onPlay, 
     isCreator, 
     onRemove,
+    listened = false,
 }: any) => {
     const [isOpen, setIsOpen] = useState(false);
     const isAlbum = item.type === 'album';
@@ -91,7 +92,14 @@ const PlaylistEntry = ({
 
                 {/* FIX 2: min-w-0 is required for truncate to work inside a grid/flex container */}
                 <div className="flex items-center gap-3 overflow-hidden min-w-0">
-                    <img src={item.album_cover_url} className="w-10 h-10 rounded shadow-lg flex-shrink-0 object-cover" />
+                    <div className="relative flex-shrink-0">
+                        <img src={item.album_cover_url} className="w-10 h-10 rounded shadow-lg object-cover" />
+                        {listened && (
+                            <span title="You've listened to this" className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-0.5 border-2 border-dark-1">
+                                <Check size={9} strokeWidth={4} className="text-on-accent" aria-label="Listened" />
+                            </span>
+                        )}
+                    </div>
                     <div className="flex flex-col truncate min-w-0">
                         <Link to={`/song/${item.songId}`} className={`text-sm font-semibold truncate ${isCurrent ? 'text-accent-500' : 'text-white'}`}>
                             {item.title}
@@ -155,8 +163,8 @@ const PlaylistEntry = ({
                 <div className="flex items-center gap-3 min-w-0">
                     <div className="relative flex-shrink-0">
                         <img src={item.album_cover_url} className="w-12 h-12 rounded shadow-lg object-cover" />
-                        <div className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-1 border-2 border-dark-1">
-                            <Disc size={10} className="text-on-accent" />
+                        <div className="absolute -bottom-1 -right-1 bg-emerald-500 rounded-full p-1 border-2 border-dark-1" title={listened ? "You've listened to this" : undefined}>
+                            {listened ? <Check size={10} strokeWidth={4} className="text-on-accent" aria-label="Listened" /> : <Disc size={10} className="text-on-accent" />}
                         </div>
                     </div>
                     <div className="flex flex-col truncate">
