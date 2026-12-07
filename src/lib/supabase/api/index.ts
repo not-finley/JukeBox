@@ -18,3 +18,4 @@ export * from "./moderation";
 export * from "./adminStats";
 export * from "./genres";
 export * from "./artistOverview";
+export * from "./artistProgress";

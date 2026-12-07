@@ -7,7 +7,9 @@ import { ArtistPageSkeleton } from '@/components/shared/PageSkeletons';
 import NotFound from '@/components/shared/NotFound';
 import GenreChips from '@/components/shared/GenreChips';
 import ShareButton from '@/components/shared/ShareButton';
-import { ArtistStats, FansAlsoListen, PopularSongs, TopReviews } from '@/components/artist/ArtistSections';
+import { ArtistStats, FansAlsoListen, ListenProgress, PopularSongs, TopReviews } from '@/components/artist/ArtistSections';
+import { useArtistProgress } from '@/lib/useArtistProgress';
+import { Check } from 'lucide-react';
 import { filterBlocked, useBlockedUsers } from '@/lib/blockedUsers';
 import { FaSpotify } from 'react-icons/fa';
 
@@ -19,6 +21,7 @@ const Artist = () => {
   const [genres, setGenres] = useState<string[]>([]);
   const [overview, setOverview] = useState<ArtistOverview | null>(null);
   const { blocked } = useBlockedUsers();
+  const progress = useArtistProgress(artist?.artistId);
 
   // Fetch artist data
   const addArtist = async () => {
@@ -159,12 +162,19 @@ const Artist = () => {
               </Link>
             </div>
 
+            {progress && <ListenProgress total={progress.total} listened={progress.listened.size} />}
+
             {artist.albums.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {artist.albums.slice(0, 5).map(album => (
                   <Link key={album.albumId} to={`/album/${album.albumId}`} className="group">
                     <div className="relative overflow-hidden rounded-xl shadow-lg bg-gray-900 border border-white/5 transition-all duration-300 group-hover:scale-[1.02] group-hover:border-white/15">
                       <img src={album.album_cover_url} alt={album.title} className="w-full aspect-square object-cover" />
+                      {progress?.listened.has(album.albumId) && (
+                        <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-on-accent shadow-lg" title="You've listened to this" role="img" aria-label="Listened">
+                          <Check size={14} strokeWidth={3} aria-hidden />
+                        </span>
+                      )}
                     </div>
                     <p className="mt-2 text-xs sm:text-sm text-gray-200 font-medium truncate group-hover:text-accent-400 transition-colors text-center">
                       {album.title}

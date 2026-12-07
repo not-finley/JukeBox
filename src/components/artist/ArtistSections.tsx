@@ -124,3 +124,22 @@ export const FansAlsoListen = ({ artists }: { artists: ArtistOverview["similar"]
         </section>
     );
 };
+
+// "You've listened to 3 of 12 albums" with a bar. Counts every album, not only the ones shown below it.
+export const ListenProgress = ({ total, listened }: { total: number; listened: number }) => {
+    const done = listened >= total;
+    return (
+        <div className="mb-4 md:mb-6 px-1" role="group" aria-label="Your listening progress">
+            <p className="text-sm text-gray-300">
+                {done
+                    ? `You've listened to all ${plural(total, "album")}.`
+                    : listened === 0
+                    ? `You haven't logged any of their ${plural(total, "album")} yet.`
+                    : `You've listened to ${listened} of ${plural(total, "album")}.`}
+            </p>
+            <div className="mt-2 h-1.5 rounded-full bg-gray-800 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={listened}>
+                <div className="h-full rounded-full bg-emerald-500/80 transition-all" style={{ width: `${Math.min(100, (listened / total) * 100)}%` }} />
+            </div>
+        </div>
+    );
+};
