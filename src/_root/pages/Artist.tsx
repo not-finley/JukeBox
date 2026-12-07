@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
-import { addUpdateArtist, getArtistDetailsById, getGenresForArtists } from '@/lib/supabase/api';
+import { addUpdateArtist, getArtistDetailsById, getArtistOverview, getGenresForArtists, type ArtistOverview } from '@/lib/supabase/api';
 import { ArtistDetails } from '@/types';
 import { Link, useParams } from 'react-router-dom';
 import { getSpotifyToken, SpotifyArtistById } from '@/lib/integrations/spotify';
 import { ArtistPageSkeleton } from '@/components/shared/PageSkeletons';
 import NotFound from '@/components/shared/NotFound';
 import GenreChips from '@/components/shared/GenreChips';
+import ShareButton from '@/components/shared/ShareButton';
+import { ArtistStats, FansAlsoListen, PopularSongs, TopReviews } from '@/components/artist/ArtistSections';
+import { filterBlocked, useBlockedUsers } from '@/lib/blockedUsers';
+import { FaSpotify } from 'react-icons/fa';
 
 const Artist = () => {
   const { id } = useParams();
@@ -13,6 +17,8 @@ const Artist = () => {
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
   const [genres, setGenres] = useState<string[]>([]);
+  const [overview, setOverview] = useState<ArtistOverview | null>(null);
+  const { blocked } = useBlockedUsers();
 
   // Fetch artist data
   const addArtist = async () => {
@@ -70,6 +76,15 @@ const Artist = () => {
     };
   }, [artistId]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setOverview(null);
+    if (artistId) getArtistOverview(artistId).then((found) => !cancelled && setOverview(found));
+    return () => {
+      cancelled = true;
+    };
+  }, [artistId]);
+
   if (loading) {
     return (
       <div className="common-container">
@@ -113,6 +128,21 @@ const Artist = () => {
                   {artist.name}
                 </h1>
                 <GenreChips genres={genres} className="mt-3 justify-center sm:justify-start" />
+                {overview && <ArtistStats stats={overview.stats} />}
+                <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                  {artist.spotify_url && (
+                    <a
+                      href={artist.spotify_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold h-10 px-3 sm:px-4 rounded-xl transition-all active:scale-95 border border-white/10"
+                    >
+                      <FaSpotify size={18} />
+                      <span className="text-xs uppercase tracking-wider">Spotify</span>
+                    </a>
+                  )}
+                  <ShareButton kind="artist" variant="pill" path={`/artist/${artist.artistId}`} title={artist.name} />
+                </div>
               </div>
             </div>
           </div>
@@ -149,13 +179,13 @@ const Artist = () => {
             )}
           </section>
 
-          {/* Top Reviews Section */}
-          <section className="mt-10 md:mt-14">
-            <h2 className="text-xl sm:text-2xl font-bold mb-4 text-white px-1">Top Reviews</h2>
-            <div className="bg-gray-900/40 border border-white/5 backdrop-blur-md rounded-2xl p-6 text-gray-400 text-center text-sm">
-              Coming soon...
-            </div>
-          </section>
+          {overview && (
+            <>
+              <PopularSongs songs={overview.topSongs} />
+              <TopReviews reviews={filterBlocked(overview.reviews, blocked, (review) => review.userId)} />
+              <FansAlsoListen artists={overview.similar} />
+            </>
+          )}
 
         </div>
       )}

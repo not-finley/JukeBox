@@ -42,7 +42,7 @@ describe("link preview middleware", () => {
 
   it("ignores routes that have no preview", async () => {
     expect(await ask("/trending")).toBeUndefined();
-    expect(await ask("/artist/abc")).toBeUndefined();
+    expect(await ask("/genre/rock")).toBeUndefined();
   });
 
   it("rejects ids with unexpected characters", async () => {
@@ -116,6 +116,13 @@ describe("link preview middleware", () => {
     expect(stars(2.5)).toBe("★★½");
     expect(stars(0)).toBeNull();
     expect(stars(null)).toBeNull();
+  });
+
+  it("builds an artist preview with their photo", async () => {
+    stubSupabase({ artists: [{ name: "Phoebe Bridgers", image_url: "https://i.scdn.co/image/pb" }] });
+    const { html } = (await ask("/artist/a1"))!;
+    expect(html).toContain("Phoebe Bridgers");
+    expect(html).toContain("https://i.scdn.co/image/pb");
   });
 
   it("builds song and playlist previews", async () => {

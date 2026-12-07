@@ -8,7 +8,7 @@ interface ShareButtonProps {
     path: string;
     title: string;
     text?: string;
-    kind: "album" | "review" | "profile" | "song";
+    kind: "album" | "review" | "profile" | "song" | "artist";
     label?: string;
     // "pill" matches the big action buttons on an album page, "link" the small text links, and
     // "icon" the square icon buttons beside Follow on a profile.
