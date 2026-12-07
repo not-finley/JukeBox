@@ -38,6 +38,7 @@ import { Track } from "@/types";
 import AuthModal from "@/components/shared/AuthModal";
 import NotFound from "@/components/shared/NotFound";
 import ShareButton from "@/components/shared/ShareButton";
+import { arrangeResults, countResults, releaseYear, type AddFilter } from "@/lib/playlistSearch";
 
 // The few fields of a playlist item and a search result that the listened and "Added" checks read.
 type EntryRef = { type?: string; albumId?: string; songId?: string };
@@ -59,6 +60,7 @@ const PlaylistPage = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [searchResults, setSearchResults] = useState<any[]>([]);
     const [isSearching, setIsSearching] = useState(false);
+    const [addFilter, setAddFilter] = useState<AddFilter>("all");
 
     const [loading, setLoading] = useState(true);
 
@@ -98,9 +100,10 @@ const PlaylistPage = () => {
             setIsSearching(true);
             try {
                 const token = await getSpotifyToken();
-                const { sorted } = await searchSpotify(searchQuery, token);
-                
-                setSearchResults(sorted.filter(item => item.type !== 'artist'));
+                // Spotify's own order for each kind: it ranks songs and albums better than popularity does.
+                const { unsorted } = await searchSpotify(searchQuery, token);
+
+                setSearchResults(unsorted.filter(item => item.type !== 'artist'));
             } catch (error) {
                 console.error(error);
                 setSearchResults([]);
@@ -143,6 +146,9 @@ const PlaylistPage = () => {
     // Search results call a song a "track".
     const isInPlaylist = (result: SearchRef) =>
         entries.some((item) => (result.type === "album" ? item.type === "album" && item.albumId === result.id : item.type === "song" && item.songId === result.id));
+
+    const shownResults = arrangeResults(searchResults, addFilter);
+    const resultCounts = countResults(searchResults);
 
     const focusSearch = () => {
         searchInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -849,11 +855,31 @@ const PlaylistPage = () => {
                             )}
                         </div>
 
+                        {searchResults.length > 0 && (
+                            <div className="flex gap-2 mb-6" role="tablist" aria-label="Kind of result">
+                                {([["all", "All"], ["song", "Songs"], ["album", "Albums"]] as const).map(([key, label]) => (
+                                    <button
+                                        key={key}
+                                        role="tab"
+                                        aria-selected={addFilter === key}
+                                        onClick={() => setAddFilter(key)}
+                                        className={`px-4 py-1.5 rounded-full text-xs font-bold border transition-colors ${
+                                            addFilter === key ? "bg-emerald-500 border-emerald-500 text-on-accent" : "border-white/10 text-gray-400 hover:text-white hover:bg-white/5"
+                                        }`}
+                                    >
+                                        {label} <span className="opacity-70">{resultCounts[key]}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {!isSearching && searchQuery.trim() && searchResults.length === 0 && <p className="text-sm text-gray-500">Nothing found for "{searchQuery.trim()}".</p>}
+
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2">
                             {isSearching ? (
                                 <PlaylistSearchSkeleton />
                             ) : (
-                                searchResults.map((result) => (
+                                shownResults.map((result) => (
                                     <div key={result.id} className="flex items-center justify-between p-3 hover:bg-white/5 rounded-lg group/item transition-colors">
                                         <div className="flex items-center gap-4">
                                             <div className="relative">
@@ -877,8 +903,13 @@ const PlaylistPage = () => {
                                                 <p className="text-sm font-bold text-white truncate max-w-[150px] sm:max-w-[250px]">
                                                     {result.title}
                                                 </p>
-                                                <p className="text-xs text-gray-400 truncate">
+                                                <p className="text-xs text-gray-400 truncate max-w-[150px] sm:max-w-[250px]">
                                                     {result.artists?.map((a: any) => a.name).join(", ")}
+                                                </p>
+                                                <p className="text-[11px] text-gray-500 truncate max-w-[150px] sm:max-w-[250px]">
+                                                    {result.type === "album"
+                                                        ? ["Album", releaseYear(result.release_date), result.total_tracks ? `${result.total_tracks} tracks` : ""].filter(Boolean).join(" · ")
+                                                        : ["Song", result.album].filter(Boolean).join(" · ")}
                                                 </p>
                                             </div>
                                         </div>
