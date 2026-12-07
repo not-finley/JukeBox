@@ -320,7 +320,7 @@ export async function getPlaylists(userId: string): Promise<Playlist[]> {
                     songs (song_id),
                     albums (
                         album_id,
-                        songs (song_id)
+                        songs (count)
                     )
                 )
             `)
@@ -329,6 +329,9 @@ export async function getPlaylists(userId: string): Promise<Playlist[]> {
 
         if (error) throw error;
         if (!playlists) return [];
+
+        // The same person made every one of these, so look their picture up once.
+        const imageUrl = await getProfileUrl(userId);
 
         const results = await Promise.all(
             playlists.map(async (p: any) => {
@@ -340,7 +343,7 @@ export async function getPlaylists(userId: string): Promise<Playlist[]> {
 
                 const totalTracks = items.reduce((acc: number, item: any) => {
                     if (item.type === 'album') {
-                        return acc + (item.albums?.songs?.length || 0);
+                        return acc + (item.albums?.songs?.[0]?.count || 0);
                     }
                     return acc + 1;
                 }, 0);
@@ -354,7 +357,7 @@ export async function getPlaylists(userId: string): Promise<Playlist[]> {
                         accountId: userId,
                         username: "",
                         name: "", 
-                        imageUrl: await getProfileUrl(userId), 
+                        imageUrl,
                         email: "", 
                         bio: ""
                     }],
@@ -507,4 +510,15 @@ export async function updateItemsOrder(playlistId: string, orderedItems: any[]) 
         .upsert(updates);
 
     if (error) throw error;
+}
+
+// Which of these playlists already hold the song or album. Playlist items are keyed by (item id, playlist id).
+export async function getPlaylistsContaining(playlistIds: string[], itemId: string): Promise<Set<string>> {
+    if (!itemId || playlistIds.length === 0) return new Set();
+    const { data, error } = await supabase.from("playlist_items").select("playlist_id").eq("id", itemId).in("playlist_id", playlistIds);
+    if (error) {
+        console.error("Failed to check which playlists hold this item:", error);
+        return new Set();
+    }
+    return new Set((data ?? []).map((row) => row.playlist_id));
 }
