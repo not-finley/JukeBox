@@ -146,7 +146,7 @@ Google Play release · Hearting artists · Personalized recommendations · Colla
    npm run build && npm test && npm run lint
    ```
 
-   CI also runs `npm audit --omit=dev --audit-level=critical`, so avoid adding dependencies with critical vulnerabilities. New lint warnings can fail CI because `npm run lint` caps warnings at 141.
+   CI also runs `npm audit --omit=dev --audit-level=high`, so avoid adding dependencies with high or critical vulnerabilities. New lint warnings can fail CI because `npm run lint` caps warnings at 141.
 5. Push your branch and open a pull request against `main`
 
 **Database changes:** add a new, timestamped SQL file in `supabase/migrations/` rather than editing an existing one. Setup notes for specific features live in [`docs/`](docs/) (moderation, genre backfill, Android release).

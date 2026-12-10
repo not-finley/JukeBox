@@ -29,6 +29,5 @@ jobs:
         run: npm test
       - name: Lint
         run: npm run lint
-      # Raise to `high` once the zod 4 upgrade clears the last production finding.
       - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=critical
+        run: npm audit --omit=dev --audit-level=high
