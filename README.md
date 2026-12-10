@@ -15,6 +15,7 @@ A social music discovery app: reviews and ratings for songs and albums, playlist
 - **Supabase Auth** for sign-in and sessions
 - **TanStack Query** for data fetching and caching
 - **Tailwind CSS** + Radix-based UI components
+- **Moderation** with reports and blocking for user-generated content (see [`docs/moderation.md`](docs/moderation.md))
 - **Optional previews** via a Supabase Edge Function (`enrich-preview`) used from the client where configured
 
 ---
@@ -45,7 +46,7 @@ A social music discovery app: reviews and ratings for songs and albums, playlist
 
 ## Prerequisites
 
-- **Node.js** 18+
+- **Node.js** 22 (what CI uses)
 - **npm** (or compatible package manager)
 - A **Supabase** project: [supabase.com](https://supabase.com)
 - A **Spotify** app (for Client ID / Client Secret): [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard)
@@ -56,13 +57,15 @@ A social music discovery app: reviews and ratings for songs and albums, playlist
 
 ### Frontend (`.env.local` in the repo root)
 
-These are read by Vite (`import.meta.env`).
+These are read by Vite (`import.meta.env`). Copy [`.env.example`](.env.example) to `.env.local` and fill it in.
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_anon_key
 # Optional; used in some API helpers if set
 VITE_SUPABASE_PROJECT_ID=your_supabase_project_ref
+# Optional; base URL used for OAuth redirects (defaults to the current origin on web, production in the native app)
+VITE_APP_URL=http://localhost:5173
 ```
 
 ### Spotify token route (Vercel / server)
@@ -103,7 +106,8 @@ npm install          # dependencies
 npm run dev          # Vite dev server (default http://localhost:5173)
 npm run build        # Typecheck + production build → dist/
 npm run preview      # Preview the production build locally
-npm run lint         # ESLint
+npm run lint         # ESLint (CI allows at most 141 warnings)
+npm test             # Vitest, runs everything in tests/ once
 ```
 
 ---
@@ -133,10 +137,19 @@ Personalized recommendations · Collaborative playlists · Listening / “Wrappe
 
 ## Contributing
 
-1. Fork the repository  
-2. Create a branch: `feature/your-feature-name`  
-3. Commit and push  
-4. Open a pull request  
+1. Fork the repository and branch from `main`, with a short descriptive name (for example `playlist-polish`)
+2. Set up locally as in [Clone and run](#clone-and-run)
+3. Make your change, and add or update a test in `tests/` for any new behavior
+4. Run the same checks CI runs, and make sure they pass:
+
+   ```bash
+   npm run build && npm test && npm run lint
+   ```
+
+   CI also runs `npm audit --omit=dev --audit-level=critical`, so avoid adding dependencies with critical vulnerabilities. New lint warnings can fail CI because `npm run lint` caps warnings at 141.
+5. Push your branch and open a pull request against `main`
+
+**Database changes:** add a new, timestamped SQL file in `supabase/migrations/` rather than editing an existing one. Setup notes for specific features live in [`docs/`](docs/) (moderation, genre backfill, Android release).
 
 ---
 
