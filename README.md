@@ -128,10 +128,10 @@ Then open the native workspace (e.g. **Android Studio** → `android/`, or **Xco
 ## Roadmap
 
 **Done (high level)**  
-Auth & profiles · Reviews & ratings · Spotify-backed search & pages · Playlists · Social follow & activity · Trending surfaces · Responsive + Capacitor shell
+Auth & profiles · Reviews & ratings · Spotify-backed search & pages · Playlists · Social follow & activity · Trending surfaces · Responsive + Capacitor shell · Artist pages with top reviews and fans-also-listen · Genres for artists · Reports & blocking · Account deletion · Google Play listing and release prep
 
 **Next**  
-Personalized recommendations · Collaborative playlists · Listening / “Wrapped-style” insights · Deeper mobile polish (OAuth redirects, safe areas, offline behavior) · Play Store / App Store releases
+Google Play release · Hearting artists · Personalized recommendations · Collaborative playlists · Listening / “Wrapped-style” insights · Deeper mobile polish (OAuth redirects, safe areas, offline behavior) · App Store release
 
 ---
 
