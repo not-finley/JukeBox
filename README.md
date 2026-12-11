@@ -66,6 +66,8 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_anon_key
 VITE_SUPABASE_PROJECT_ID=your_supabase_project_ref
 # Optional; base URL used for OAuth redirects (defaults to the current origin on web, production in the native app)
 VITE_APP_URL=http://localhost:5173
+# Optional; turns on error reporting with Sentry. Leave it unset to keep it off (local dev, forks).
+VITE_SENTRY_DSN=https://your_key@your_org.ingest.sentry.io/your_project
 ```
 
 ### Spotify token route (Vercel / server)
