@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-const LAST_UPDATED = "December 2, 2026";
+const LAST_UPDATED = "December 11, 2026";
 const APP_NAME = "Jukeboxd";
 const CONTACT_EMAIL = "finley.harrison@me.com";
 
@@ -33,6 +33,7 @@ const sections: { title: string; body: ReactNode }[] = [
             <><strong>Reports:</strong> if you report a review, comment or profile, we keep your report, the reported text, and who made it. Reports are private to our moderators.</>,
             <><strong>Support messages:</strong> if you send feedback, we keep your message, your email and username, and the page you were on.</>,
             <><strong>Usage data:</strong> page views and basic device and browser information, collected through Vercel Analytics.</>,
+            <><strong>Error reports:</strong> if the app crashes or hits an error, we may receive a report with the error, the page address (without any sign-in codes), and basic device and browser information. We do not include your email, name or IP address.</>,
             <><strong>Browser storage:</strong> small items in your browser that keep you signed in, remember recent searches and speed up music data. We do not use advertising or cross-site tracking cookies.</>,
         ]),
     },
@@ -66,6 +67,7 @@ const sections: { title: string; body: ReactNode }[] = [
                 {list([
                     <><strong>Supabase:</strong> database, sign-in and file storage.</>,
                     <><strong>Vercel:</strong> hosting and analytics.</>,
+                    <><strong>Sentry:</strong> error reports, so we can find and fix crashes.</>,
                     <><strong>Google:</strong> only if you choose to sign in with Google.</>,
                     <><strong>Discord:</strong> support messages (your message, username, email and page) are forwarded to a private team channel so we can respond.</>,
                     <><strong>Spotify and Deezer:</strong> music information and short audio previews. We send track and album details such as titles, artists and ISRC codes, not your account information.</>,

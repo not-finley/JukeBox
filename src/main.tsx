@@ -8,19 +8,25 @@ import { QueryProvider } from './lib/react-query/QueryProvider';
 import { Analytics } from "@vercel/analytics/react"
 import { PlayerProvider } from './context/PlayerContext';
 import ThemeProvider from './context/ThemeProvider';
+import { ErrorBoundary } from '@sentry/react';
+import ErrorFallback from '@/components/shared/ErrorFallback';
+import { initMonitoring } from '@/lib/monitoring';
 
+initMonitoring();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-    <BrowserRouter>
-        <ThemeProvider>
-            <QueryProvider>
-                <AuthProvider>
-                    <Analytics/>
-                        <PlayerProvider>
-                            <App/>
-                        </PlayerProvider>
-                </AuthProvider>
-            </QueryProvider>
-        </ThemeProvider>
-    </BrowserRouter>
+    <ErrorBoundary fallback={<ErrorFallback />}>
+        <BrowserRouter>
+            <ThemeProvider>
+                <QueryProvider>
+                    <AuthProvider>
+                        <Analytics/>
+                            <PlayerProvider>
+                                <App/>
+                            </PlayerProvider>
+                    </AuthProvider>
+                </QueryProvider>
+            </ThemeProvider>
+        </BrowserRouter>
+    </ErrorBoundary>
 )
