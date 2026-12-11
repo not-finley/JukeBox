@@ -24,6 +24,7 @@ import {
   getTrendingSongs,
 } from "@/lib/supabase/api";
 import SuggestionsList from "@/components/SuggestionsList";
+import Recommendations from "@/components/Recommendations";
 
 const PAGE_SIZE = 10;
 /** Raw rows per RPC page. Smaller batches re-aggregate faster; card count can still change when jukes merge across batches. */
@@ -410,6 +411,8 @@ const Home = () => {
             </div>
           </div>
         )}
+
+        {user?.accountId && <Recommendations userId={user.accountId} />}
 
         {feedError && (
           <div className="max-w-2xl mx-auto mb-4 rounded-xl border border-amber-700/50 bg-warn-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
