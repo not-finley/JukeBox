@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
     fetchFollowedActivitiesLegacyPage: vi.fn(),
     getTrendingAlbums: vi.fn(),
     getTrendingSongs: vi.fn(),
+    getAlbumRecommendations: vi.fn(),
   },
 }));
 
@@ -45,6 +46,7 @@ beforeEach(() => {
   h.api.getSuggestedPeople.mockResolvedValue([]);
   h.api.getTrendingAlbums.mockResolvedValue([]);
   h.api.getTrendingSongs.mockResolvedValue([]);
+  h.api.getAlbumRecommendations.mockResolvedValue([]);
   h.api.addFollow.mockResolvedValue(true);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });

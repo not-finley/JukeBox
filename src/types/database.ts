@@ -1341,6 +1341,10 @@ export type Database = {
         Args: { p_genre: string }
         Returns: Json
       }
+      get_album_recommendations: {
+        Args: { p_user_id: string; p_per_seed?: number }
+        Returns: Json
+      }
       set_artist_genres: {
         Args: { p_artist_id: string; p_genres: string[] }
         Returns: number
