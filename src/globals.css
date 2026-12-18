@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -473,4 +473,257 @@ html {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--zinc-700));
+}
+/* LANDING PAGE (src/_info/About.tsx). Colours read the theme variables, so it has a light version too. */
+.landing-hero_art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  animation: landing-fade-in 1.2s ease-out both;
+}
+
+/* A record drawn in CSS: grooves, a sheen, and a cover as its label. Vinyl is black in either theme. */
+.landing-record {
+  position: absolute;
+  left: 50%;
+  top: max(-12vw, -140px);
+  width: min(118vw, 860px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background:
+    conic-gradient(from 30deg, transparent 0 8%, rgb(255 255 255 / 0.07) 12%, transparent 18% 58%, rgb(255 255 255 / 0.05) 62%, transparent 68%),
+    repeating-radial-gradient(circle, #0b0b0c 0 2px, #141416 2px 3px),
+    #0b0b0c;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 40px 120px -20px rgb(16 185 129 / 0.35);
+  animation: landing-spin 40s linear infinite;
+}
+
+.landing-record_label {
+  position: absolute;
+  inset: 34%;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 6px #0b0b0c, inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.landing-record_label::after {
+  content: "";
+  position: absolute;
+  inset: 46%;
+  border-radius: 9999px;
+  background: rgb(var(--page));
+}
+
+/* Fades the record into the page so the headline sits on calm ground, with a green breath behind it. */
+.landing-hero_glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 50% 38%, rgb(16 185 129 / 0.16), transparent 70%),
+    linear-gradient(to bottom, rgb(var(--page) / 0.1) 0%, rgb(var(--page) / 0.55) 40%, rgb(var(--page)) 78%);
+  animation: landing-breathe 7s ease-in-out infinite alternate;
+}
+
+/* On a light page the black record turns grey behind dark text, so it fades out sooner. */
+[data-theme="light"] .landing-hero_glow {
+  background:
+    radial-gradient(60% 45% at 50% 38%, rgb(16 185 129 / 0.12), transparent 70%),
+    linear-gradient(to bottom, rgb(var(--page) / 0.15) 0%, rgb(var(--page) / 0.75) 32%, rgb(var(--page)) 58%);
+}
+
+.landing-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(var(--white) / 0.07) 0 0.8px, transparent 1.2px);
+  background-size: 4px 4px;
+  mask-image: radial-gradient(70% 60% at 50% 35%, #000, transparent);
+}
+
+.landing-row {
+  display: block;
+}
+
+.landing-word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  vertical-align: top;
+}
+
+.landing-word > span {
+  display: inline-block;
+  animation: landing-rise 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+.landing-fade {
+  animation: landing-fade-up 0.8s ease-out both;
+}
+
+/* Phone frame: the screen canvas is a real phone size (390 x 844), scaled by --s to the frame's width. */
+.landing-phone {
+  --w: 272px;
+  --s: 0.6564;
+  position: relative;
+  width: var(--w);
+  height: calc((var(--w) - 16px) * 844 / 390 + 16px);
+  padding: 8px;
+  border-radius: 46px;
+  background: rgb(var(--black));
+  box-shadow:
+    0 0 0 1.5px rgb(var(--gray-700)),
+    0 0 0 2.5px rgb(var(--gray-900)),
+    0 50px 100px -30px rgb(0 0 0 / 0.6);
+}
+
+@media (min-width: 768px) {
+  .landing-phone {
+    --w: 308px;
+    --s: 0.7487;
+  }
+}
+
+.landing-phone_screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 38px;
+  background: rgb(var(--page));
+}
+
+.landing-phone_canvas {
+  width: 390px;
+  height: 844px;
+  transform: scale(var(--s));
+  transform-origin: top left;
+}
+
+.landing-phone_island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 30%;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: #000;
+}
+
+.landing-media {
+  position: relative;
+  isolation: isolate;
+}
+
+.landing-media::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(16 185 129 / 0.16), rgb(16 185 129 / 0.04) 60%, transparent);
+}
+
+.landing-panel {
+  background:
+    radial-gradient(50% 90% at 75% 100%, rgb(16 185 129 / 0.22), transparent 70%),
+    radial-gradient(40% 50% at 95% 5%, rgb(52 211 153 / 0.08), transparent 70%),
+    linear-gradient(rgb(var(--gray-900) / 0.6), rgb(var(--page)));
+}
+
+.landing-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgb(var(--white) / 0.06) 0 0.8px, transparent 1.2px);
+  background-size: 4px 4px;
+  mask-image: linear-gradient(115deg, transparent 35%, #000);
+}
+
+.landing-panel_phone {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -40% 0;
+  rotate: 6deg;
+}
+
+.landing-panel_icon {
+  position: absolute;
+  z-index: 1;
+  top: 40%;
+  left: calc(50% - 150px);
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  rotate: -10deg;
+  box-shadow: 0 24px 60px -10px rgb(0 0 0 / 0.6);
+}
+
+@media (min-width: 768px) {
+  .landing-panel_phone {
+    top: 70px;
+  }
+  .landing-panel_icon {
+    top: 220px;
+    left: calc(50% - 220px);
+    width: 120px;
+    height: 120px;
+    border-radius: 28px;
+  }
+}
+
+.landing-wordmark {
+  font-size: clamp(64px, 17vw, 220px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  margin-top: 2rem;
+  margin-bottom: -0.12em;
+  color: rgb(var(--white) / 0.07);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+
+/* Scroll reveal: only hidden once the page's script is running (see useReveal). */
+[data-reveal-ready] [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+[data-reveal-ready] [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes landing-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+@keyframes landing-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes landing-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes landing-spin {
+  to { rotate: 360deg; }
+}
+
+@keyframes landing-breathe {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero_art,
+  .landing-record,
+  .landing-hero_glow,
+  .landing-word > span,
+  .landing-fade {
+    animation: none;
+  }
 }

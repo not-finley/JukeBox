@@ -42,6 +42,7 @@ export default {
       },
       fontFamily: {
         inter: ['Inter', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       keyframes: {
         'accordion-down': {
