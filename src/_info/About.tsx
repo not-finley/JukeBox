@@ -28,10 +28,10 @@ const chapters: { label: string; title: string; quiet: string; Screen: Component
   { label: "Discover", title: "Find your next record.", quiet: "Browse what's trending and save it to Listen next.", Screen: TrendingScreen },
 ];
 
-const PillLink = ({ to, children }: { to: string; children: string }) => (
+const ButtonLink = ({ to, children }: { to: string; children: string }) => (
   <Link
     to={to}
-    className="group inline-flex h-12 items-center gap-2 rounded-full bg-white pl-6 pr-5 text-[15px] font-semibold text-black transition hover:-translate-y-px hover:bg-emerald-100"
+    className="group inline-flex h-12 items-center gap-2 rounded-xl bg-white pl-5 pr-4 text-[15px] font-semibold text-black transition hover:-translate-y-px hover:bg-emerald-100"
   >
     {children}
     <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -61,7 +61,7 @@ const About = () => {
           Log what you listen to. Rate it, review it, and see what your friends are playing.
         </p>
         <div className="landing-fade relative mt-8 flex flex-col items-center gap-4 sm:flex-row" style={{ animationDelay: "680ms" }}>
-          <PillLink to="/sign-up">Start your diary, free</PillLink>
+          <ButtonLink to="/sign-up">Start your diary, free</ButtonLink>
           <Link to="/trending" className="text-[15px] font-medium text-white/70 transition-colors hover:text-white">
             See what's trending
           </Link>
@@ -113,7 +113,7 @@ const About = () => {
               Free. No ads. Your data isn't sold, and you can delete it any time.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-5">
-              <PillLink to="/sign-up">Join free</PillLink>
+              <ButtonLink to="/sign-up">Join free</ButtonLink>
               <Link to="/sign-in" className="text-[15px] font-medium text-white/70 transition-colors hover:text-white">
                 I already have an account
               </Link>
