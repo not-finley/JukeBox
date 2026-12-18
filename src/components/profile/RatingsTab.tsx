@@ -65,7 +65,7 @@ const RatingsTab = ({ userId, username, isCurrentUser }: RatingsTabProps) => {
                                 </div>
                             </div>
                             <p className="text-xs font-semibold truncate group-hover:text-accent-400 transition-colors">{rating.title}</p>
-                            <p className="text-[10px] text-gray-500">
+                            <p className="text-xs text-gray-500">
                                 {rating.type === "song" ? "Song" : "Album"} • {formatDate(parseTimestamp(rating.rating_date))}
                             </p>
                         </Link>

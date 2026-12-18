@@ -116,7 +116,7 @@ const DailyBars = ({ title, rows, pick }: { title: string; rows: DailyStat[]; pi
                     );
                 })}
             </div>
-            <div className="flex justify-between text-[10px] text-gray-500 mt-1">
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
                 <span>{rows[0]?.day}</span>
                 <span>{rows[rows.length - 1]?.day}</span>
             </div>

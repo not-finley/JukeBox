@@ -9,7 +9,7 @@ const GenreChips = ({ genres, className = "" }: { genres: string[]; className?: 
                 <li key={genre}>
                     <Link
                         to={`/genre/${encodeURIComponent(genre)}`}
-                        className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize border border-white/15 text-gray-300 hover:text-white hover:border-emerald-400/60 transition-colors"
+                        className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize border border-white/15 text-gray-300 hover:text-white hover:border-emerald-400/60 transition-colors"
                     >
                         {genre}
                     </Link>

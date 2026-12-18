@@ -72,7 +72,7 @@ const CreatePlaylist = () => {
             {loading ? (
                 <p className="text-white text-lg">Processing...</p>
             ) : (
-            <div className="max-w-2xl w-full bg-gray-900/40 border border-gray-800 p-8 rounded-3xl backdrop-blur-xl">
+            <div className="max-w-2xl w-full bg-gray-900/40 border border-gray-800 p-8 rounded-2xl backdrop-blur-xl">
                 <h2 className="h3-bold md:h2-bold mb-8">Create New Playlist</h2>
                 
                 <div className="flex flex-col md:flex-row gap-8">

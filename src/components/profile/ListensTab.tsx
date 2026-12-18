@@ -61,8 +61,8 @@ const ListensTab = ({ userId, username, isCurrentUser, editing, topFive, onToggl
                         );
                         const label = (
                             <>
-                                <p className="mt-1.5 text-[10px] md:text-xs font-bold text-gray-100 truncate">{item.name}</p>
-                                <p className="text-[10px] text-gray-500 truncate">
+                                <p className="mt-1.5 text-xs font-bold text-gray-100 truncate">{item.name}</p>
+                                <p className="text-xs text-gray-500 truncate">
                                     {item.type === "song" ? "Song" : "Album"} • {formatDate(parseTimestamp(item.listen_date))}
                                 </p>
                             </>

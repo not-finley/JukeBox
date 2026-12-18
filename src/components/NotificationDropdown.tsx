@@ -80,11 +80,11 @@ return (
                         overflow-hidden z-50 flex flex-col
                     ">
                         <div className="p-4 border-b border-gray-800 flex justify-between items-center">
-                            <span className="font-black text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                            <span className="font-black text-xs uppercase tracking-[0.2em] text-gray-500">
                                 Notifications
                             </span>
                             {unreadCount > 0 && (
-                                <span className="text-[10px] bg-emerald-500/10 text-accent-500 px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-xs bg-emerald-500/10 text-accent-500 px-2 py-0.5 rounded-full font-bold">
                                     {unreadCount} New
                                 </span>
                             )}
@@ -110,7 +110,7 @@ return (
                                                 <span className="font-bold text-white">{n.actorUsername}</span> 
                                                 {' '}{n.type === 'like' ? 'liked your review' : 'followed you'}
                                             </p>
-                                            <p className="text-[10px] text-gray-500 mt-1 font-medium">
+                                            <p className="text-xs text-gray-500 mt-1 font-medium">
                                                 {timeAgo(n.createdAt)}
                                             </p>
                                         </div>
@@ -126,7 +126,7 @@ return (
                         <div className="p-3 bg-gray-950/50 border-t border-gray-800 md:hidden">
                             <button 
                                 onClick={() => setIsOpen(false)}
-                                className="w-full py-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest"
+                                className="w-full py-2 text-xs font-bold text-gray-500 uppercase tracking-widest"
                             >
                                 Close
                             </button>

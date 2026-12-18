@@ -266,7 +266,7 @@ const Welcome = () => {
                                     )}
                                 </div>
                                 <p className="text-xs font-semibold text-white mt-1.5 truncate">{album.name}</p>
-                                <p className="text-[11px] text-gray-500 truncate">{album.artist}</p>
+                                <p className="text-xs text-gray-500 truncate">{album.artist}</p>
                             </button>
                         </li>
                     );

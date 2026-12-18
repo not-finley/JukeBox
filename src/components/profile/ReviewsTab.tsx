@@ -52,7 +52,7 @@ const ReviewsTab = ({ userId, username, isCurrentUser }: ReviewsTabProps) => {
                                 >
                                     {review.name}
                                 </Link>
-                                <div className="flex items-center gap-2 mt-0.5 text-[10px] uppercase tracking-widest font-bold text-gray-500">
+                                <div className="flex items-center gap-2 mt-0.5 text-xs uppercase tracking-widest font-bold text-gray-500">
                                     <span>{review.type} review</span>
                                     {typeof review.rating === "number" && review.rating > 0 && <StarRow rating={review.rating} sizeClass="w-3 h-3" />}
                                 </div>

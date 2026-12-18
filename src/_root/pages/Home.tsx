@@ -23,6 +23,7 @@ import {
   getTrendingAlbums,
   getTrendingSongs,
 } from "@/lib/supabase/api";
+import { cardClass } from "@/components/ui/card";
 import SuggestionsList from "@/components/SuggestionsList";
 
 const PAGE_SIZE = 10;
@@ -271,7 +272,7 @@ const Home = () => {
 
   // Rendered twice (phone drawer and desktop column), so the element ids need a suffix to stay unique.
   const trendingBlock = (suffix: string) => (
-    <div className="rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden">
+    <div className={`${cardClass} overflow-hidden`}>
       <div className="flex items-center gap-2 p-4 pb-3">
         <button
           type="button"
@@ -305,24 +306,24 @@ const Home = () => {
             <div className="space-y-5">
               {trendingAlbums.length > 0 && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Albums</p>
-                  <div className="grid grid-cols-3 gap-2">
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Albums</p>
+                  <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-1">
                     {trendingAlbums.map((a) => (
                       <Link
                         key={a.albumId}
                         to={`/album/${a.albumId}`}
-                        className="group block rounded-lg overflow-hidden border border-gray-800 bg-gray-950/50 hover:border-emerald-600/50 transition"
+                        className="group w-28 shrink-0 snap-start"
                       >
-                        <div className="aspect-square relative">
+                        <div className="aspect-square rounded-lg overflow-hidden bg-black/40 shadow-md shadow-black/30">
                           <img
                             src={a.albumCoverUrl || "/assets/icons/empty-state.svg"}
                             alt={a.title}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
-                        <p className="text-[11px] text-gray-300 line-clamp-2 p-1.5 group-hover:text-white">
+                        <p className="text-xs font-medium text-gray-300 line-clamp-2 mt-1.5 group-hover:text-white">
                           {a.title}
                         </p>
                       </Link>
@@ -332,24 +333,24 @@ const Home = () => {
               )}
               {trendingSongs.length > 0 && (
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider mb-2">Songs</p>
-                  <div className="grid grid-cols-3 gap-2">
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Songs</p>
+                  <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-1">
                     {trendingSongs.map((s) => (
                       <Link
                         key={s.songId}
                         to={`/song/${s.songId}`}
-                        className="group block rounded-lg overflow-hidden border border-gray-800 bg-gray-950/50 hover:border-emerald-600/50 transition"
+                        className="group w-28 shrink-0 snap-start"
                       >
-                        <div className="aspect-square relative">
+                        <div className="aspect-square rounded-lg overflow-hidden bg-black/40 shadow-md shadow-black/30">
                           <img
                             src={s.albumCoverUrl || "/assets/icons/empty-state.svg"}
                             alt={s.title}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
-                        <p className="text-[11px] text-gray-300 line-clamp-2 p-1.5 group-hover:text-white">
+                        <p className="text-xs font-medium text-gray-300 line-clamp-2 mt-1.5 group-hover:text-white">
                           {s.title}
                         </p>
                       </Link>
@@ -368,7 +369,7 @@ const Home = () => {
   );
 
  return (
-  <div className="w-full px-0 sm:px-0 lg:px-16 py-4 sm:py-6 pb-24">
+  <div className="w-full lg:px-16 py-4 sm:py-6">
     <div className="grid grid-cols-1 xl:grid-cols-[2fr_1fr] gap-6 lg:gap-10 w-full max-w-7xl mx-auto">
       <div className="w-full">
         
@@ -384,7 +385,7 @@ const Home = () => {
 
         {quiet && (
           <div className="w-full max-w-2xl mx-auto px-2 sm:px-0 mb-6">
-            <div className="rounded-xl border border-gray-800 bg-gray-900/40 p-5 sm:p-6 text-center">
+            <div className={`${cardClass} p-5 sm:p-6 text-center`}>
               <p className="text-base sm:text-lg font-semibold text-white mb-1">
                 {followingCount > 0 ? "Nothing new from the people you follow" : "Follow a few people to fill your feed"}
               </p>
@@ -426,7 +427,7 @@ const Home = () => {
 
         {/* MOBILE OPTIMIZATION: Collapsible Widget Drawer for Mobile View */}
         <div className="flex w-full max-w-2xl mx-auto xl:hidden mb-6 px-2 sm:px-0 flex-col gap-3">
-          <details open={quiet || undefined} className="group rounded-xl border border-gray-800 bg-gray-900/40 overflow-hidden">
+          <details open={quiet || undefined} className={`group ${cardClass} overflow-hidden`}>
             <summary className="flex items-center justify-between p-3.5 text-sm font-medium text-gray-300 cursor-pointer select-none hover:bg-gray-800/50">
               <span className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-accent-400" />
@@ -450,7 +451,7 @@ const Home = () => {
         </div>
 
         {/* Feed List Items */}
-        <div className="flex flex-col gap-2 w-full max-w-2xl mx-auto px-2 sm:px-0 mt-2">
+        <div className="flex flex-col divide-y divide-gray-800/70 w-full max-w-2xl mx-auto px-2 sm:px-0 mt-2">
           {activityFeed.map((activity) => (
             <FeedCard
               key={activity.id}
@@ -464,7 +465,7 @@ const Home = () => {
             />
           ))}
 
-          <div ref={sentinelRef} className="h-24 flex justify-center items-center">
+          <div ref={sentinelRef} className="h-24 flex justify-center items-center !border-t-0">
             {loadingMore && <FeedLoadMoreSkeleton />}
             {!hasMore && !quiet && <p className="text-gray-500 text-xs sm:text-sm mt-2">No more activity</p>}
           </div>
@@ -473,7 +474,7 @@ const Home = () => {
 
       {/* Desktop Sidebar */}
       <div className="hidden xl:flex flex-col gap-6 sticky top-6 h-fit">
-        <div className="p-4 rounded-xl border border-gray-800 bg-gray-900/40">
+        <div className={`${cardClass} p-4`}>
           <h2 className="text-lg font-semibold mb-3">People to follow</h2>
           <div className="flex flex-col gap-4">
             {loadingFollowerSuggestions && <FollowerColumnSkeleton />}

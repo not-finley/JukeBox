@@ -31,38 +31,24 @@ export function AuthOverlaySkeleton() {
   );
 }
 export function FeedCardSkeleton() {
+  // Same shape as FeedCard: no box, a header line, then a large cover beside the title and text.
   return (
-    <div className="flex flex-col border border-gray-800/80 rounded-xl bg-gray-900/40 p-4 shadow-md space-y-4">
-      {/* Top User Info Bar Skeleton */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Skeleton className="w-6 h-6 rounded-full shrink-0" />
-          <div className="flex items-center gap-1.5">
-            <Skeleton className="h-3 w-24 rounded" />
-            <Skeleton className="h-3 w-16 rounded" />
-          </div>
-        </div>
-        <Skeleton className="h-2.5 w-12 rounded" />
+    <div className="flex flex-col py-4 space-y-3">
+      <div className="flex items-center gap-2.5">
+        <Skeleton className="w-8 h-8 rounded-full shrink-0" />
+        <Skeleton className="h-3.5 w-24 rounded" />
+        <Skeleton className="h-3.5 w-16 rounded" />
       </div>
-
-      {/* Main Content Row: Thumbnail + Details Skeleton */}
-      <div className="flex gap-3.5 items-start">
-        {/* Album / Song Thumbnail Skeleton */}
-        <Skeleton className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg" />
-
-        {/* Details & Text Skeleton */}
+      <div className="flex gap-3.5 items-center">
+        <Skeleton className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-lg" />
         <div className="flex-1 min-w-0 space-y-2">
-          <Skeleton className="h-4 w-3/4 rounded" />
-          <Skeleton className="h-3 w-20 rounded" />
+          <div className="flex justify-between gap-2">
+            <Skeleton className="h-4 w-2/3 rounded" />
+            <Skeleton className="h-5 w-12 rounded-full" />
+          </div>
           <Skeleton className="h-3 w-full rounded" />
           <Skeleton className="h-3 w-4/5 rounded" />
         </div>
-      </div>
-
-      {/* Optional Aggregated / Expandable Footer Skeleton */}
-      <div className="pt-3 border-t border-gray-800/60 flex items-center justify-between">
-        <Skeleton className="h-3 w-28 rounded" />
-        <Skeleton className="h-3 w-10 rounded" />
       </div>
     </div>
   );
@@ -71,7 +57,7 @@ export function FeedCardSkeleton() {
 export function HomeFeedSkeleton() {
   // Mirrors the real Home layout (container padding, column alignment, card spacing) so nothing jumps when the feed arrives.
   return (
-    <div className="w-full px-0 lg:px-16 py-4 sm:py-6 pb-24">
+    <div className="w-full lg:px-16 py-4 sm:py-6">
       <div className="grid grid-cols-1 xl:grid-cols-[2fr_1fr] gap-6 lg:gap-10 w-full max-w-7xl mx-auto">
         <div className="w-full">
           <div className="w-full max-w-2xl mx-auto px-2 sm:px-0 mb-4 sm:mb-6 space-y-2">
@@ -79,7 +65,7 @@ export function HomeFeedSkeleton() {
             <Skeleton className="h-4 w-72 max-w-full" />
           </div>
 
-          <div className="flex flex-col gap-2 w-full max-w-2xl mx-auto px-2 sm:px-0">
+          <div className="flex flex-col divide-y divide-gray-800/70 w-full max-w-2xl mx-auto px-2 sm:px-0">
             {Array.from({ length: 4 }).map((_, i) => (
               <FeedCardSkeleton key={i} />
             ))}
@@ -95,16 +81,22 @@ export function HomeFeedSkeleton() {
 }
 
 export function HomeTrendingPanelSkeleton() {
+  // Sits inside the trending panel, which already has its own padding.
   return (
-    <div className="px-4 pb-4 space-y-4">
-      <div className="grid grid-cols-3 gap-2">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="rounded-lg overflow-hidden border border-gray-800 bg-gray-950/50">
-            <Skeleton className="aspect-square w-full rounded-none" />
-            <Skeleton className="h-3 w-[80%] m-1.5" />
+    <div className="space-y-5">
+      {Array.from({ length: 2 }).map((_, row) => (
+        <div key={row}>
+          <Skeleton className="h-3 w-14 mb-2 rounded" />
+          <div className="flex gap-3 overflow-hidden">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="w-28 shrink-0">
+                <Skeleton className="aspect-square w-full rounded-lg" />
+                <Skeleton className="h-3 w-[80%] mt-1.5 rounded" />
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   );
 }

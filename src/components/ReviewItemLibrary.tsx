@@ -28,10 +28,10 @@ const ReviewItemLibrary = ({ review }: ReviewItemProps) => {
             {/* Top Row: Type & Date & Likes */}
             <div className="flex justify-between items-start">
                 <div className="flex flex-col">
-                    <span className="text-gray-500 text-[10px] uppercase tracking-widest font-bold mb-1">
+                    <span className="text-gray-500 text-xs uppercase tracking-widest font-bold mb-1">
                         {review.type} Review
                     </span>
-                    <span className="text-gray-400 text-[11px]">
+                    <span className="text-gray-400 text-xs">
                         {timeAgo(review.createdAt)}
                     </span>
                 </div>
@@ -89,7 +89,7 @@ const ReviewItemLibrary = ({ review }: ReviewItemProps) => {
                     <p className="text-accent-400 text-xs font-bold truncate">
                         {review.name}
                     </p>
-                    <p className="text-gray-500 text-[10px] uppercase font-medium">
+                    <p className="text-gray-500 text-xs uppercase font-medium">
                         View {review.type}
                     </p>
                 </div>

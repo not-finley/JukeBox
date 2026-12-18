@@ -243,7 +243,7 @@ const LogEntryModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
                     {/* Rating Section */}
                     <div className={`flex flex-col items-center gap-3 transition-all ${!selectedItem ? 'opacity-40 pointer-events-none' : ''}`} aria-disabled={!selectedItem}>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Your Rating</p>
+                        <p className="text-xs font-black text-gray-400 uppercase tracking-widest">Your Rating</p>
                         <div className="flex gap-2">
                             {[1, 2, 3, 4, 5].map((star) => {
                                 const fillLevel = rating >= star ? 1 : rating >= star - 0.5 ? 0.5 : 0;

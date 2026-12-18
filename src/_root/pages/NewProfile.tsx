@@ -218,7 +218,7 @@ const ProfileComponent = ({
                 {editing && (
                     <label htmlFor="profile-upload" className="theme-dark absolute inset-0 bg-black/50 flex flex-col items-center justify-center cursor-pointer group-hover:bg-black/40 transition-colors">
                         <Edit2 size={24} className="text-white mb-1" />
-                        <span className="text-[10px] font-bold text-white uppercase tracking-widest">Change</span>
+                        <span className="text-xs font-bold text-white uppercase tracking-widest">Change</span>
                         <input
                             id="profile-upload"
                             type="file"
@@ -353,15 +353,15 @@ const ProfileComponent = ({
                                     <div className="relative h-full w-full group">
                                         <img src={item.album_cover_url} className="w-full h-full object-cover" alt={item.name} />
                                         <div className="theme-dark absolute inset-x-0 bottom-0 bg-black/10 backdrop-blur-lg p-1.5 md:p-2">
-                                            <p className="text-[10px] md:text-xs font-bold text-white truncate">{item.name}</p>
-                                            <p className="text-[8px] md:text-[10px] text-gray-300 truncate">{item.artist_name || item.artist}</p>
+                                            <p className="text-xs font-bold text-white truncate">{item.name}</p>
+                                            <p className="text-xs text-gray-300 truncate">{item.artist_name || item.artist}</p>
                                         </div>
                                         {editing && (
                                             <button 
                                                 onClick={(e) => { e.preventDefault(); toggleTopFive(item); }}
                                                 className="absolute top-1 right-1 w-5 h-5 bg-red-500 rounded-full z-20 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform active:scale-90"
                                             >
-                                                <span className="text-[10px] font-bold text-white">✕</span>
+                                                <span className="text-xs font-bold text-white">✕</span>
                                             </button>
                                         )}
                                     </div>
@@ -404,7 +404,7 @@ const ProfileComponent = ({
                         className={`pb-4 text-sm font-bold tracking-widest uppercase whitespace-nowrap transition-colors ${activeTab === tab ? 'text-accent-400 border-b-2 border-emerald-400' : 'text-gray-500 hover:text-gray-300'}`}
                     >
                         {tab}
-                        {count !== undefined && <span className="ml-1.5 text-[10px] font-medium text-gray-500">{count}</span>}
+                        {count !== undefined && <span className="ml-1.5 text-xs font-medium text-gray-500">{count}</span>}
                     </button>
                     );
                     })}
@@ -500,7 +500,7 @@ const ProfileComponent = ({
 const StatItem = ({ label, value }: { label: string; value: string | number }) => (
     <div className="flex flex-col items-center md:items-start">
         <span className="text-xl font-black text-white">{value}</span>
-        <span className="text-[10px] uppercase tracking-tighter text-gray-500 font-bold">{label}</span>
+        <span className="text-xs uppercase tracking-tighter text-gray-500 font-bold">{label}</span>
     </div>
 );
 

@@ -128,7 +128,7 @@ const TrendingPage = () => {
                     <p className="text-sm font-medium text-white group-hover:text-accent-400 truncate transition-colors">
                       {item.targetTitle}
                     </p>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-xs text-gray-500">
                       {timeAgo(item.createdAt)}
                     </p>
                   </div>
@@ -280,7 +280,7 @@ const TrendingPage = () => {
                         >
                           {review.username}
                         </Link>
-                        <span className="text-gray-500 text-[10px] shrink-0">
+                        <span className="text-gray-500 text-xs shrink-0">
                           {timeAgo(review.createdAt)}
                         </span>
                       </div>
@@ -294,7 +294,7 @@ const TrendingPage = () => {
                               : "text-gray-500"
                           }
                         />
-                        <span className="text-[11px] font-medium">
+                        <span className="text-xs font-medium">
                           {review.likeCount}
                         </span>
                       </div>

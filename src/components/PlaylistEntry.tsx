@@ -200,7 +200,7 @@ const PlaylistEntry = ({
 
                 {/* 5. Tracks Count & Chevron */}
                 <div className="flex items-center gap-4 justify-self-end">
-                    <span className="text-[10px] text-gray-500 font-black tracking-widest hidden md:block">
+                    <span className="text-xs text-gray-500 font-black tracking-widest hidden md:block">
                         {item.trackCount || 0} TRACKS
                     </span>
                     <div className="text-gray-400">
@@ -220,7 +220,7 @@ const PlaylistEntry = ({
                             <div key={track.songId} className="flex items-center justify-between p-3 hover:bg-white/5 rounded-lg group/track transition-colors">
                                     <div className="flex items-center gap-4 min-w-0">
                                         <div className="text-gray-500 text-sm cursor-pointer" onClick={(e) => handlePlayPause(e, index, idx)}>
-                                        {isTrackCurrent ?  <PlayingVisualizer isPaused={!isPlaying} /> :  <span className="text-[10px] text-gray-600 font-bold w-4">{idx + 1}</span>}
+                                        {isTrackCurrent ?  <PlayingVisualizer isPaused={!isPlaying} /> :  <span className="text-xs text-gray-600 font-bold w-4">{idx + 1}</span>}
                                     </div>
                                     <Link 
                                         to={`/song/${track.songId}`} 

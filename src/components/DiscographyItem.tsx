@@ -75,7 +75,7 @@ const DiscographyItem = ({ album, onUpdate, handleNavigation }: { album: any, on
                     {album.artists?.length > 1 && (
                         <div className="flex flex-wrap gap-1.5 justify-center md:justify-start mt-3">
                             {album.artists.map((artist: any) => (
-                                <span key={artist.id} className="text-[10px] uppercase font-bold tracking-wider bg-black/40 text-gray-300 px-2.5 py-1 rounded-lg border border-white/5">
+                                <span key={artist.id} className="text-xs uppercase font-bold tracking-wider bg-black/40 text-gray-300 px-2.5 py-1 rounded-lg border border-white/5">
                                     {artist.name}
                                 </span>
                             ))}

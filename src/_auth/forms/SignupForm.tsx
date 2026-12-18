@@ -141,9 +141,9 @@ const SignupForm = () => {
                       )}
                     </div>
                     {isPassword && !form.formState.errors.password && (
-                      <p className="text-[10px] text-gray-400">At least {PASSWORD_MIN_LENGTH} characters.</p>
+                      <p className="text-xs text-gray-400">At least {PASSWORD_MIN_LENGTH} characters.</p>
                     )}
-                    <FormMessage className="text-[10px]" />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -154,7 +154,7 @@ const SignupForm = () => {
             {isSubmitting ? "Creating account..." : "Sign up"}
           </Button>
 
-          <p className="text-[11px] text-gray-400 text-center">
+          <p className="text-xs text-gray-400 text-center">
             By signing up you agree to our{" "}
             <Link to="/privacy" className="underline hover:text-gray-300">
               Privacy Policy
