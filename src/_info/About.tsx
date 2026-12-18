@@ -1,124 +1,137 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Headphones, Music, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Fragment, type ComponentType } from "react";
+import PhoneFrame from "./landing/PhoneFrame";
+import { ALBUMS, coverStyle } from "./landing/albums";
+import { DiaryScreen, FeedScreen, RateScreen, TrendingScreen } from "./landing/Screens";
+import { useReveal } from "./landing/useReveal";
+
+// Each word rises in on its own, a beat after the one before.
+const Words = ({ text, start = 0, className = "" }: { text: string; start?: number; className?: string }) => (
+  <span className={`landing-row ${className}`}>
+    {text.split(" ").map((word, i) => (
+      // The space between words stays real text, so the line can wrap on a narrow screen.
+      <Fragment key={i}>
+        {i > 0 && " "}
+        <span className="landing-word">
+          <span style={{ animationDelay: `${start + i * 70}ms` }}>{word}</span>
+        </span>
+      </Fragment>
+    ))}
+  </span>
+);
+
+const chapters: { label: string; title: string; quiet: string; Screen: ComponentType }[] = [
+  { label: "Diary", title: "Every listen, on the record.", quiet: "A dated diary of everything you play.", Screen: DiaryScreen },
+  { label: "Ratings", title: "Rate it. Say why.", quiet: "Half stars included. Reviews if you have something to say.", Screen: RateScreen },
+  { label: "Friends", title: "Your friends, on repeat.", quiet: "See what they're listening to, rating and writing.", Screen: FeedScreen },
+  { label: "Discover", title: "Find your next record.", quiet: "Browse what's trending and save it to Listen next.", Screen: TrendingScreen },
+];
+
+const ButtonLink = ({ to, children }: { to: string; children: string }) => (
+  <Link
+    to={to}
+    className="group inline-flex h-12 items-center gap-2 rounded-xl bg-white pl-5 pr-4 text-[15px] font-semibold text-black transition hover:-translate-y-px hover:bg-emerald-100"
+  >
+    {children}
+    <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+  </Link>
+);
 
 const About = () => {
+  const page = useReveal<HTMLDivElement>();
+
   return (
-    <div className="max-w-5xl mx-auto px-6 py-16 md:py-24 text-zinc-100">
-      {/* Hero Section */}
-      <section className="mb-20 md:mb-28 grid lg:grid-cols-2 gap-12 items-center">
-        <div>
-        <p className="text-xs uppercase tracking-widest text-accent-400 font-mono mb-4">
-          Your music diary
-        </p>
-        <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-6 text-white leading-tight">
-          Music has a memory. <br />
-          <span className="text-zinc-500 font-normal">Catalog yours.</span>
+    <div ref={page} className="landing overflow-x-clip bg-page text-white">
+      {/* Hero */}
+      <section className="landing-hero relative isolate flex h-[min(calc(100svh-73px),1000px)] min-h-[600px] flex-col items-center justify-end overflow-hidden px-6 pb-16 text-center sm:pb-24">
+        <div className="landing-hero_art" aria-hidden="true">
+          <div className="landing-record">
+            <div className="landing-record_label" style={coverStyle(ALBUMS.alps.cell)} />
+          </div>
+          <div className="landing-hero_glow" />
+          <div className="landing-dots" />
+        </div>
+
+        <h1 className="relative max-w-3xl text-[clamp(40px,6.4vw,68px)] font-bold leading-[1.04] tracking-[-0.035em]">
+          <Words text="Music has a memory." />{" "}
+          <Words text="Catalog yours." start={280} className="text-white/45" />
         </h1>
-        <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl leading-relaxed mb-8">
-          Jukeboxd is a music journal. Track albums, log listens, rate songs, and share your music with friends.
+        <p className="landing-fade relative mt-5 max-w-md font-mono text-sm font-medium leading-relaxed text-white/60 sm:text-base" style={{ animationDelay: "520ms" }}>
+          Log what you listen to. Rate it, review it, and see what your friends are playing.
         </p>
-
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <Link
-            to="/sign-up"
-            className="px-6 py-3 rounded-md bg-emerald-500 text-on-accent font-semibold hover:bg-emerald-400 transition-colors text-sm text-center"
-          >
-            Start logging free
+        <div className="landing-fade relative mt-8 flex flex-col items-center gap-4 sm:flex-row" style={{ animationDelay: "680ms" }}>
+          <ButtonLink to="/sign-up">Start your diary, free</ButtonLink>
+          <Link to="/trending" className="text-[15px] font-medium text-white/70 transition-colors hover:text-white">
+            See what's trending
           </Link>
-          <Link
-            to="/trending"
-            className="px-6 py-3 rounded-md border border-zinc-700 hover:border-zinc-500 text-zinc-300 hover:text-white transition-colors text-sm flex items-center justify-center gap-1.5"
-          >
-            Explore the community
-            <ArrowRight size={16} className="text-zinc-400" />
-          </Link>
-        </div>
-        </div>
-
-        <img
-          src="/assets/images/collage-hero.jpg"
-          alt=""
-          aria-hidden="true"
-          width={557}
-          height={720}
-          className="hidden lg:block w-full h-auto rounded-2xl border border-white/10"
-        />
-      </section>
-
-      {/* Founder / Vision Section */}
-      <section className="border-t border-zinc-800/80 pt-16 mb-20 md:mb-28">
-        <div className="grid md:grid-cols-12 gap-8 items-start">
-          <div className="md:col-span-5">
-            <h2 className="text-2xl font-semibold tracking-tight text-white mb-3">
-              Created for listeners.
-            </h2>
-            <p className="text-sm text-zinc-400 leading-relaxed">
-              Made for people who care deeply about full-album listens, cataloging eras of their taste, and cutting out algorithmic noise.
-            </p>
-          </div>
-
-          <div className="md:col-span-7 md:pl-6">
-            <blockquote className="border-l-2 border-emerald-500/80 pl-6 py-1 text-lg text-zinc-200 italic font-normal leading-relaxed">
-              “I wanted a clean, focused alternative specifically built for music listening history, without social clutter or engagement bait.”
-            </blockquote>
-            <p className="mt-4 pl-6 text-xs text-zinc-400 font-mono">
-              Finley — Creator & Developer
-            </p>
-          </div>
         </div>
       </section>
 
-      {/* Core Capabilities */}
-      <section className="border-t border-zinc-800/80 pt-16 mb-20 md:mb-28">
-        <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-mono mb-10">
-          Features
-        </h3>
-
-        <div className="grid sm:grid-cols-3 gap-8">
-          {[
-            {
-              icon: Headphones,
-              title: "Track Every Listen",
-              desc: "Build a permanent digital archive of full albums, EPs, and rare spins."
-            },
-            {
-              icon: Music,
-              title: "Rate & Review",
-              desc: "Log your thoughts, star rankings, and favorite standout tracks."
-            },
-            {
-              icon: Users,
-              title: "Discover Together",
-              desc: "Follow fellow listeners, swap ratings, and see what your friends discover."
-            }
-          ].map((feature, i) => (
-            <div key={i} className="space-y-3">
-              <feature.icon size={20} className="text-zinc-400 stroke-[1.75]" />
-              <h4 className="text-base font-medium text-white">{feature.title}</h4>
-              <p className="text-sm text-zinc-400 leading-relaxed">{feature.desc}</p>
+      {/* Features: one big two-tone line and a phone each */}
+      <section id="features" aria-label="What Jukeboxd does" className="mx-auto max-w-6xl px-6">
+        {chapters.map(({ label, title, quiet, Screen }, i) => (
+          <div key={label} className="grid items-center gap-12 py-20 md:min-h-[min(85vh,820px)] md:grid-cols-2 md:gap-16 md:py-28">
+            <div data-reveal className={i % 2 ? "md:order-2" : ""}>
+              <p className="mb-4 font-mono text-sm font-medium text-accent-400">
+                0{i + 1} · {label}
+              </p>
+              <h2 className="text-[clamp(34px,4.6vw,60px)] font-bold leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
+                {title} <span className="block text-white/35">{quiet}</span>
+              </h2>
             </div>
-          ))}
+            <div data-reveal className="landing-media justify-self-center">
+              <PhoneFrame>
+                <Screen />
+              </PhoneFrame>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Why it exists */}
+      <section className="mx-auto max-w-4xl px-6 py-20 md:py-28">
+        <blockquote data-reveal className="text-[clamp(24px,3.2vw,36px)] font-semibold leading-snug tracking-[-0.02em] [text-wrap:balance]">
+          “I wanted a clean, focused alternative specifically built for music listening history,{" "}
+          <span className="text-white/40">without social clutter or engagement bait.”</span>
+        </blockquote>
+        <p data-reveal className="mt-6 font-mono text-sm text-white/50">
+          Finley · Creator & Developer
+        </p>
+      </section>
+
+      {/* Closing call to action */}
+      <section className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+        <div className="landing-panel relative isolate grid items-center gap-10 overflow-hidden rounded-[32px] border border-white/10 px-8 pt-14 sm:px-14 md:grid-cols-[1.1fr_1fr] md:py-0">
+          <div data-reveal className="md:py-24">
+            <h2 className="text-[clamp(38px,5.2vw,64px)] font-bold leading-[1.02] tracking-[-0.04em]">
+              Start your
+              <br />
+              music diary.
+            </h2>
+            <p className="mt-5 max-w-sm font-mono text-sm leading-relaxed text-white/60">
+              Free. No ads. Your data isn't sold, and you can delete it any time.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-5">
+              <ButtonLink to="/sign-up">Join free</ButtonLink>
+              <Link to="/sign-in" className="text-[15px] font-medium text-white/70 transition-colors hover:text-white">
+                I already have an account
+              </Link>
+            </div>
+          </div>
+          <div data-reveal className="landing-panel_stage relative h-[380px] md:h-[560px]">
+            <img src="/assets/icons/icon-512.webp" alt="" aria-hidden="true" width={112} height={112} className="landing-panel_icon" />
+            <PhoneFrame className="landing-panel_phone">
+              <FeedScreen />
+            </PhoneFrame>
+          </div>
         </div>
       </section>
 
-      {/* Footer CTA */}
-      <section className="border-t border-zinc-800/80 pt-16 pb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div>
-          <h2 className="text-2xl font-semibold text-white tracking-tight">
-            Ready to log your first album?
-          </h2>
-          <p className="text-sm text-zinc-400 mt-1">
-            Free forever. No credit card required.
-          </p>
-        </div>
-
-        <Link
-          to="/sign-up"
-          className="inline-flex justify-center items-center px-6 py-3 rounded-md bg-emerald-500 hover:bg-emerald-400 text-on-accent font-medium text-sm transition-colors shrink-0"
-        >
-          Start logging free
-        </Link>
-      </section>
+      {/* Oversized wordmark, fading out into the footer */}
+      <div aria-hidden="true" className="landing-wordmark select-none px-4 text-center font-mono font-bold">
+        jukeboxd
+      </div>
     </div>
   );
 };
