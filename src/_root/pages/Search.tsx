@@ -181,17 +181,17 @@ const Search = () => {
           <p className="text-white text-xs sm:text-sm font-semibold truncate leading-tight w-full">{title}</p>
           <div className="flex flex-col items-center mt-1 w-full min-w-0">
             {item.type === "track" && (
-              <p className="text-gray-400 text-[11px] sm:text-xs truncate w-full">
+              <p className="text-gray-400 text-xs truncate w-full">
                 {item.artists?.map((a: any) => a.name).join(", ") || item.artist}
               </p>
             )}
             {item.type === "album" && (
-              <p className="text-gray-400 text-[11px] sm:text-xs truncate w-full">
+              <p className="text-gray-400 text-xs truncate w-full">
                 {item.artist || item.artists?.[0]?.name}
               </p>
             )}
             {item.type === "user" && (
-              <p className="text-accent-400 text-[10px] uppercase font-bold tracking-wider mt-0.5">Community User</p>
+              <p className="text-accent-400 text-xs uppercase font-bold tracking-wider mt-0.5">Community User</p>
             )}
           </div>
         </div>
@@ -273,10 +273,10 @@ const Search = () => {
               {searchQuery.length === 0 && recentSearches.length > 0 && (
                 <div className="p-2">
                   <div className="flex justify-between items-center px-3 py-2">
-                    <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Recent Searches</p>
+                    <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Recent Searches</p>
                     <button 
                       onClick={() => {setRecentSearches([]); localStorage.removeItem("recent_searches")}}
-                      className="text-[10px] text-gray-400 hover:text-white transition-colors"
+                      className="text-xs text-gray-400 hover:text-white transition-colors"
                     >
                       Clear All
                     </button>
@@ -309,7 +309,7 @@ const Search = () => {
                       <img src={item.image_url || item.album_cover_url || "/assets/icons/default-music.svg"} className="w-10 h-10 object-cover rounded-lg shrink-0" />
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-white truncate">{item.name || item.title}</p>
-                        <p className="text-[10px] text-accent-400 font-bold uppercase tracking-wider">{item.type}</p>
+                        <p className="text-xs text-accent-400 font-bold uppercase tracking-wider">{item.type}</p>
                       </div>
                     </div>
                   ))}
@@ -330,7 +330,7 @@ const Search = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-            <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-accent-400 mb-4 shadow-xl">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-accent-400 mb-4 shadow-xl">
               <Compass size={32} className="animate-pulse" />
             </div>
             <h3 className="text-white font-bold text-lg mb-1">Discover {activeCategory}s</h3>

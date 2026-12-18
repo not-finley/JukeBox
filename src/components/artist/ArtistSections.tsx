@@ -21,7 +21,7 @@ export const ArtistStats = ({ stats }: { stats: ArtistOverview["stats"] }) => {
             {items.map((item) => (
                 <div key={item.label} className="text-center sm:text-left">
                     <dd className="text-xl font-bold text-white tabular-nums">{item.value}</dd>
-                    <dt className="text-[10px] uppercase tracking-widest text-gray-400">{item.label}</dt>
+                    <dt className="text-xs uppercase tracking-widest text-gray-400">{item.label}</dt>
                 </div>
             ))}
             {stats.average_rating !== null && stats.ratings > 0 && (
@@ -30,7 +30,7 @@ export const ArtistStats = ({ stats }: { stats: ArtistOverview["stats"] }) => {
                         {Number(stats.average_rating).toFixed(1)}
                         <StarIcon fillLevel={1} sizeClass="w-4 h-4" />
                     </dd>
-                    <dt className="text-[10px] uppercase tracking-widest text-gray-400">{plural(stats.ratings, "rating")}</dt>
+                    <dt className="text-xs uppercase tracking-widest text-gray-400">{plural(stats.ratings, "rating")}</dt>
                 </div>
             )}
         </dl>

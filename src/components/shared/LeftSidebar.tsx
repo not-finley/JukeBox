@@ -1,4 +1,4 @@
-import { sidebarLinks } from '@/constants';
+import { isNavActive, sidebarLinks } from '@/constants';
 import Avatar from "@/components/shared/Avatar";
 import { useUserContext } from '@/lib/AuthContext';
 import { useSignOutAccount } from '@/lib/react-query/queriesAndMutations';
@@ -8,7 +8,7 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import defaultAvatar from "/assets/icons/profile-placeholder.svg"; 
 import { Button } from '../ui/button';
 import  AuthModal from './AuthModal';
-import { Bug } from 'lucide-react';
+import { Bug, LogOut } from 'lucide-react';
 import SupportModal from './SupportModal';
 
 import Logo from "@/components/shared/Logo";
@@ -28,7 +28,7 @@ const LeftSidebar = () => {
   return (
     <>
     <nav className="leftsidebar">
-      <div className="flex flex-col gap-11">
+      <div className="flex flex-col gap-8">
         <Link to="/home" className="flex gap-3 items-center">
           <Logo width={200} height={36} />
         </Link>
@@ -48,40 +48,28 @@ const LeftSidebar = () => {
               <p className="text-accent-500 font-semibold">Sign in to Join</p>
             </Link>
           )}
-        <ul className="flex flex-col gap-6">
+        <ul className="flex flex-col gap-1">
           {sidebarLinks.map((link: INavLink) => {
-            const isActive = pathname === link.route;
-            if (link.authRequired && !isAuthenticated) return (
-              <li key={link.label} className={`leftsidebar-link group hover:cursor-pointer`} 
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    setShowAuthModal(true);
-                  }
-                }}
-              >
-                <div className="flex gap-4 items-center p-4">
-                  <img
-                    width={30}
-                    src={link.imgURL}
-                    className={`group-hover:invert-white ${isActive && 'invert-white'}`}
-                  />
-                  {link.label}
-                </div>
-              </li>
-            )
+            const isActive = isNavActive(pathname, link.route);
+            const Icon = link.icon;
+            const itemClass = `leftsidebar-link ${isActive ? 'leftsidebar-link_active' : ''}`;
+            const content = (
+              <>
+                <Icon size={22} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden />
+                {link.label}
+              </>
+            );
             return (
-              <li key={link.label} className={`leftsidebar-link group ${isActive && 'bg-emerald-500'}`}>
-                <NavLink
-                  to={link.route}
-                  className="flex gap-4 items-center p-4"
-                >
-                  <img
-                    width={30}
-                    src={link.imgURL}
-                    className={`group-hover:invert-white ${isActive && 'invert-white'}`}
-                  />
-                  {link.label}
-                </NavLink>
+              <li key={link.label}>
+                {link.authRequired && !isAuthenticated ? (
+                  <button type="button" className={`${itemClass} w-full`} onClick={() => setShowAuthModal(true)}>
+                    {content}
+                  </button>
+                ) : (
+                  <NavLink to={link.route} className={itemClass} aria-current={isActive ? 'page' : undefined}>
+                    {content}
+                  </NavLink>
+                )}
               </li>
             )
           })}
@@ -95,12 +83,7 @@ const LeftSidebar = () => {
               className="shad-button_ghost gap-4 px-2" 
               onClick={() => signOut()}
             >
-              <img 
-                src="/assets/icons/leave.svg"
-                alt="logout"
-                width={24}
-                height={24}
-              />
+              <LogOut size={20} className="text-gray-400" aria-hidden />
               <p className="small-medium lg:base-medium">Logout</p>
             </Button>
 

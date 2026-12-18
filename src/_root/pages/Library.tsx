@@ -305,7 +305,7 @@ const { user } = useUserContext();
             <div className="relative">
               {refreshing && (
                 <div className="sticky top-0 z-10 mb-4 flex justify-center sm:justify-end pointer-events-none">
-                  <div className="flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-950/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-200 shadow-lg backdrop-blur-sm">
+                  <div className="flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-950/90 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-200 shadow-lg backdrop-blur-sm">
                     <span
                       className="inline-block h-2.5 w-2.5 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin"
                       aria-hidden
@@ -388,7 +388,7 @@ const { user } = useUserContext();
                           );
                         })}
                         {/* Optional: Add numeric text for clarity */}
-                        <span className="text-[10px] text-gray-500 ml-1 font-bold">
+                        <span className="text-xs text-gray-500 ml-1 font-bold">
                           {Number(rating.rating).toFixed(1)}
                         </span>
                       </div>
@@ -480,7 +480,7 @@ const { user } = useUserContext();
                 >
                   <div className="relative aspect-square rounded-2xl border-2 border-dashed border-gray-800 bg-gray-900/20 group-hover:bg-gray-900/40 group-hover:border-emerald-500/50 transition-all flex flex-col items-center justify-center text-gray-500 group-hover:text-accent-500">
                     <Plus size={40} strokeWidth={1.5} />
-                    <span className="text-[10px] uppercase font-black tracking-widest mt-2">New Playlist</span>
+                    <span className="text-xs uppercase font-black tracking-widest mt-2">New Playlist</span>
                   </div>
                   <div>
                     <p className="text-white/40 text-sm font-semibold group-hover:text-accent-400 transition-colors">

@@ -37,7 +37,7 @@ const SuggestionsList = ({
   if ((dismissible && hidden) || (!loading && suggestions.length === 0)) return null;
 
   return (
-    <div className="p-4 rounded-xl border border-gray-800 w-full max-w-2xl mx-auto mt-4">
+    <div className="p-4 rounded-xl border border-gray-800 w-full max-w-2xl mx-auto">
       {/* Title + hide button */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-semibold">People to follow</h2>

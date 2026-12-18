@@ -99,7 +99,7 @@ export function VinylLoader({
         />
       </div>
       {caption !== "" ? (
-        <p className="text-light-3 text-[11px] font-semibold uppercase tracking-[0.2em]">
+        <p className="text-light-3 text-xs font-semibold uppercase tracking-[0.2em]">
           {caption}
         </p>
       ) : null}

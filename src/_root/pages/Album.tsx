@@ -402,7 +402,7 @@ const Album = () => {
                                                             })}
                                                         </div>
                                                         {hasRating && (
-                                                            <span className="text-[10px] font-bold text-accent-400 ml-1.5 w-6 text-right">
+                                                            <span className="text-xs font-bold text-accent-400 ml-1.5 w-9 text-right">
                                                                 {songRatings[index]}★
                                                             </span>
                                                         )}
@@ -440,7 +440,7 @@ const Album = () => {
                                     <div className="flex items-center justify-center w-full bg-gray-900/40 border border-white/5 p-4 rounded-2xl mb-4">
                                         <div className="mr-6 text-center">
                                             <p className="text-2xl font-black text-white">{globalAverage.toFixed(1)}</p>
-                                            <p className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Average</p>
+                                            <p className="text-xs uppercase font-bold text-gray-400 tracking-wider">Average</p>
                                         </div>
                                         <div className="overflow-x-auto">
                                             <BarChart width={200} height={120} data={globalRatings} barCategoryGap={2}>
@@ -467,7 +467,7 @@ const Album = () => {
                                                     className="w-5 h-5"
                                                     alt="headphones"
                                                 />
-                                                <p className="text-[10px] font-bold uppercase tracking-widest">
+                                                <p className="text-xs font-bold uppercase tracking-widest">
                                                     {listened ? 'Listened' : 'Mark Listened'}
                                                 </p>
                                             </div>
@@ -478,12 +478,12 @@ const Album = () => {
                                             className="flex-1 h-14 rounded-xl bg-emerald-500 hover:bg-emerald-400 transition-all active:scale-95 flex flex-col items-center justify-center gap-0.5 text-on-accent font-bold"
                                         >
                                             <img src='/assets/icons/pen-nib.svg' className="w-4 h-4 brightness-0" alt="review" />
-                                            <p className="text-[10px] font-bold uppercase tracking-widest">Review</p>
+                                            <p className="text-xs font-bold uppercase tracking-widest">Review</p>
                                         </Link>
                                     </div>
 
                                     <div id="rate-this" className="flex items-center justify-between px-4 h-12 bg-black/40 border border-white/5 rounded-xl">
-                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tight">Your Rating</span>
+                                        <span className="text-xs font-bold text-gray-400 uppercase tracking-tight">Your Rating</span>
                                         <div className="flex gap-1">
                                             {[...Array(5)].map((_, starIndex) => {
                                                 const value = starIndex + 1;

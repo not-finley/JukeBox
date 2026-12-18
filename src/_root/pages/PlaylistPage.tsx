@@ -543,7 +543,7 @@ const PlaylistPage = () => {
                                 <div
                                     onClick={() => document.getElementById('cover-upload')?.click()} 
                                     className="theme-dark absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-xl cursor-pointer backdrop-blur-sm">
-                                    <p className="text-white text-[10px] font-bold uppercase tracking-widest">Change Cover</p>
+                                    <p className="text-white text-xs font-bold uppercase tracking-widest">Change Cover</p>
                                 </div>
                             )}
                         </div>
@@ -682,7 +682,7 @@ const PlaylistPage = () => {
                                                         {isImporting ? <Loader2 className="animate-spin" /> : "Import"}
                                                     </Button>
                                                 </div>
-                                                <p className="text-[10px] text-gray-500 italic">
+                                                <p className="text-xs text-gray-500 italic">
                                                     * This will batch-add all public tracks to your current playlist.
                                                 </p>
                                             </div>
@@ -702,7 +702,7 @@ const PlaylistPage = () => {
                                                 >
                                                     Export to CSV
                                                 </Button>
-                                                <p className="text-[10px] text-gray-500">
+                                                <p className="text-xs text-gray-500">
                                                     Download a spreadsheet of your tracks to re-import into other platforms.
                                                 </p>
                                             </div>
@@ -887,14 +887,14 @@ const PlaylistPage = () => {
                                                 
                                                 {/* Explicit Badge (Top Right) */}
                                                 {result.explicit && (
-                                                    <div className="absolute -top-1 -right-1 bg-zinc-800 text-gray-400 text-[7px] font-bold w-3.5 h-3.5 flex items-center justify-center rounded-sm border border-white/10 shadow-lg">
+                                                    <div className="absolute -top-1 -right-1 bg-zinc-800 text-gray-300 text-xs leading-none font-bold w-4 h-4 flex items-center justify-center rounded-sm border border-white/10 shadow-lg">
                                                         E
                                                     </div>
                                                 )}
 
                                                 {/* Type Badge (Top Left) */}
                                                 {result.type === 'album' && (
-                                                    <div className="absolute -top-2 -left-2 bg-emerald-500 text-[8px] font-black px-1.5 py-0.5 rounded text-on-accent uppercase shadow-lg">
+                                                    <div className="absolute -top-2 -left-2 bg-emerald-500 text-xs font-bold leading-none px-1.5 py-1 rounded text-on-accent shadow-lg">
                                                         Album
                                                     </div>
                                                 )}
@@ -906,7 +906,7 @@ const PlaylistPage = () => {
                                                 <p className="text-xs text-gray-400 truncate max-w-[150px] sm:max-w-[250px]">
                                                     {result.artists?.map((a: any) => a.name).join(", ")}
                                                 </p>
-                                                <p className="text-[11px] text-gray-500 truncate max-w-[150px] sm:max-w-[250px]">
+                                                <p className="text-xs text-gray-500 truncate max-w-[150px] sm:max-w-[250px]">
                                                     {result.type === "album"
                                                         ? ["Album", releaseYear(result.release_date), result.total_tracks ? `${result.total_tracks} tracks` : ""].filter(Boolean).join(" · ")
                                                         : ["Song", result.album].filter(Boolean).join(" · ")}

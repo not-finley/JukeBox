@@ -1,4 +1,4 @@
-import { bottombarLinks } from "@/constants";
+import { bottombarLinks, isNavActive } from "@/constants";
 import { Link, useLocation } from "react-router-dom";
 import { useUserContext } from "@/lib/AuthContext";
 import AuthModal from "./AuthModal";
@@ -44,35 +44,29 @@ const Bottombar = () => {
   const rightLinks = bottombarLinks.slice(midIndex);
 
   const renderLink = (link : INavLink) => {
-    const isActive = pathname === link.route;
-    const iconContent = (
-      <img
-        width={22}
-        src={link.imgURL}
-        alt={link.label}
-        className={`${isActive && 'invert-white'} transition-all`}
-      />
+    const isActive = isNavActive(pathname, link.route);
+    const Icon = link.icon;
+    const itemClass = `flex flex-1 flex-col items-center gap-0.5 py-1.5 text-xs font-medium transition-colors ${
+      isActive ? "text-accent-400" : "text-gray-500 active:text-white"
+    }`;
+    const content = (
+      <>
+        <Icon size={22} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden />
+        <span>{link.label}</span>
+      </>
     );
 
     if (link.authRequired && !isAuthenticated) {
       return (
-        <div 
-          key={link.label} 
-          className="flex-center flex-1 p-2 cursor-pointer" 
-          onClick={() => setShowAuthModal(true)}
-        >
-          {iconContent}
-        </div>
+        <button type="button" key={link.label} className={itemClass} onClick={() => setShowAuthModal(true)}>
+          {content}
+        </button>
       );
     }
 
     return (
-      <Link
-        to={link.route}
-        key={link.label} 
-        className={`${isActive && 'bg-emerald-500 rounded-xl'} flex-center flex-1 flex-col py-2 px-3 transition-all duration-300`}
-      >
-        {iconContent}
+      <Link to={link.route} key={link.label} className={itemClass} aria-current={isActive ? "page" : undefined}>
+        {content}
       </Link>
     );
   };
@@ -90,10 +84,12 @@ const Bottombar = () => {
           <div className="relative flex-1 flex justify-center">
             <button
               ref={logButton}
+              type="button"
+              aria-label="Log music"
               onClick={() => setShowLogModal(true)}
-              className="absolute -top-10 flex flex-center bg-gray-800 w-14 h-14 rounded-full shadow-lg border-4 border-dark-2 transition-transform active:scale-90"
+              className="absolute -top-10 flex flex-center bg-emerald-500 hover:bg-emerald-400 w-14 h-14 rounded-full shadow-lg shadow-emerald-500/20 border-4 border-dark-2 transition active:scale-90"
             >
-              <Plus size={24} className="text-white" />
+              <Plus size={26} strokeWidth={2.5} className="text-on-accent" />
             </button>
             <div className="h-2 w-2" />
           </div>

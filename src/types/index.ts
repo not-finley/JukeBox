@@ -1,5 +1,7 @@
+import type { LucideIcon } from "lucide-react";
+
 export type INavLink = {
-  imgURL: string;
+  icon: LucideIcon;
   route: string;
   label: string;
   authRequired?: boolean;
